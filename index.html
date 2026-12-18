@@ -144,8 +144,34 @@ button:active{transform:scale(.97)}
 nav button{transition:color .2s ease,background .2s ease}
 .hero::after{content:"";position:absolute;inset:auto -20% -55% 35%;height:220px;background:radial-gradient(closest-side,#00d6ff33,transparent);pointer-events:none}
 @media(max-width:620px){.brand{font-size:16px;gap:7px}.brand small{display:none}.brand .mark{width:28px;height:28px;border-radius:9px}.page>.r{gap:5px}.pill{font-size:10px;padding:6px 8px}#share{font-size:0;padding:6px 10px}#share::first-letter{font-size:13px}.page>.r button{padding:6px 8px}.pill{max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+
+/* Escritorio v17: rejilla sensata, filas horizontales, símbolos sin partir */
+.t{grid-template-columns:40px minmax(0,1fr) auto}
+.t>span{min-width:0}
+.t b,.pos b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal}
+.t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t .px,.t .right{white-space:nowrap}
+.pos .grow b{display:block}
+.wg small{overflow-wrap:break-word}
+@media(min-width:620px){.t{grid-template-columns:40px minmax(96px,1fr) minmax(92px,auto) minmax(104px,auto);gap:10px}}
+@media(min-width:900px){
+ body{padding-left:236px}
+ .page{margin:0 auto;max-width:1240px;padding:26px 30px 56px}
+ nav{width:212px}
+ .blocks{grid-template-columns:1fr;max-width:900px;margin:0 auto}
+ .two{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+}
+@media(min-width:1200px){
+ .blocks{display:block;columns:2;column-gap:16px;max-width:none}
+ .blk{break-inside:avoid}
+ .blk[data-block="hero"]{column-span:all}
+ .blk[data-block="hero"] .hero{margin-bottom:16px}
+}
+@media(max-width:620px){.page>.r{gap:4px}.page>.r button{padding:6px 6px;font-size:10.5px}.pill{max-width:78px;padding:7px 8px}}
+:root[data-theme=light]{--card:#ffffffd6;--line:#14162b2e;--mut:#454b68;--g1:#ffffffee;--g2:#ffffffb8;--g3:#ffffffcc;--bd:#14162b26;--sh:#3c3c8233;--base:#e3e7fb;--inner:#eef0ff;--track:#14162b1f;--hov:#ffffffd9;--b1:#8b7bff66;--b2:#4cc6ff55;--b3:#ff8ac355;--b4:#6fe8c544}
+:root[data-theme=light] .card,:root[data-theme=light] .hero,:root[data-theme=light] nav{box-shadow:inset 0 1px 0 #fff,0 16px 36px var(--sh)}
 </style></head><body>
-<span class="ver">v16</span>
+<span class="ver">v17</span>
 <nav id="nav"></nav>
 <div class="page">
   <div class="r"><span class="brand"><span class="mark">R</span><span>Reserva<small>Visualización Web3 · solo lectura</small></span></span><span class="pill" id="st" role="status">Pendiente</span>
