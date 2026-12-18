@@ -8,8 +8,10 @@ verificados (WLD, wARS, AAPLc, shMON, Pendle YT), Aave v4 por spokes, Morpho
 on-chain, staking Monad/Sonic, Cronos y World Chain, hitos con 25 $ y 750 $,
 coste desde depósito o «desconocido», snapshots solo con sync completa.
 
+v12 superapp ordenable: bloques de Resumen arrastrables con asa ⠿ (táctil, ratón y flechas), orden persistente y en la copia JSON, restablecer orden; buscador y ordenación de activos (valor/nombre/precio), favoritos ★, alertas de precio locales con notificación opcional, enlaces a exploradores, ENS, compartir resumen, modo compacto, atajos 1-6/R/H, historial de patrimonio y botón Instalar PWA cuando el navegador lo ofrece.
+
 - `index.html` + `core.js`: app estática sin build. Servir la raíz.
-- `tests/acceptance.test.mjs`: `node --test tests/acceptance.test.mjs` (9/9).
+- `tests/acceptance.test.mjs`: `node --test tests/acceptance.test.mjs` (10/10).
 - Los archivos Next.js de la v2 quedan en el repo (push-files no borra
   remotos) pero `vercel.json` sirve la raíz estática; no estorban.
 

@@ -9,7 +9,7 @@
 :root[data-theme=light]{color-scheme:light;--card:#ffffff99;--line:#14162b1a;--ink:#14162b;--mut:#5b6078;--acc:#5a56e8;--g1:#ffffffd0;--g2:#ffffff70;--g3:#ffffff90;--bd:#ffffffd9;--hi:#fff;--sh:#3c3c8226;--base:#eceffb;--inner:#f4f5ff;--track:#14162b14;--gl:#14162b14;--hov:#ffffff90;--on1:#fffffff2;--on2:#ffffffa6;--h1a:#14162b;--h1b:#4f4bd6;--b1:#8b7bff88;--b2:#4cc6ff77;--b3:#ff8ac377;--b4:#6fe8c566}
 *{box-sizing:border-box}
 html{background:var(--base)}
-body{margin:0;color:var(--ink);font:500 14px/1.45 "Plus Jakarta Sans",-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.005em}
+body{margin:0;overflow-x:clip;color:var(--ink);font:500 14px/1.45 "Plus Jakarta Sans",-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.005em}
 body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;background:radial-gradient(38% 42% at 18% 12%,var(--b1),transparent 70%),radial-gradient(34% 40% at 88% 22%,var(--b2),transparent 70%),radial-gradient(42% 46% at 72% 92%,var(--b3),transparent 70%),radial-gradient(34% 38% at 10% 85%,var(--b4),transparent 70%),var(--base);animation:drift 24s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate3d(3%,-2%,0) scale(1.06)}}
 @media(prefers-reduced-motion:reduce){body::before{animation:none}}
@@ -25,8 +25,8 @@ small{display:block;color:var(--mut);font-size:12px}small.in{display:inline}.m{c
 i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
 .r{display:flex;justify-content:space-between;align-items:center;gap:12px}.right{text-align:right}.right small,.right b{display:block}
 .split{display:flex;gap:24px;color:var(--mut);margin-bottom:14px;flex-wrap:wrap}.split b{color:var(--ink);margin-left:4px}
-nav{position:fixed;inset:auto 12px calc(10px + env(safe-area-inset-bottom)) 12px;display:flex;z-index:3;border-radius:30px;padding:6px;margin:0}
-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;border-radius:24px;background:none;color:var(--mut);font-size:10px;padding:8px 0;min-height:44px}
+nav{position:fixed;inset:auto 12px calc(10px + env(safe-area-inset-bottom)) 12px;display:flex;z-index:20;border-radius:30px;padding:6px;margin:0}
+nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;border-radius:24px;background:none;color:var(--mut);font-size:10px;padding:8px 0;min-height:44px}
 nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;pointer-events:none}
 nav .on,.seg .on{background:linear-gradient(180deg,var(--on1),var(--on2));color:var(--ink);box-shadow:inset 0 1px 0 var(--hi),0 4px 14px var(--sh)}
 .page{max-width:1180px;margin:auto;padding:18px 14px calc(118px + env(safe-area-inset-bottom))}
@@ -65,7 +65,7 @@ summary:hover,details[open] summary{background:var(--hov)}
 .tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
 .done{border-color:#2ed5a077;background:#2ed5a010;box-shadow:inset 0 1px 0 var(--hi),0 0 26px #2ed5a026}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-bottom:14px}
-.stats .card{margin:0;padding:14px 16px;border-radius:22px}.stats b{display:block;font-size:19px;margin-top:2px;white-space:nowrap}
+.stats .card{margin:0;padding:14px 16px;border-radius:22px}.stats b{display:block;font-size:19px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wg{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin-bottom:14px}
 .wg .card{margin:0;display:flex;flex-direction:column;gap:10px}
 .wg svg{width:46px;height:46px;filter:drop-shadow(0 6px 12px var(--sh))}
@@ -82,10 +82,32 @@ summary:hover,details[open] summary{background:var(--hov)}
 .sk{min-height:220px;animation:sk 1.4s ease-in-out infinite;background:linear-gradient(100deg,var(--g3) 30%,var(--g1) 50%,var(--g3) 70%);background-size:200% 100%}
 @keyframes sk{to{background-position:-200% 0}}
 [hidden]{display:none}
+
+.blocks{display:grid;grid-template-columns:1fr;gap:0}
+@media(min-width:900px){.blocks{grid-template-columns:minmax(0,1fr) 340px;column-gap:16px;align-items:start}}
+.blk{position:relative;min-width:0}
+.blk.drag{opacity:.92;z-index:5;filter:drop-shadow(0 18px 34px var(--sh))}
+.blk.drag>*{outline:2px solid var(--acc)}
+.handle{position:absolute;top:10px;right:10px;z-index:6;width:38px;height:38px;min-height:38px;padding:0;border-radius:12px;touch-action:none;cursor:grab;color:var(--mut);font-size:17px;line-height:1;background:var(--card)}
+.handle:active{cursor:grabbing;color:var(--ink)}
+.blk .card,.blk .hero,.blk .stats,.blk .wg{margin-bottom:14px}
+.blk>.card,.blk>.hero{padding-right:56px}
+.blk>.wg,.blk>.stats{margin-right:48px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.tools input{flex:1 1 180px;width:auto;margin:0}
+.tools .seg{margin:0}
+.star{background:none;border:0;min-height:32px;padding:2px 6px;color:var(--mut);font-size:16px}
+.star.on{color:#f2b93b}
+.compact summary{padding:7px 10px}.compact .sub{display:none}
+a{color:var(--acc)}
+.banner{border-color:#f2b93b88}
 @media(max-width:620px){
 .page{padding:12px 10px calc(112px + env(safe-area-inset-bottom))}
 .page>.r{display:flex;flex-wrap:nowrap;gap:6px}
-.page>.r button{min-height:38px;padding:6px 11px;font-size:12px;white-space:nowrap}
+.page>.r button{min-height:38px;padding:6px 9px;font-size:12px;white-space:nowrap}
+#share{padding:6px 10px}
+.pill{font-size:10px;padding:6px 8px;max-width:32vw}
+.page>.r button{padding:6px 7px;font-size:11px}
 .page>.r span:last-child{display:flex;gap:6px;margin-left:auto}
 .pill{max-width:none;padding:7px 11px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card{padding:16px;border-radius:24px}.hero{padding:18px;border-radius:24px}
@@ -100,14 +122,14 @@ nav button{font-size:9.5px;padding:7px 0}
 .sub{padding-left:52px}
 }
 </style></head><body>
-<span class="ver">v11 · superapp por categorías</span>
+<span class="ver">v12 · superapp ordenable</span>
 <nav id="nav"></nav>
 <div class="page">
   <div class="r"><span class="pill" id="st" role="status">Pendiente</span>
-  <span><button id="theme"></button> <button id="eye">Ocultar</button> <button id="ref">Actualizar</button></span></div>
+  <span><button id="install" hidden>Instalar</button> <button id="share" title="Compartir resumen" aria-label="Compartir resumen">↥ Compartir</button> <button id="theme"></button> <button id="eye">Ocultar</button> <button id="ref" title="Actualizar" aria-label="Actualizar">↻</button></span></div>
   <main id="out"></main>
   <div id="form" hidden class="card"><b>Añadir wallet</b>
-    <input id="addr" placeholder="Dirección pública (EVM, Solana o Bitcoin)" autocomplete="off">
+    <input id="addr" placeholder="Dirección pública o nombre ENS (EVM, Solana o Bitcoin)" autocomplete="off">
     <input id="lab" placeholder="Nombre"><button id="add">Añadir wallet</button>
     <p id="err" role="alert"></p>
     <label>Objetivo en dólares<input id="goal" inputmode="numeric"></label>
@@ -115,13 +137,17 @@ nav button{font-size:9.5px;padding:7px 0}
     <h2>Tus datos</h2>
     <button id="csv">Exportar activos (CSV)</button> <button id="bak">Guardar copia</button>
     <label>Restaurar copia<input id="res" type="file" accept=".json"></label>
+    <h2>Personalizar</h2>
+    <button id="resetorder">Restablecer orden de bloques</button>
+    <button id="compact">Modo compacto</button>
+    <p class="m">Arrastra los bloques de Resumen desde el asa ⠿. Atajos: 1-6 pestañas, R actualizar, H ocultar.</p>
   </div>
 </div>
 <script type="module">
-import { ZERO, SOL, BTC_CHAIN, DEFAULT_MILESTONES, checkInput, aggregate, milestones, referenceCost, shouldSnapshot, trackYield } from './core.js';
+import { ZERO, SOL, BTC_CHAIN, DEFAULT_MILESTONES, checkInput, aggregate, milestones, referenceCost, shouldSnapshot, trackYield, applyOrder } from './core.js';
 import { LOGOS } from './logos.js';
 const $ = id => document.getElementById(id), K = 'reserva-v1';
-let S = { wallets:[], prices:{}, snaps:[], done:{}, ms:[...DEFAULT_MILESTONES], hide:false, goal:15000 };
+let S = { wallets:[], prices:{}, snaps:[], done:{}, ms:[...DEFAULT_MILESTONES], hide:false, goal:15000, order:[], favs:[], alerts:{}, compact:false, sort:'valor' };
 try { Object.assign(S, JSON.parse(localStorage.getItem(K))); } catch {}
 if (!Array.isArray(S.ms) || !S.ms.length) S.ms = [...DEFAULT_MILESTONES];
 const save = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch {} };
@@ -139,6 +165,9 @@ const rpc = async (u, method, params) => {
   const d = await r.json(); if (d.result == null) throw Error('rpc'); return d.result;
 };
 const NET = { [BTC_CHAIN]:'Bitcoin', 1:'Ethereum', 10:'Optimism', 25:'Cronos', 56:'BNB Chain', 100:'Gnosis', 130:'Unichain', 137:'Polygon', 143:'Monad', 146:'Sonic', 324:'zkSync Era', 480:'World Chain', 1101:'Polygon zkEVM', 5000:'Mantle', 8453:'Base', 81457:'Blast', 42161:'Arbitrum', 42220:'Celo', 43114:'Avalanche', 4663:'Robinhood', 534352:'Scroll', 59144:'Linea', 80094:'Berachain', [SOL]:'Solana' };
+const EXP = { 1:'https://etherscan.io', 10:'https://optimistic.etherscan.io', 25:'https://cronoscan.com', 56:'https://bscscan.com', 137:'https://polygonscan.com', 143:'https://monadscan.com', 146:'https://sonicscan.org', 480:'https://worldscan.org', 8453:'https://basescan.org', 42161:'https://arbiscan.io', 43114:'https://snowtrace.io', 4663:'https://robinhoodchain.blockscout.com', [SOL]:'https://solscan.io', [BTC_CHAIN]:'https://mempool.space' };
+const expLink = (c,contract) => !EXP[c] ? '' : c === SOL ? EXP[c] + '/token/' + contract
+  : c === BTC_CHAIN ? EXP[c] : EXP[c] + (contract === ZERO ? '' : '/token/' + contract);
 const SUPPORTED = [BTC_CHAIN,1,10,25,56,137,143,146,480,8453,42161,43114,4663,SOL];
 const CHAIN = { [BTC_CHAIN]:'#f7931a', 1:'#627eea', 10:'#ff0420', 25:'#002d74', 56:'#f0b90b', 137:'#8247e5', 143:'#836ef9', 146:'#fe9a4c', 480:'#111', 8453:'#0052ff', 42161:'#28a0f0', 43114:'#e84142', 4663:'#00c805', [SOL]:'#14f195' };
 const RPCS = { 1:'https://ethereum-rpc.publicnode.com', 10:'https://optimism-rpc.publicnode.com', 25:'https://evm.cronos.org', 56:'https://bsc-rpc.publicnode.com', 137:'https://polygon-bor-rpc.publicnode.com', 143:'https://rpc.monad.xyz', 146:'https://rpc.soniclabs.com', 480:'https://worldchain-mainnet.g.alchemy.com/public', 8453:'https://base-rpc.publicnode.com', 42161:'https://arbitrum-one-rpc.publicnode.com', 43114:'https://avalanche-c-chain-rpc.publicnode.com', 4663:'https://rpc.mainnet.chain.robinhood.com' };
@@ -332,6 +361,13 @@ async function refresh(){
           (S.logos ||= {})[t.address.toLowerCase() === ZERO ? 'native:' + t.symbol : k] = t.logoURI;
       }
     });
+  for (const [sym,target] of Object.entries(S.alerts || {})) {
+    const a = aggregate(S.wallets, S.prices).assets.find(x => x.symbol === sym && x.qty && x.value);
+    if (a && a.value / a.qty >= target) {
+      delete S.alerts[sym]; S.alertMsg = sym + ' alcanzó ' + usd(a.value / a.qty) + ' (alerta ' + usd(target) + ')';
+      if (window.Notification?.permission === 'granted') new Notification('Reserva', { body: S.alertMsg });
+    }
+  }
   const bad = Object.entries(D).filter(([,v]) => !v.ok);
   const r = aggregate(S.wallets, S.prices);
   // Panel: snapshot solo con sync completa; nunca foto incompleta.
@@ -347,7 +383,7 @@ const COL = { Criptomonedas:'#7b7cff', 'Acciones tokenizadas':'#2fc4e8', Stablec
 const CATS = Object.keys(COL);
 const TABS = ['Resumen','Activos','DeFi','Distribución','Hitos','Wallets'];
 const ICON = ['M3 12l9-8 9 8M5 10v10h14V10','M4 6h16M4 12h16M4 18h16','M12 3l9 5-9 5-9-5zM3 13l9 5 9-5','M12 3v9h9A9 9 0 1112 3z','M5 21V4h13l-3 4 3 4H5','M3 7h16v12H3zM15 13h2'];
-let tab = 0, filter = '', wal = '', pts = [];
+let tab = 0, filter = '', wal = '', pts = [], q = '', dragging = false;
 const open = new Set();
 const sv = (bg,inner) => `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="${bg}"/>${inner}</svg>`;
 const tx = (t,f = '#fff',z = 14) => `<text x="16" y="${z > 13 ? 21 : 20}" text-anchor="middle" font-size="${z}" font-weight="800" fill="${f}" font-family="system-ui,sans-serif">${t}</text>`;
@@ -448,6 +484,7 @@ function widgets(all){
   return `<div class="wg">${cards}${free.length ? `<div class="card add"><b>Añadir widget</b>${free.map(s => `<button data-wa="${s}">${WN[s]}</button>`).join('')}</div>` : ''}</div>`;
 }
 function render(){
+  if (dragging) return;
   theme();
   const list = S.wallets.filter(w => !wal || w.address === wal).map(w => wal ? { ...w, counting:true } : w);
   const r = aggregate(list, S.prices), T = r.total, all = aggregate(S.wallets, S.prices);
@@ -465,18 +502,27 @@ function render(){
     const c = referenceCost(a.places.flatMap(p => p.cost ? [p.cost] : []));
     return c.known && !S.hide ? 'Coste ref. ' + money(c.totalCost) : 'Coste: desconocido';
   };
+  const fav = id => (S.favs || []).includes(id);
   const row = a => `<details data-id="${esc(a.id)}" ${open.has(a.id) ? 'open' : ''}>
-    <summary class="t">${ico(a)}<span><b>${esc(a.symbol)}</b><small>${qt(a.qty)}</small></span>
+    <summary class="t">${ico(a)}<span><b>${esc(a.symbol)}</b> <button class="star ${fav(a.id) ? 'on' : ''}" data-fav="${esc(a.id)}" aria-label="Favorito">${fav(a.id) ? '★' : '☆'}</button><small>${qt(a.qty)}</small></span>
     <span class="px">${a.value && a.qty ? money(a.value / a.qty) : '—'}</span>
     <span class="right"><b>${a.value ? money(a.value) : 'Sin valorar'}</b><small>${pc(a.value,T)}</small></span></summary>
-    ${a.places.map(p => `<div class="r sub"><span>${NET[p.chainId] || p.chainId} · ${esc(p.via || p.wallet)}</span><span>${qt(p.qty)}</span></div>`).join('')}
-    <div class="sub">${a.issuer ? 'Emisor: ' + esc(a.issuer) + ' · ' : ''}${costLabel(a)}</div></details>`;
+    ${a.places.map(p => `<div class="r sub"><span>${NET[p.chainId] || p.chainId} · ${esc(p.via || p.wallet)}${expLink(p.chainId,p.contract) ? ` · <a href="${expLink(p.chainId,p.contract)}" target="_blank" rel="noopener">Explorador ↗</a>` : ''}</span><span>${qt(p.qty)}</span></div>`).join('')}
+    <div class="sub">${a.issuer ? 'Emisor: ' + esc(a.issuer) + ' · ' : ''}${costLabel(a)} · <button data-alert="${esc(a.symbol)}">${S.alerts?.[a.symbol] ? 'Alerta ' + money(S.alerts[a.symbol]) : 'Crear alerta de precio'}</button></div></details>`;
   const head = '<div class="t th"><span></span><span>Activo</span><span class="px">Precio</span><span class="right">Valor</span></div>';
   const cat = (c,max) => {
-    const l = r.assets.filter(a => a.cat === c), v = l.reduce((n,a) => n + a.value, 0);
+    let l = r.assets.filter(a => a.cat === c);
+    if (tab === 1) {
+      if (filter === 'Favoritos') l = l.filter(a => fav(a.id));
+      if (q) l = l.filter(a => (a.symbol + ' ' + a.name + ' ' + a.places.map(p => NET[p.chainId]).join(' ')).toLowerCase().includes(q));
+      const px = a => a.qty ? a.value / a.qty : 0;
+      l = [...l].sort(S.sort === 'nombre' ? (a,b) => a.symbol.localeCompare(b.symbol)
+        : S.sort === 'precio' ? (a,b) => px(b) - px(a) : (a,b) => b.value - a.value);
+    }
+    const v = r.assets.filter(a => a.cat === c).reduce((n,a) => n + a.value, 0);
     return `<section class="card"><div class="r"><h2><i style="background:${COL[c] || '#777'}"></i>${c}</h2>
     <span class="right"><b>${money(v)}</b><small>${pc(v,T)}</small></span></div>
-    ${l.length ? head + l.slice(0,max).map(row).join('') : '<p class="m">Sin activos en esta categoría.</p>'}</section>`;
+    ${l.length ? head + l.slice(0,max).map(row).join('') : '<p class="m">Sin activos que coincidan.</p>'}</section>`;
   };
   let acc = 0;
   const catVal = Object.fromEntries(r.categories);
@@ -530,10 +576,13 @@ function render(){
     const v = chains[c] || 0;
     return `<div class="r line"><span class="nm">${chainLogo(c,20)}${NET[c]}</span><span>${v ? money(v) : '<small class="in">Sin saldo</small>'}</span></div>`;
   }).join('') + '</section>';
-  const assets = '<div class="seg chips">' + ['', ...CATS, 'Pendiente de revisión']
+  const assets = `<div class="tools"><input id="q" type="search" placeholder="Buscar activo o red…" value="${esc(q)}" aria-label="Buscar activo">
+    <div class="seg">${[['valor','Valor'],['nombre','Nombre'],['precio','Precio']].map(([k,n]) =>
+      `<button data-sort="${k}" class="${S.sort === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>`
+    + '<div class="seg chips">' + ['', ...CATS, 'Favoritos', 'Pendiente de revisión']
     .map(c => `<button data-f="${c}" class="${c === filter ? 'on' : ''}">${c || 'Todo'}</button>`).join('') + '</div>'
     + [...catsSorted, 'Pendiente de revisión']
-      .filter(c => filter ? c === filter : c !== 'Pendiente de revisión' || r.assets.some(a => a.cat === c))
+      .filter(c => !filter || filter === 'Favoritos' ? c !== 'Pendiente de revisión' || r.assets.some(a => a.cat === c) : c === filter)
       .map(c => cat(c)).join('');
   const miles = goal + wid + `<div class="tiles">${[...S.ms].sort((a,b) => a - b)
     .map(n => `<div class="card ${S.done[n] ? 'done' : ''}"><b>${usd(n)}${S.done[n] ? ' ✓' : ''}</b>
@@ -548,11 +597,24 @@ function render(){
   const pick = S.wallets.length > 1 && tab < 4 ? '<div class="seg chips">'
     + [{ address:'', label:'Todas las wallets' }, ...S.wallets]
       .map(w => `<button data-w="${w.address}" class="${w.address === wal ? 'on' : ''}">${esc(w.label)}</button>`).join('') + '</div>' : '';
+  const blk = (id,html) => html ? `<div class="blk" data-block="${id}"><button class="handle" data-drag="${id}" aria-label="Arrastrar bloque ${id}" title="Arrastra para ordenar">⠿</button>${html}</div>` : '';
+  const blocks = { hero, objetivo:goal, widgets:wid, stats, distribucion:alloc,
+    porred:bars('Por red', [...byChain]), superapp:modules, redes:netCard };
+  for (const c of catsSorted) if (r.assets.some(a => a.cat === c)) blocks['cat:' + c] = cat(c);
+  if (r.assets.some(a => a.cat === 'Pendiente de revisión')) blocks['cat:Pendiente de revisión'] = cat('Pendiente de revisión');
+  const defOrder = ['hero','objetivo','widgets','stats',...catsSorted.map(c => 'cat:' + c),'cat:Pendiente de revisión','distribucion','porred','superapp','redes'];
+  const order = applyOrder(S.order, defOrder, Object.keys(blocks));
+  const resumen = (S.alertMsg ? `<section class="card banner"><b>🔔 ${esc(S.alertMsg)}</b> <button data-dismiss="1">Vale</button></section>` : '')
+    + '<div class="blocks" id="blocks">' + order.map(id => blk(id, blocks[id])).join('') + '</div>';
+  const historial = S.snaps.length ? `<section class="card"><h2>Historial de patrimonio</h2>` +
+    [...S.snaps].slice(-12).reverse().map(x => `<div class="r line"><span>${new Date(x.t).toLocaleString('es-ES')}</span><b>${money(x.v)}</b></div>`).join('') +
+    '<small>Solo lecturas completas; nunca fotos parciales.</small></section>' : '';
+  $('out').className = S.compact ? 'compact' : '';
   $('out').innerHTML = pick + [
-    `<div class="dash"><div>${hero}${goal}${wid}${stats}${catsSorted.filter(c => r.assets.some(a => a.cat === c)).map(c => cat(c)).join('')}${r.assets.some(a => a.cat === 'Pendiente de revisión') ? cat('Pendiente de revisión') : ''}</div><aside>${alloc}${bars('Por red', byChain)}${modules}${netCard}</aside></div>`,
+    resumen,
     assets, gains + protocols,
     `<div class="two">${alloc}${bars('Por red', [...byChain])}${bars('Por activo', r.assets.filter(a => a.value).map(a => [a.symbol, a.value, COL[a.cat]]))}${netCard}</div>`,
-    miles, ws + diag,
+    miles, ws + diag + historial,
   ][tab];
   if (S.wallets.length && !S.wallets.some(w => w.at) && tab < 5)
     $('out').innerHTML = '<section class="hero sk"></section><div class="wg"><div class="card sk"></div><div class="card sk"></div></div>';
@@ -563,8 +625,14 @@ function render(){
   $('nav').innerHTML = TABS.map((n,i) =>
     `<button data-n="${i}" class="${i === tab ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="${ICON[i]}"/></svg>${n}</button>`).join('');
 }
-$('add').onclick = () => {
-  const c = checkInput($('addr').value);
+$('add').onclick = async () => {
+  let raw = $('addr').value.trim();
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)*\.eth$/i.test(raw)) {
+    try { const d = await get('https://api.ensideas.com/ens/resolve/' + encodeURIComponent(raw.toLowerCase()));
+      if (!d.address) throw 0; $('lab').value = $('lab').value || raw; raw = d.address;
+    } catch { $('err').textContent = 'No pude resolver ese nombre ENS.'; return; }
+  }
+  const c = checkInput(raw);
   $('err').textContent = c.error || '';
   if (c.secret) $('addr').value = '';
   if (!c.ok || S.wallets.some(w => w.address === c.address)) return;
@@ -573,9 +641,17 @@ $('add').onclick = () => {
   save(); render(); refresh();
 };
 $('out').onclick = e => {
-  const { r, t, d, f, w, wa, wd, we, n } = e.target.closest('[data-n],[data-r],[data-t],[data-d],[data-f],[data-w],[data-wa],[data-wd],[data-we]')?.dataset || {};
+  const { r, t, d, f, w, wa, wd, we, n, fav, alert, sort, dismiss } = e.target.closest('[data-n],[data-r],[data-t],[data-d],[data-f],[data-w],[data-wa],[data-wd],[data-we],[data-fav],[data-alert],[data-sort],[data-dismiss]')?.dataset || {};
   if (n != null) { tab = +n; render(); scrollTo(0,0); return; }
-  if (wa != null) S.widgets.push({ sym:wa, goal:1 });
+  if (dismiss != null) S.alertMsg = '';
+  else if (fav != null) { S.favs = (S.favs || []).includes(fav) ? S.favs.filter(x => x !== fav) : [...(S.favs || []), fav]; }
+  else if (sort != null) S.sort = sort;
+  else if (alert != null) {
+    const v = parseFloat(String(prompt('Avísame cuando ' + alert + ' llegue a (USD)', S.alerts?.[alert] || '')).replace(',','.'));
+    if (!(v > 0)) { delete S.alerts[alert]; } else { (S.alerts ||= {})[alert] = v;
+      if (window.Notification?.permission === 'default') Notification.requestPermission(); }
+  }
+  else if (wa != null) S.widgets.push({ sym:wa, goal:1 });
   else if (wd != null) S.widgets.splice(wd,1);
   else if (we != null) {
     const n = parseFloat(String(prompt('Nueva meta (' + S.widgets[we].sym + ')', S.widgets[we].goal)).replace(',','.'));
@@ -589,6 +665,9 @@ $('out').onclick = e => {
   else return;
   save(); render();
 };
+$('out').addEventListener('input', e => { if (e.target.id !== 'q') return;
+  q = e.target.value.trim().toLowerCase(); const pos = e.target.selectionStart; render();
+  const el = $('q'); if (el) { el.focus(); el.setSelectionRange(pos,pos); } });
 $('out').addEventListener('toggle', e => { const i = e.target.dataset.id; if (i) e.target.open ? open.add(i) : open.delete(i); }, true);
 $('out').onpointermove = e => {
   const c = e.target.closest('.ch'); if (!c || !pts.length) return;
@@ -612,11 +691,63 @@ $('res').onchange = async e => {
     if (!Array.isArray(d.wallets) || !d.wallets.every(w => checkInput(w.address).ok)) throw 0;
     S.wallets = d.wallets.map(w => ({ address:w.address, label:String(w.label), counting:w.counting }));
     S.ms = (d.ms || S.ms).map(Number); S.goal = +d.goal || 15000;
+    S.order = Array.isArray(d.order) ? d.order.filter(x => typeof x === 'string') : [];
+    S.favs = Array.isArray(d.favs) ? d.favs : []; S.alerts = d.alerts || {};
+    S.compact = !!d.compact; S.sort = d.sort || 'valor'; if (Array.isArray(d.widgets)) S.widgets = d.widgets;
     save(); location.reload();
   } catch { $('err').textContent = 'La copia no es válida.'; }
 };
 $('theme').onclick = () => { S.theme = { auto:'light', light:'dark' }[S.theme || 'auto'] || 'auto'; save(); render(); };
 $('eye').onclick = () => { S.hide = !S.hide; save(); render(); };
 $('ref').onclick = refresh;
+$('resetorder').onclick = () => { S.order = []; save(); render(); };
+$('compact').onclick = () => { S.compact = !S.compact; save(); render(); };
+$('share').onclick = async () => {
+  const r = aggregate(S.wallets, S.prices);
+  const text = S.hide ? 'Reserva — visualización Web3 solo lectura'
+    : 'Mi patrimonio en Reserva: ' + usd(r.total) + ' · ' + r.assets.length + ' activos · ' +
+      r.categories.map(([c,v]) => c + ' ' + pc(v, r.total)).join(', ');
+  try { if (navigator.share) await navigator.share({ title:'Reserva', text, url:location.href });
+    else { await navigator.clipboard.writeText(text + ' ' + location.href); $('share').textContent = 'Copiado ✓'; } } catch {}
+};
+let deferredInstall = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; $('install').hidden = false; });
+$('install').onclick = async () => { if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; $('install').hidden = true; } };
+addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key >= '1' && e.key <= '6') { tab = +e.key - 1; render(); scrollTo(0,0); }
+  else if (e.key.toLowerCase() === 'r') refresh();
+  else if (e.key.toLowerCase() === 'h') { S.hide = !S.hide; save(); render(); }
+});
+// Arrastrar bloques: asa con Pointer Events (táctil y ratón), orden persistente.
+$('out').addEventListener('pointerdown', e => {
+  const h = e.target.closest('[data-drag]'); if (!h) return;
+  const el = h.closest('.blk'), box = $('blocks'); if (!el || !box) return;
+  e.preventDefault(); dragging = true; el.classList.add('drag');
+  try { h.setPointerCapture(e.pointerId); } catch {}
+  const move = ev => {
+    const sibs = [...box.children].filter(x => x !== el);
+    const after = sibs.find(x => { const b = x.getBoundingClientRect();
+      return ev.clientY < b.top + b.height / 2 && ev.clientX < b.right; });
+    box.insertBefore(el, after || null);
+  };
+  const up = () => {
+    removeEventListener('pointermove', move); removeEventListener('pointerup', up);
+    removeEventListener('pointercancel', up);
+    el.classList.remove('drag'); dragging = false;
+    S.order = [...box.children].map(x => x.dataset.block); save(); render();
+  };
+  addEventListener('pointermove', move); addEventListener('pointerup', up);
+  addEventListener('pointercancel', up);
+});
+$('out').addEventListener('keydown', e => {
+  const h = e.target.closest?.('[data-drag]'); if (!h || !['ArrowUp','ArrowDown'].includes(e.key)) return;
+  e.preventDefault(); const el = h.closest('.blk'), box = $('blocks');
+  const sib = e.key === 'ArrowUp' ? el.previousElementSibling : el.nextElementSibling?.nextElementSibling;
+  if (e.key === 'ArrowUp' && sib) box.insertBefore(el, sib);
+  if (e.key === 'ArrowDown' && el.nextElementSibling) box.insertBefore(el, sib || null);
+  S.order = [...box.children].map(x => x.dataset.block); save();
+  box.querySelector(`[data-drag="${CSS.escape(el.dataset.block)}"]`)?.focus();
+});
 render(); refresh(); setInterval(refresh, 300000);
 </script></body></html>

@@ -142,3 +142,17 @@ export function trackYield(prev, shares, assets, now) {
   }
   return { ...prev, sh: shares, as: String(a) };
 }
+
+// Orden de bloques: respeta el orden guardado, añade los nuevos al final
+// según el orden por defecto y descarta ids que ya no existen.
+export function applyOrder(saved, defaults, available) {
+  const ok = new Set(available);
+  return [...(saved || []).filter(id => ok.has(id)),
+    ...defaults.filter(id => ok.has(id) && !(saved || []).includes(id))];
+}
+export function moveItem(list, from, to) {
+  const out = [...list];
+  if (from < 0 || to < 0 || from >= out.length || to >= out.length) return out;
+  out.splice(to, 0, out.splice(from, 1)[0]);
+  return out;
+}

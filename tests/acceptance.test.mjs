@@ -74,3 +74,12 @@ test('seguridad: rechaza claves/semillas, acepta públicas', () => {
   assert.equal(checkInput('0x000be0d621c29b872b75837cca0f365fc1ab20e2').ok, true);
   assert.equal(checkInput('FALsh4JVg5iND49up62Er8RbQxbiHfrCvoPzXF6AYAHU').ok, true);
 });
+
+import { applyOrder, moveItem } from '../core.js';
+test('orden de bloques: guardado manda, nuevos al final, ids muertos fuera', () => {
+  assert.deepEqual(applyOrder(['redes','hero','fantasma'], ['hero','objetivo','redes'], ['hero','objetivo','redes']),
+    ['redes','hero','objetivo']);
+  assert.deepEqual(applyOrder([], ['a','b'], ['a','b']), ['a','b']);
+  assert.deepEqual(moveItem(['a','b','c'], 2, 0), ['c','a','b']);
+  assert.deepEqual(moveItem(['a','b'], 5, 0), ['a','b']);
+});
