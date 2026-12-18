@@ -1,18 +1,30 @@
 {
-  "name": "wallet",
-  "version": "2.0.0",
+  "name": "reserva",
+  "version": "16.0.0",
   "private": true,
-  "description": "Wallet — visualización Web3 multichain de solo lectura: saldos, DeFi, coste, hitos y distribución. Solo direcciones públicas.",
+  "description": "Reserva — visualización Web3 de solo lectura (web + iOS con Capacitor/Xcode). Solo direcciones públicas.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:core": "node --test tests/acceptance.test.mjs tests/core.test.mjs",
+    "build:www": "node scripts/build-www.mjs",
+    "cap:sync": "npm run build:www && npx cap sync ios",
+    "ios:add": "npm run build:www && npx cap add ios",
+    "ios:open": "npm run cap:sync && npx cap open ios",
+    "ios:icons": "npx @capacitor/assets generate --ios --iconBackgroundColor '#070816' --iconBackgroundColorDark '#070816' --splashBackgroundColor '#070816' --splashBackgroundColorDark '#070816'"
   },
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
+    "@capacitor/core": "9.2.0",
+    "@capacitor/ios": "9.2.0",
+    "@capacitor/splash-screen": "9.0.2",
+    "@capacitor/status-bar": "9.0.2",
     "@supabase/supabase-js": "^2.45.0",
     "@tanstack/react-query": "^5.51.0",
     "next": "^15.1.0",
@@ -23,6 +35,7 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
+    "@capacitor/cli": "9.2.0",
     "@playwright/test": "^1.46.0",
     "@types/node": "^20.14.0",
     "@types/react": "^19.0.0",

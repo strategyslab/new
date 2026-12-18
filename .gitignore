@@ -8,3 +8,4 @@ test-results/
 *.muse-github-snapshot-sync.json.tmp-*
 tsconfig.tsbuildinfo
 next-env.d.ts
+www/

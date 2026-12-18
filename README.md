@@ -1,4 +1,6 @@
-# Reserva (como billetera)
+# Reserva (como billetera) — v16, lista para Xcode
+
+**v16 (cierre + iOS):** app terminada y preparada para iPhone con Xcode vía Capacitor: proyecto `ios/` generado (nombre Reserva, bundle id `com.strategyslab.reserva`, iOS 16+, sin permisos extra), `capacitor.config.json`, scripts `build:www`/`cap:sync`/`ios:open`/`ios:icons`, icono y splash de la marca en `resources/`, guía paso a paso en [XCODE.md](XCODE.md). PWA completa: manifest con icono, service worker de shell (datos siempre de red), metas iOS y safe-area. La web sigue en Vercel sirviendo la raíz.
 
 Versión reconstruida con la cara y las funciones de `strategyslab/billetera`
 (Resumen, Activos, DeFi, Distribución, Hitos, Wallets; widgets BTC/ETH; tema

@@ -1,0 +1,25 @@
+{
+	"appId": "com.strategyslab.reserva",
+	"appName": "Reserva",
+	"webDir": "www",
+	"backgroundColor": "#070816",
+	"ios": {
+		"contentInset": "always",
+		"limitsNavigationsToAppBoundDomains": false
+	},
+	"plugins": {
+		"SplashScreen": {
+			"launchShowDuration": 600,
+			"backgroundColor": "#070816",
+			"showSpinner": false
+		},
+		"StatusBar": {
+			"style": "DARK",
+			"backgroundColor": "#070816"
+		}
+	},
+	"packageClassList": [
+		"SplashScreenPlugin",
+		"StatusBarPlugin"
+	]
+}
