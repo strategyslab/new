@@ -292,8 +292,84 @@ nav button{transition:color .2s ease,background .2s ease}
 .set .comp{padding:12px 0}
 .set .comp i{margin-right:8px}
 @media(max-width:620px){.set .card{padding:4px 16px 14px}.ch svg{height:215px}.ch.trade svg{height:270px}}
+
+/* v22 Pulido visual completo: sistema unificado, logos e iconos iguales, números más pequeños */
+:root{--r-card:24px;--r-hero:26px;--logo:36px;--logo-sm:34px;--badge:15px}
+body{font-size:13.5px;line-height:1.45}
+h1{font-size:clamp(29px,4.6vw,40px);letter-spacing:-.035em}
+h2{font-size:15.5px}
+small{font-size:11.5px}
+.card{border-radius:var(--r-card);padding:18px;margin-bottom:12px}
+.hero{border-radius:var(--r-hero);padding:22px}
+.blk .card,.blk .hero,.blk .stats,.blk .wg{margin-bottom:12px}
+.split{font-size:12.5px;margin-bottom:10px}.split b{font-size:13px}
+button,input{padding:8px 14px;min-height:40px}
+.seg button{min-height:34px;padding:5px 13px;font-size:13px}
+.chips{margin-bottom:10px}
+summary{padding:11px 10px;border-radius:16px}
+.sub{font-size:11.5px;padding-left:56px}
+.th{font-size:11px;padding:8px 0 2px}
+.line{padding:9px 0 3px}
+/* Logos: mismo tamaño y estilo en toda la app */
+.ico{width:var(--logo);height:var(--logo);font-size:11px;box-shadow:inset 0 1px 0 #ffffff55,0 3px 10px var(--sh)}
+.ico em{width:var(--badge);height:var(--badge);right:-3px;bottom:-2px;border-width:1.5px}
+.pos .ico{width:32px;height:32px}
+.stats .ico{width:26px;height:26px;margin-right:6px}
+.mkt img{width:var(--logo-sm);height:var(--logo-sm);box-shadow:0 3px 10px var(--sh)}
+.pi{width:22px;height:22px;font-size:11px;margin-right:7px;box-shadow:0 2px 8px var(--sh)}
+.cl{box-shadow:0 1px 5px var(--sh);margin-right:7px}
+.dlogo{width:42px;height:42px;margin-right:11px}
+.wg .wlogo,.wg svg{width:30px;height:30px}
+.brand{font-size:17px;gap:9px}.brand .mark{width:32px;height:32px;border-radius:10px}
+.brand .mark img{border-radius:10px}
+/* Iconos de navegación y acciones uniformes */
+nav svg{width:19px;height:19px;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav button{gap:2px;font-size:9.5px;padding:7px 0}
+@media(min-width:900px){nav button{font-size:13.5px;padding:10px 14px;gap:11px}}
+.star{font-size:15px;min-height:30px}
+.set .group .gi svg{width:17px;height:17px}
+/* Números más pequeños y proporcionados, jerarquía clara */
+.stats b{font-size:16px}
+.stats .card{padding:13px 15px;border-radius:20px}
+.donut{width:150px;height:150px}.donut span{width:114px;height:114px;font-size:19px}
+.wg .card{padding:11px;border-radius:18px;font-size:11.5px}
+.wg h3{font-size:12.5px}.wg .big{font-size:14.5px}
+.livebig{font-size:clamp(25px,4.6vw,33px)}
+.dgrid b{font-size:14.5px}
+.dgrid div{border-radius:16px;padding:11px 13px}
+.mkt{grid-template-columns:22px var(--logo-sm) minmax(0,1fr) auto 30px;gap:9px;padding:10px 4px}
+.mkt .pr b{font-size:13.5px}
+.mkt .nm2 b{font-size:13.5px}
+.chg{font-size:11.5px}
+.mth{grid-template-columns:22px var(--logo-sm) minmax(0,1fr) auto 30px;gap:9px;font-size:11px}
+@media(min-width:760px){.mkt,.mth{grid-template-columns:26px var(--logo-sm) minmax(110px,1fr) 112px 74px 74px 112px 112px 72px 32px}}
+@media(min-width:760px) and (max-width:1199px){.mkt,.mth{grid-template-columns:26px var(--logo-sm) minmax(100px,1fr) 106px 68px 68px 106px 72px 32px}}
+.t{grid-template-columns:var(--logo) minmax(0,1fr) auto;gap:10px}
+@media(min-width:620px){.t{grid-template-columns:var(--logo) minmax(96px,1fr) minmax(88px,auto) minmax(98px,auto)}}
+.t .right b,.t .px b{font-size:13px}
+.chhead{font-size:14px}
+.meter{height:7px}
+.stack{height:12px}
+.tiles{gap:12px}
+.mod{border-radius:18px;padding:14px;min-height:70px}.mod b{font-size:15px}
+.set-head h1{font-size:clamp(25px,4.4vw,34px)}
+/* Cabecera: la píldora de estado ya no se corta */
+.page>.r{gap:8px}
+.pill{flex:none;font-size:11px;padding:7px 11px}
+@media(max-width:620px){
+ .page{padding:12px 10px calc(104px + env(safe-area-inset-bottom))}
+ .card{padding:15px;border-radius:22px}.hero{padding:17px;border-radius:22px}
+ h1{font-size:clamp(28px,8.6vw,36px)}
+ .brand{font-size:15.5px}.brand .mark{width:29px;height:29px}
+ .pill{max-width:none;font-size:10.5px;padding:6px 9px}
+ .page>.r button{padding:6px 9px;font-size:11.5px;min-height:36px}
+ .stats b{font-size:15px}
+ .donut{width:138px;height:138px}.donut span{width:104px;height:104px;font-size:17px}
+ .sub{padding-left:50px}
+ nav button{font-size:8.5px}
+}
 </style></head><body>
-<span class="ver">v21</span>
+<span class="ver">v22</span>
 <nav id="nav"></nav>
 <div class="page">
   <div class="r"><span class="brand"><span class="mark"><img src="icon.svg" alt=""></span><span>Reserve<small>Visualización Web3 · solo lectura</small></span></span><span class="pill" id="st" role="status">Pendiente</span>
