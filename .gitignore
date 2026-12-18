@@ -1,6 +1,10 @@
 node_modules/
-.DS_Store
-*.log
+.next/
+.env*.local
 .env
-.env.*
-!.env.example
+playwright-report/
+test-results/
+*.muse-github-snapshot-sync.json
+*.muse-github-snapshot-sync.json.tmp-*
+tsconfig.tsbuildinfo
+next-env.d.ts
