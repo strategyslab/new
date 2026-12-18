@@ -8,7 +8,7 @@ verificados (WLD, wARS, AAPLc, shMON, Pendle YT), Aave v4 por spokes, Morpho
 on-chain, staking Monad/Sonic, Cronos y World Chain, hitos con 25 $ y 750 $,
 coste desde depósito o «desconocido», snapshots solo con sync completa.
 
-v12 superapp ordenable: bloques de Resumen arrastrables con asa ⠿ (táctil, ratón y flechas), orden persistente y en la copia JSON, restablecer orden; buscador y ordenación de activos (valor/nombre/precio), favoritos ★, alertas de precio locales con notificación opcional, enlaces a exploradores, ENS, compartir resumen, modo compacto, atajos 1-6/R/H, historial de patrimonio y botón Instalar PWA cuando el navegador lo ofrece.
+v13: bloques de Resumen arrastrables manteniendo pulsado el bloque entero, sin icono (táctil, ratón y flechas), orden persistente y en la copia JSON; widgets BTC/ETH pequeños lado a lado bajo el objetivo; estadísticas solo Ganado en DeFi y Mayor posición con logo; gráfica con punto vivo que termina en el total actual y ancla real por rango; lectura completa con RPC de respaldo y aislamiento por posición (Morpho/Aave v4/tokens conocidos), sin duplicar la misma posición entre fuentes. Buscador y ordenación de activos, favoritos, alertas locales, exploradores, ENS, compartir, compacto, atajos, historial e Instalar PWA.
 
 - `index.html` + `core.js`: app estática sin build. Servir la raíz.
 - `tests/acceptance.test.mjs`: `node --test tests/acceptance.test.mjs` (10/10).

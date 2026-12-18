@@ -64,6 +64,10 @@ export function aggregate(wallets, prices = {}) {
     for (const t of all) {
       const pid = w.label + '|' + positionId(t);
       if (t.nftId != null) { if (seenPos.has(pid)) continue; seenPos.add(pid); }
+      // La misma posición vista por dos fuentes (agregador + lectura directa)
+      // se cuenta una vez: misma wallet, red, contrato y cantidad.
+      const dup = w.label + '|' + t.chainId + ':' + String(t.contract).toLowerCase() + ':' + t.amount;
+      if (t.nftId == null) { if (seenPos.has(dup)) continue; seenPos.add(dup); }
       const contract = String(t.contract).toLowerCase();
       const key = t.chainId + ':' + contract;
       const native = contract === ZERO;

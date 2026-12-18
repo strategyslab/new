@@ -51,7 +51,7 @@ summary:hover,details[open] summary{background:var(--hov)}
 .cl img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 .cl{border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 2px 8px var(--sh)}
 .pi{overflow:hidden;background:#fff}.pi img{width:100%;height:100%;object-fit:cover;display:block}
-.wg .wlogo{width:46px;height:46px;border-radius:50%;object-fit:cover;box-shadow:0 6px 12px var(--sh)}
+.wg .wlogo{width:34px;height:34px;border-radius:50%;object-fit:cover;box-shadow:0 6px 12px var(--sh)}
 .ico em{position:absolute;right:-4px;bottom:-3px;width:17px;height:17px;border-radius:50%;border:2px solid var(--inner);overflow:hidden;background:var(--inner)}
 .ico em svg,.cl svg{width:100%;height:100%;display:block}
 .cl{display:inline-flex;vertical-align:middle;margin-right:8px;flex:none}.nm{display:flex;align-items:center;min-width:0}
@@ -64,12 +64,12 @@ summary:hover,details[open] summary{background:var(--hov)}
 .two,.tiles{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start}
 .tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
 .done{border-color:#2ed5a077;background:#2ed5a010;box-shadow:inset 0 1px 0 var(--hi),0 0 26px #2ed5a026}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.stats .ico{width:28px;height:28px;vertical-align:middle;margin-right:7px}.stats .ico em{display:none}
 .stats .card{margin:0;padding:14px 16px;border-radius:22px}.stats b{display:block;font-size:19px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wg{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin-bottom:14px}
-.wg .card{margin:0;display:flex;flex-direction:column;gap:10px}
-.wg svg{width:46px;height:46px;filter:drop-shadow(0 6px 12px var(--sh))}
-.wg h3{margin:0;font-size:15px}.wg .big{font-size:26px;font-weight:800;letter-spacing:-.04em}
+.wg{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin-bottom:14px}
+.wg .card{margin:0;display:flex;flex-direction:column;gap:7px;padding:14px;border-radius:22px;min-width:0}
+.wg svg{width:34px;height:34px;filter:drop-shadow(0 6px 12px var(--sh))}
+.wg h3{margin:0;font-size:14px}.wg .big{font-size:20px;font-weight:800;letter-spacing:-.04em}
 .wg .acts{display:flex;gap:6px;margin-top:auto}.wg button{min-height:36px;padding:4px 12px;font-size:12px}
 .add{align-items:center;justify-content:center;text-align:center}
 .mod{text-align:left;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:4px;min-height:76px}.mod b{font-size:16px}
@@ -88,11 +88,8 @@ summary:hover,details[open] summary{background:var(--hov)}
 .blk{position:relative;min-width:0}
 .blk.drag{opacity:.92;z-index:5;filter:drop-shadow(0 18px 34px var(--sh))}
 .blk.drag>*{outline:2px solid var(--acc)}
-.handle{position:absolute;top:10px;right:10px;z-index:6;width:38px;height:38px;min-height:38px;padding:0;border-radius:12px;touch-action:none;cursor:grab;color:var(--mut);font-size:17px;line-height:1;background:var(--card)}
-.handle:active{cursor:grabbing;color:var(--ink)}
+.blk{cursor:grab;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.blk.drag{cursor:grabbing;touch-action:none}.blk:focus-visible{outline:2px solid var(--acc);border-radius:28px}
 .blk .card,.blk .hero,.blk .stats,.blk .wg{margin-bottom:14px}
-.blk>.card,.blk>.hero{padding-right:56px}
-.blk>.wg,.blk>.stats{margin-right:48px}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
 .tools input{flex:1 1 180px;width:auto;margin:0}
 .tools .seg{margin:0}
@@ -122,7 +119,7 @@ nav button{font-size:9.5px;padding:7px 0}
 .sub{padding-left:52px}
 }
 </style></head><body>
-<span class="ver">v12 · superapp ordenable</span>
+<span class="ver">v13</span>
 <nav id="nav"></nav>
 <div class="page">
   <div class="r"><span class="pill" id="st" role="status">Pendiente</span>
@@ -140,7 +137,7 @@ nav button{font-size:9.5px;padding:7px 0}
     <h2>Personalizar</h2>
     <button id="resetorder">Restablecer orden de bloques</button>
     <button id="compact">Modo compacto</button>
-    <p class="m">Arrastra los bloques de Resumen desde el asa ⠿. Atajos: 1-6 pestañas, R actualizar, H ocultar.</p>
+    <p class="m">Mantén pulsado un bloque de Resumen y arrástralo para ordenarlo. Atajos: 1-6 pestañas, R actualizar, H ocultar.</p>
   </div>
 </div>
 <script type="module">
@@ -160,9 +157,16 @@ const meter = (v,t,c) => `<div class="meter"><i style="width:${S.hide||!t?0:Math
 const sig = () => 'v9' + S.wallets.filter(w => w.counting !== false).map(w => w.address).sort().join();
 const get = async u => { const r = await fetch(u, { signal: AbortSignal.timeout(30000) }); if (!r.ok) throw Error(r.status); return r.json(); };
 const rpc = async (u, method, params) => {
-  const r = await fetch(u, { method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({ jsonrpc:'2.0', id:1, method, params }), signal: AbortSignal.timeout(20000) });
-  const d = await r.json(); if (d.result == null) throw Error('rpc'); return d.result;
+  const urls = Array.isArray(u) ? u : [u]; let last;
+  for (const url of urls) {
+    try {
+      const r = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ jsonrpc:'2.0', id:1, method, params }), signal: AbortSignal.timeout(20000) });
+      const d = await r.json(); if (d.result == null) throw Error(d.error?.message || 'rpc');
+      return d.result;
+    } catch (e) { last = e; }
+  }
+  throw last || Error('rpc');
 };
 const NET = { [BTC_CHAIN]:'Bitcoin', 1:'Ethereum', 10:'Optimism', 25:'Cronos', 56:'BNB Chain', 100:'Gnosis', 130:'Unichain', 137:'Polygon', 143:'Monad', 146:'Sonic', 324:'zkSync Era', 480:'World Chain', 1101:'Polygon zkEVM', 5000:'Mantle', 8453:'Base', 81457:'Blast', 42161:'Arbitrum', 42220:'Celo', 43114:'Avalanche', 4663:'Robinhood', 534352:'Scroll', 59144:'Linea', 80094:'Berachain', [SOL]:'Solana' };
 const EXP = { 1:'https://etherscan.io', 10:'https://optimistic.etherscan.io', 25:'https://cronoscan.com', 56:'https://bscscan.com', 137:'https://polygonscan.com', 143:'https://monadscan.com', 146:'https://sonicscan.org', 480:'https://worldscan.org', 8453:'https://basescan.org', 42161:'https://arbiscan.io', 43114:'https://snowtrace.io', 4663:'https://robinhoodchain.blockscout.com', [SOL]:'https://solscan.io', [BTC_CHAIN]:'https://mempool.space' };
@@ -170,7 +174,7 @@ const expLink = (c,contract) => !EXP[c] ? '' : c === SOL ? EXP[c] + '/token/' + 
   : c === BTC_CHAIN ? EXP[c] : EXP[c] + (contract === ZERO ? '' : '/token/' + contract);
 const SUPPORTED = [BTC_CHAIN,1,10,25,56,137,143,146,480,8453,42161,43114,4663,SOL];
 const CHAIN = { [BTC_CHAIN]:'#f7931a', 1:'#627eea', 10:'#ff0420', 25:'#002d74', 56:'#f0b90b', 137:'#8247e5', 143:'#836ef9', 146:'#fe9a4c', 480:'#111', 8453:'#0052ff', 42161:'#28a0f0', 43114:'#e84142', 4663:'#00c805', [SOL]:'#14f195' };
-const RPCS = { 1:'https://ethereum-rpc.publicnode.com', 10:'https://optimism-rpc.publicnode.com', 25:'https://evm.cronos.org', 56:'https://bsc-rpc.publicnode.com', 137:'https://polygon-bor-rpc.publicnode.com', 143:'https://rpc.monad.xyz', 146:'https://rpc.soniclabs.com', 480:'https://worldchain-mainnet.g.alchemy.com/public', 8453:'https://base-rpc.publicnode.com', 42161:'https://arbitrum-one-rpc.publicnode.com', 43114:'https://avalanche-c-chain-rpc.publicnode.com', 4663:'https://rpc.mainnet.chain.robinhood.com' };
+const RPCS = { 1:['https://ethereum-rpc.publicnode.com','https://eth.llamarpc.com'], 10:['https://optimism-rpc.publicnode.com','https://mainnet.optimism.io'], 25:['https://evm.cronos.org','https://cronos-evm-rpc.publicnode.com'], 56:['https://bsc-rpc.publicnode.com','https://bsc-dataseed.binance.org'], 137:['https://polygon-bor-rpc.publicnode.com','https://polygon-rpc.com'], 143:['https://rpc.monad.xyz','https://rpc1.monad.xyz','https://monad-mainnet.rpc.hypersync.xyz'], 146:['https://rpc.soniclabs.com','https://sonic-rpc.publicnode.com'], 480:['https://worldchain-mainnet.g.alchemy.com/public','https://480.rpc.thirdweb.com'], 8453:['https://base-rpc.publicnode.com','https://mainnet.base.org'], 42161:['https://arbitrum-one-rpc.publicnode.com','https://arb1.arbitrum.io/rpc'], 43114:['https://avalanche-c-chain-rpc.publicnode.com','https://api.avax.network/ext/bc/C/rpc'], 4663:['https://rpc.mainnet.chain.robinhood.com'] };
 const IDS = { [SOL]:'solana', 137:'polygon-ecosystem-token', 143:'monad', 146:'sonic-3', 25:'crypto-com-chain', 480:'worldcoin-wld', [BTC_CHAIN]:'bitcoin' };
 // Tokens conocidos verificados que los agregadores pierden (panel).
 const KNOWN = [
@@ -182,14 +186,14 @@ const KNOWN = [
   [8453,'AAPLc','0xb200000000000000000000c2e324d24d7eecd1fb'],
   [480,'WLD','0x2cfc85d8e48f8eab294be644d9e25c3030863003'],[480,'wARS','0x0dc4f92879b7670e5f4e4e6e3c801d229129d90d'],
   [480,'EURC','0x1c60ba0a0ed1019e8eb035e6daf4155a5ce2380b'],
-  [25,'USDC','0xaf88d065e77c8cc2239327c5edb3a432268e5831'],
+  [25,'USDC','0xaf88d065e77c8cc2239327c5edb3a432268e5831'],[143,'cbBTC','0xd18b7ec58cdf4876f6afebd3ed1730e4ce10414b'],[8453,'cbXRP','0xcb585250f852c6c6bf90434ab21a00f02833a4af'],[8453,'cbBTC','0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf'],[8453,'WETH','0x4200000000000000000000000000000000000006'],
 ];
 const pad = x => BigInt(x).toString(16).padStart(64,'0');
 const ec = (c,to,data) => rpc(RPCS[c], 'eth_call', [{ to, data }, 'latest']);
 const word = (h,i) => BigInt('0x' + h.slice(2 + i*64, 66 + i*64));
 const native = (chainId,symbol,decimals,a) => ({ chainId, contract:ZERO, symbol, name:symbol, decimals, amount:String(a) });
 async function price(c,a){
-  const slug = {143:'monad',8453:'base',480:'world-chain',25:'cronos'}[c];
+  const slug = {1:'ethereum',10:'optimism',56:'bsc',137:'polygon',143:'monad',146:'sonic',8453:'base',480:'world-chain',25:'cronos',42161:'arbitrum',43114:'avax'}[c];
   try {
     let p;
     if (slug) { const key = slug + ':' + a; p = (await get('https://coins.llama.fi/prices/current/' + key)).coins?.[key]?.price; }
@@ -216,22 +220,26 @@ const READ = {
     return out;
   },
   async known(w){
-    const out = [];
-    for (const [c,symbol,a] of KNOWN) {
-      const n = BigInt(await ec(c, a, '0x70a08231' + pad(w.address)));
-      const has = (w.tokens || []).some(t => t.chainId === c && t.contract.toLowerCase() === a);
-      if (!n && !has) continue;
-      await price(c, a);
-      if (!has) out.push({ chainId:c, contract:a, symbol, name:symbol,
-        decimals:Number(BigInt(await ec(c, a, '0x313ce567'))), amount:String(n),
-        via: symbol.startsWith('YT-') ? 'Pendle · YT shMON (18 mar 2027)' : symbol === 'shMON' ? 'Staking · Fastlane' : '' });
-    }
-    return out;
+    const fails = [];
+    const out = (await Promise.all(KNOWN.map(async ([c,symbol,a]) => {
+      try {
+        const n = BigInt(await ec(c, a, '0x70a08231' + pad(w.address)));
+        const has = (w.tokens || []).find(t => t.chainId === c && t.contract.toLowerCase() === a);
+        if (!n && !has) return null;
+        await price(c, a);
+        const via = symbol.startsWith('YT-') ? 'Pendle · YT shMON (18 mar 2027)' : symbol === 'shMON' ? 'Staking · Fastlane' : '';
+        if (has) { if (via) has.via = via; return null; }
+        return { chainId:c, contract:a, symbol, name:symbol,
+          decimals:Number(BigInt(await ec(c, a, '0x313ce567'))), amount:String(n), via };
+      } catch (e) { fails.push(symbol + ' ' + (NET[c] || c)); return null; }
+    }))).filter(Boolean);
+    out.fails = fails; return out;
   },
   async aave(w){
     const out = [], spoke = '0x17905db0e4a3514467539956c084180616ae7b8d';
     const n = Number(BigInt(await ec(8453, spoke, '0x99806546')));
-    for (let i = 0; i < n; i++) {
+    const fails = [];
+    for (let i = 0; i < n; i++) { try {
       const user = pad(i) + pad(w.address);
       const sup = BigInt(await ec(8453, spoke, '0xf1568a89' + user));
       const debt = BigInt(await ec(8453, spoke, '0x9b7172a6' + user));
@@ -241,8 +249,8 @@ const READ = {
       await price(8453, a);
       out.push({ chainId:8453, contract:a, symbol:KNOWN.find(k => k[2] === a)?.[1] || '?', name:'',
         decimals:Number(word(r,3)), amount:String(sup), via:'Aave v4' });
-    }
-    return out;
+    } catch { fails.push('reserva ' + i); } }
+    out.fails = fails; return out;
   },
   async sonic(w){
     const sfc = '0xfc00face00000000000000000000000000000000';
@@ -250,7 +258,7 @@ const READ = {
     for (let s = 1; s <= last; s += 40) {
       const body = Array.from({ length: Math.min(40, last - s + 1) }, (_,i) =>
         ({ jsonrpc:'2.0', id:s+i, method:'eth_call', params:[{ to:sfc, data:'0xcfd47663' + pad(w.address) + pad(s+i) }, 'latest'] }));
-      const res = await (await fetch(RPCS[146], { method:'POST', headers:{'Content-Type':'application/json'},
+      const res = await (await fetch(RPCS[146][0], { method:'POST', headers:{'Content-Type':'application/json'},
         body: JSON.stringify(body), signal: AbortSignal.timeout(20000) })).json();
       if (!Array.isArray(res) || res.some(x => !x.result)) throw Error('sonic');
       for (const x of res) if (BigInt(x.result)) { ids.push(x.id); out.push({ ...native(146,'S',18,BigInt(x.result)), via:'Staking, validador ' + x.id }); }
@@ -264,13 +272,13 @@ const READ = {
 };
 const LABEL = { monad:'Staking Monad', known:'Tokens conocidos', aave:'Aave v4', sonic:'Staking Sonic' };
 async function morpho(address){
-  const out = [], SL = {1:'ethereum',8453:'base',42161:'arbitrum',10:'optimism',137:'polygon',143:'monad'};
+  const out = [], fails = [], vaults = [], SL = {1:'ethereum',8453:'base',42161:'arbitrum',10:'optimism',137:'polygon',143:'monad'};
   const seen = new Set();
   for (const ver of ['v2','v1']) {
     const d = await get(`https://api.morpho.org/v0/vaults-${ver}/users/${address}/positions?active_only=true&limit=100`);
     if (!Array.isArray(d.data) || d.cursor) throw Error('morpho');
-    for (const { chain_id:c, vault_address:va } of d.data) {
-      if (seen.has(c + va)) continue; seen.add(c + va);
+    for (const { chain_id:c, vault_address:va } of d.data) { try {
+      if (seen.has(c + va)) continue; seen.add(c + va); vaults.push(c + ':' + va.toLowerCase());
       if (!RPCS[c]) throw Error('red');
       const call = (to,data) => rpc(RPCS[c], 'eth_call', [{ to, data }, 'latest']);
       const p64 = x => x.replace('0x','').padStart(64,'0');
@@ -288,18 +296,20 @@ async function morpho(address){
       let nm = '';
       try { const raw = await call(va, '0x06fdde03'), len = Number(word(raw,1));
         nm = new TextDecoder().decode(new Uint8Array(raw.slice(130, 130 + len*2).match(/../g).map(x => parseInt(x,16)))); } catch {}
-      out.push({ chainId:c, contract:asset, symbol:q?.symbol || '?', name:'', decimals, amount,
+      const sym = q?.symbol || KNOWN.find(k => k[0] === c && k[2] === asset.toLowerCase())?.[1] || '?';
+      out.push({ chainId:c, contract:asset, symbol:sym, name:'', decimals, amount,
         via:'Morpho' + (nm ? ' · ' + nm : ''), earned:y.earned, since:y.since });
-    }
+    } catch { fails.push('vault ' + va.slice(0,6)); } }
   }
-  return out;
+  out.fails = fails; out.vaults = vaults; return out;
 }
 let busy = false, range = 5;
 async function refresh(){
   if (busy || !S.wallets.length) return;
   busy = true; $('st').className = 'pill'; $('st').textContent = 'Actualizando';
   const D = S.diag = {};
-  const step = async (name, f) => { try { await f(); D[name] = { ok:true, at:Date.now() }; }
+  const step = async (name, f) => { try { const r = await f();
+      D[name] = r?.fails?.length ? { ok:false, at:Date.now(), err:'parcial: ' + r.fails.join(', ') } : { ok:true, at:Date.now() }; }
     catch (e) { D[name] = { ok:false, at:Date.now(), err:String(e?.message || e).slice(0,70) }; } };
   await Promise.all(S.wallets.map(async w => {
     const L = w.label + ' ' + w.address.slice(0,6) + ' · ';
@@ -340,9 +350,11 @@ async function refresh(){
       w.nativeFails = fails;
       w.tokens = next; w.at = Date.now();
     });
-    await step(L + 'Morpho', async () => { w.defi = await morpho(w.address); });
-    for (const [n,f] of Object.entries(READ)) await step(L + LABEL[n], async () => { (w.extra ||= {})[n] = await f(w); });
+    await step(L + 'Morpho', async () => { w.defi = await morpho(w.address); w.morphoVaults = w.defi.vaults || []; return w.defi; });
+    for (const [n,f] of Object.entries(READ)) await step(L + LABEL[n], async () => { (w.extra ||= {})[n] = await f(w); return w.extra[n]; });
   }));
+  for (const w of S.wallets) if (w.morphoVaults?.length)
+    w.tokens = (w.tokens || []).filter(t => !w.morphoVaults.includes(t.chainId + ':' + t.contract.toLowerCase()));
   await step('Precios de monedas nativas', async () => {
     const d = await get('https://coins.llama.fi/prices/current/' + Object.values(IDS).map(i => 'coingecko:' + i).join());
     const miss = [];
@@ -434,14 +446,23 @@ function ico(a){
   return `<span class="ico" style="background:${BRAND[a.symbol] || '#3a3f55'}">${esc(initials(a.symbol))}${img}<em title="${NET[c] || ''}">${badge}</em></span>`;
 }
 const CL_FALLBACK = { 480: sv('#111', tx('W','#fff',16)) };
-function chart(){
+function chart(current){
   if (wal) return '<p class="m">La evolución se muestra para el conjunto de tus wallets.</p>';
   const span = [36e5,864e5,6048e5,2592e6,31536e6,0][range];
   const seg = '<div class="seg">' + ['1H','1D','1S','1M','1A','Máx']
     .map((n,i) => `<button data-r="${i}" class="${i === range ? 'on' : ''}">${n}</button>`).join('') + '</div>';
-  const p = S.snaps.filter(s => s.sig === sig() && (!span || s.t > Date.now() - span));
+  const allSnaps = S.snaps.filter(s => s.sig === sig());
+  const p = allSnaps.filter(s => !span || s.t > Date.now() - span);
+  // Ancla real: último snapshot anterior al rango, para que 1H/1D redibujen
+  // con datos reales en vez de quedar vacíos entre lecturas completas.
+  if (span && p.length < 2) { const prev = allSnaps.filter(s => s.t <= Date.now() - span).at(-1);
+    if (prev) p.unshift(prev); }
+  // Punto vivo: la gráfica siempre termina en el total actual y se actualiza
+  // con cada lectura, aunque la sync parcial impida guardar snapshot.
+  if (current > 0 && (!p.length || Math.abs(p.at(-1).v - current) > 1e-9 || Date.now() - p.at(-1).t > 60000))
+    p.push({ t:Date.now(), v:current, live:true });
   pts = [];
-  if (p.length < 2) return '<div class="empty"><svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path d="M0 150C200 120 350 170 520 110S820 90 1000 50" fill="none" stroke="var(--gl)" stroke-width="3" stroke-dasharray="8 10" vector-effect="non-scaling-stroke"/></svg><span>Guardando historial: la línea aparece tras la segunda lectura completa</span></div>' + seg;
+  if (p.length < 2) return '<div class="empty"><svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path d="M0 150C200 120 350 170 520 110S820 90 1000 50" fill="none" stroke="var(--gl)" stroke-width="3" stroke-dasharray="8 10" vector-effect="non-scaling-stroke"/></svg><span>Primera lectura registrada: la línea crece con cada actualización completa</span></div>' + seg;
   const v = p.map(s => s.v), mn = Math.min(...v), mx = Math.max(...v);
   const padv = (mx - mn) * .15 || mx * .02 || 1, lo = Math.max(0, mn - padv), hi = mx + padv;
   const t0 = p[0].t, w = p.at(-1).t - t0 || 1, d = v.at(-1) - v[0], up = d >= 0;
@@ -543,12 +564,11 @@ function render(){
     ${meter(all.total, m.next, '#2ed5a0')}<small>Faltan ${money(m.next - all.total)}</small>` : ''}</section>`;
   const wid = widgets(all);
   const hero = `<section class="hero"><small>Patrimonio neto</small><h1>${usd(T)}</h1>
-    <div class="split"><span>En wallet <b>${money(T - defi)}</b></span><span>En DeFi <b>${money(defi)}</b></span></div>${chart()}</section>`;
+    <div class="split"><span>En wallet <b>${money(T - defi)}</b></span><span>En DeFi <b>${money(defi)}</b></span></div>${chart(T)}</section>`;
   const top = r.assets.find(a => a.value);
-  const stats = '<div class="stats">' + [['Ganado en DeFi', money(r.earned + r.pending)], ['Activos', r.assets.length],
-    ['Redes', Object.keys(chains).length], ['Posiciones DeFi', Object.values(prot).flat().length],
-    ['Mayor posición', top ? esc(top.symbol) + ' ' + pc(top.value,T) : '—']]
-    .map(([k,v]) => `<div class="card"><small>${k}</small><b>${v}</b></div>`).join('') + '</div>';
+  const stats = '<div class="stats">'
+    + `<div class="card"><small>Ganado en DeFi</small><b class="gain">${money(r.earned + r.pending)}</b></div>`
+    + `<div class="card"><small>Mayor posición</small><b>${top ? ico(top) + esc(top.symbol) + ' ' + pc(top.value,T) : '—'}</b></div></div>`;
   const bars = (t,l) => `<section class="card"><h2>${t}</h2>${l.sort((a,b) => b[1] - a[1])
     .map(([n,v,c,ch]) => `<div class="r line"><span class="nm">${ch ? chainLogo(ch,20) : ''}${esc(n)}</span>
     <span>${money(v)} <small class="in">${pc(v,T)}</small></span></div>${meter(v,T,c || '#7b7cff')}`).join('')}</section>`;
@@ -568,10 +588,6 @@ function render(){
       <span class="right">${money(p.value)}<small>${qt(p.qty)}${p.earned ? ' · <span class="gain">+' + money(p.earned) + ' ganado</span>' : ''}</small></span></div>`).join('')}</section>`;
   }).join('') || '<section class="card">No se han detectado posiciones DeFi.</section>';
   const catsSorted = [...CATS].sort((a,b) => (catVal[b] || 0) - (catVal[a] || 0));
-  const modules = `<section class="card"><h2>Superapp</h2><div class="tiles">` +
-    [['Activos','Por categorías',1],['DeFi','Protocolos y ganado',2],['Distribución','Exposición y redes',3],
-     ['Hitos','Objetivo y metas',4],['Wallets','Diagnóstico y copias',5]]
-    .map(([n,d,i]) => `<button class="mod" data-n="${i}"><b>${n}</b><small>${d}</small></button>`).join('') + '</div></section>';
   const netCard = `<section class="card"><h2>Redes soportadas</h2>` + SUPPORTED.map(c => {
     const v = chains[c] || 0;
     return `<div class="r line"><span class="nm">${chainLogo(c,20)}${NET[c]}</span><span>${v ? money(v) : '<small class="in">Sin saldo</small>'}</span></div>`;
@@ -597,12 +613,12 @@ function render(){
   const pick = S.wallets.length > 1 && tab < 4 ? '<div class="seg chips">'
     + [{ address:'', label:'Todas las wallets' }, ...S.wallets]
       .map(w => `<button data-w="${w.address}" class="${w.address === wal ? 'on' : ''}">${esc(w.label)}</button>`).join('') + '</div>' : '';
-  const blk = (id,html) => html ? `<div class="blk" data-block="${id}"><button class="handle" data-drag="${id}" aria-label="Arrastrar bloque ${id}" title="Arrastra para ordenar">⠿</button>${html}</div>` : '';
+  const blk = (id,html) => html ? `<div class="blk" data-block="${id}" tabindex="0" aria-label="Bloque ${id}. Mantén pulsado y arrastra para ordenar; flechas arriba y abajo también ordenan.">${html}</div>` : '';
   const blocks = { hero, objetivo:goal, widgets:wid, stats, distribucion:alloc,
-    porred:bars('Por red', [...byChain]), superapp:modules, redes:netCard };
+    porred:bars('Por red', [...byChain]), redes:netCard };
   for (const c of catsSorted) if (r.assets.some(a => a.cat === c)) blocks['cat:' + c] = cat(c);
   if (r.assets.some(a => a.cat === 'Pendiente de revisión')) blocks['cat:Pendiente de revisión'] = cat('Pendiente de revisión');
-  const defOrder = ['hero','objetivo','widgets','stats',...catsSorted.map(c => 'cat:' + c),'cat:Pendiente de revisión','distribucion','porred','superapp','redes'];
+  const defOrder = ['hero','objetivo','widgets','stats',...catsSorted.map(c => 'cat:' + c),'cat:Pendiente de revisión','distribucion','porred','redes'];
   const order = applyOrder(S.order, defOrder, Object.keys(blocks));
   const resumen = (S.alertMsg ? `<section class="card banner"><b>🔔 ${esc(S.alertMsg)}</b> <button data-dismiss="1">Vale</button></section>` : '')
     + '<div class="blocks" id="blocks">' + order.map(id => blk(id, blocks[id])).join('') + '</div>';
@@ -642,7 +658,7 @@ $('add').onclick = async () => {
 };
 $('out').onclick = e => {
   const { r, t, d, f, w, wa, wd, we, n, fav, alert, sort, dismiss } = e.target.closest('[data-n],[data-r],[data-t],[data-d],[data-f],[data-w],[data-wa],[data-wd],[data-we],[data-fav],[data-alert],[data-sort],[data-dismiss]')?.dataset || {};
-  if (n != null) { tab = +n; render(); scrollTo(0,0); return; }
+  if (n != null) { tab = +n; q = ''; filter = ''; render(); scrollTo(0,0); return; }
   if (dismiss != null) S.alertMsg = '';
   else if (fav != null) { S.favs = (S.favs || []).includes(fav) ? S.favs.filter(x => x !== fav) : [...(S.favs || []), fav]; }
   else if (sort != null) S.sort = sort;
@@ -675,7 +691,7 @@ $('out').onpointermove = e => {
   const p = pts.reduce((a,s) => Math.abs(s.x - x) < Math.abs(a.x - x) ? s : a);
   $('tip').textContent = new Date(p.t).toLocaleString('es-ES') + (S.hide ? '' : ' · ' + usd(p.v));
 };
-$('nav').onclick = e => { const n = e.target.closest('button')?.dataset.n; if (n != null) { tab = +n; render(); scrollTo(0,0); } };
+$('nav').onclick = e => { const n = e.target.closest('button')?.dataset.n; if (n != null) { tab = +n; q = ''; filter = ''; render(); scrollTo(0,0); } };
 $('ms').value = S.ms.join(', '); $('goal').value = S.goal || 15000;
 $('ms').onchange = e => { S.ms = e.target.value.split(/[,;\s]+/).map(Number).filter(n => n > 0); save(); render(); };
 $('goal').onchange = e => { S.goal = +e.target.value.replace(/\D/g,'') || 15000; save(); render(); };
@@ -719,35 +735,56 @@ addEventListener('keydown', e => {
   else if (e.key.toLowerCase() === 'r') refresh();
   else if (e.key.toLowerCase() === 'h') { S.hide = !S.hide; save(); render(); }
 });
-// Arrastrar bloques: asa con Pointer Events (táctil y ratón), orden persistente.
+// Arrastrar el bloque entero, sin icono: pulsación larga (táctil) o arrastre
+// con ratón. No interfiere con botones, enlaces, inputs ni con el scroll:
+// si el dedo se mueve antes de la pulsación larga, es scroll normal.
 $('out').addEventListener('pointerdown', e => {
-  const h = e.target.closest('[data-drag]'); if (!h) return;
-  const el = h.closest('.blk'), box = $('blocks'); if (!el || !box) return;
-  e.preventDefault(); dragging = true; el.classList.add('drag');
-  try { h.setPointerCapture(e.pointerId); } catch {}
+  const el = e.target.closest('.blk'), box = $('blocks');
+  if (!el || !box || e.target.closest('button,a,input,select,textarea,label')) return;
+  const sx = e.clientX, sy = e.clientY, mouse = e.pointerType === 'mouse';
+  let active = false, timer = null;
+  const start = () => {
+    active = true; dragging = true; el.classList.add('drag'); el.style.touchAction = 'none';
+    try { navigator.vibrate?.(15); } catch {}
+  };
+  if (!mouse) timer = setTimeout(start, 380);
   const move = ev => {
+    if (!active) {
+      const d = Math.hypot(ev.clientX - sx, ev.clientY - sy);
+      if (mouse && d > 9) start();
+      else if (!mouse && d > 12) { cleanup(); return; }
+      else return;
+    }
+    ev.preventDefault();
     const sibs = [...box.children].filter(x => x !== el);
     const after = sibs.find(x => { const b = x.getBoundingClientRect();
       return ev.clientY < b.top + b.height / 2 && ev.clientX < b.right; });
     box.insertBefore(el, after || null);
   };
-  const up = () => {
+  const cleanup = () => {
+    clearTimeout(timer);
     removeEventListener('pointermove', move); removeEventListener('pointerup', up);
     removeEventListener('pointercancel', up);
-    el.classList.remove('drag'); dragging = false;
+  };
+  const up = () => {
+    const was = active; cleanup();
+    if (!was) return;
+    el.classList.remove('drag'); el.style.touchAction = ''; dragging = false;
     S.order = [...box.children].map(x => x.dataset.block); save(); render();
   };
-  addEventListener('pointermove', move); addEventListener('pointerup', up);
-  addEventListener('pointercancel', up);
+  addEventListener('pointermove', move, { passive:false });
+  addEventListener('pointerup', up); addEventListener('pointercancel', up);
 });
 $('out').addEventListener('keydown', e => {
-  const h = e.target.closest?.('[data-drag]'); if (!h || !['ArrowUp','ArrowDown'].includes(e.key)) return;
-  e.preventDefault(); const el = h.closest('.blk'), box = $('blocks');
+  const el = e.target.closest?.('.blk'); if (!el || e.target !== el || !['ArrowUp','ArrowDown'].includes(e.key)) return;
+  e.preventDefault(); const box = $('blocks'); if (!box) return;
   const sib = e.key === 'ArrowUp' ? el.previousElementSibling : el.nextElementSibling?.nextElementSibling;
   if (e.key === 'ArrowUp' && sib) box.insertBefore(el, sib);
   if (e.key === 'ArrowDown' && el.nextElementSibling) box.insertBefore(el, sib || null);
   S.order = [...box.children].map(x => x.dataset.block); save();
-  box.querySelector(`[data-drag="${CSS.escape(el.dataset.block)}"]`)?.focus();
+  box.querySelector(`[data-block="${CSS.escape(el.dataset.block)}"]`)?.focus();
 });
+$('out').addEventListener('contextmenu', e => { if (e.target.closest('.blk')) e.preventDefault(); });
+addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 render(); refresh(); setInterval(refresh, 300000);
 </script></body></html>

@@ -83,3 +83,10 @@ test('orden de bloques: guardado manda, nuevos al final, ids muertos fuera', () 
   assert.deepEqual(moveItem(['a','b','c'], 2, 0), ['c','a','b']);
   assert.deepEqual(moveItem(['a','b'], 5, 0), ['a','b']);
 });
+
+test('misma posición por dos fuentes se cuenta una vez; cantidades distintas no', () => {
+  const tok = via => ({ chainId:143, contract:'0xc22efd9bfe13bda11743c7cd90cf0b34ee471c13', symbol:'YT-shMON', decimals:18, amount:'1000000000000000000', via });
+  const r = aggregate(W([tok('')], [], { known:[tok('Pendle · YT shMON (18 mar 2027)')] }),
+    { '143:0xc22efd9bfe13bda11743c7cd90cf0b34ee471c13': 0.5 });
+  assert.equal(r.assets.length, 1); assert.equal(r.assets[0].places.length, 1); assert.equal(r.total, 0.5);
+});
