@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { aggregate, checkInput, milestones, referenceCost, shouldSnapshot, DEFAULT_MILESTONES } from '../core.js';
 
 const W = (tokens, defi = [], extra = {}) => [{ label:'Reserve', tokens, defi, extra }];
+const ZERO_T = '0x0000000000000000000000000000000000000000';
 
 test('1 Aave v4 sin recibo: ANTc/AAPLc en Acciones, suman una vez', () => {
   const r = aggregate(W([], [], { aave: [
@@ -288,7 +289,7 @@ test('v26 gráfica robusta: sanea duplicados/NaN/futuros, velas válidas, fallba
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   assert.ok(html.includes('chartFallback') && html.includes('ensureLw')
     && html.includes('lightweight-charts.js?v=31') && html.includes('Reconstruido desde la blockchain'));
-  assert.ok(sw.includes('reserva-shell-v31') && sw.includes('if (r.ok)'));
+  assert.ok(sw.includes('reserva-shell-v32') && sw.includes('if (r.ok)'));
 });
 
 test('v26 sintaxis del módulo principal y sin tarjeta Redes soportadas', async () => {
@@ -420,7 +421,7 @@ test('v30 arranque sin pantalla en blanco y descubrimiento amplio', () => {
 
 test('v31 icono pantalla de inicio PNG real con pata dorada (iOS no acepta SVG)', async () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('rel="apple-touch-icon" href="apple-touch-icon.png?v=31" sizes="180x180"'));
+  assert.ok(html.includes('rel="apple-touch-icon" href="apple-touch-icon.png?v=32" sizes="180x180"'));
   assert.ok(!html.includes('apple-touch-icon" href="icon.svg"'));
   const man = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
   assert.deepEqual(man.icons.slice(0,2).map(i => i.sizes), ['192x192','512x512']);
@@ -441,4 +442,29 @@ test('v31 icono pantalla de inicio PNG real con pata dorada (iOS no acepta SVG)'
     assert.equal(body.readUInt32BE(16), size, 'ancho PNG ' + size);
     assert.equal(body.readUInt32BE(20), size, 'alto PNG ' + size);
   }
+});
+
+test('v32 shares Morpho y MaticX como su activo en DeFi, sin revisión ni doble conteo', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  // Regla general: se prueba toda share tenida, no solo nombres con Morpho.
+  assert.ok(html.includes('out.map(t => unwrapVault(t.chainId, t))'), 'discover desenvuelve todo');
+  assert.ok(html.includes("probeKey = 'v32:'"), 'caché de sondas invalidada');
+  assert.ok(html.includes('gauntlet|moonwell'), 'curadores Morpho reconocidos');
+  assert.ok(html.includes('0xfa68fb4628dff1028cfec22b4162fccd0d45efb6'), 'MaticX verificado por contrato');
+  // gtwethb desenvuelto a WETH + lectura Morpho del mismo subyacente: una vez.
+  const weth = { chainId:8453, contract:'0x4200000000000000000000000000000000000006', symbol:'WETH', decimals:18,
+    amount:'1500208567963463', via:'Morpho · WETH Balanced', shareContract:'0xfefec33668e22677c4762d0853d56245a800ff08', listed:true };
+  const cbbtc = { chainId:8453, contract:'0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf', symbol:'cbBTC', decimals:8,
+    amount:'2290', via:'Morpho · Moonwell Frontier cbBTC', shareContract:'0x543257ef2161176d7c8cd90ba65c2d4caef5a796', listed:true };
+  const pol = { chainId:137, contract:ZERO_T, symbol:'POL', decimals:18,
+    amount:'3600000000000000000', via:'Staking líquido · Stader (MaticX)',
+    shareContract:'0xfa68fb4628dff1028cfec22b4162fccd0d45efb6', listed:true };
+  const r = aggregate(W([], [weth], { discover:[weth, cbbtc, pol] }),
+    { '8453:0x4200000000000000000000000000000000000006': 3000,
+      '8453:0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf': 90000, ['137:' + ZERO_T]: 0.07 });
+  assert.ok(!r.assets.some(a => a.cat === 'Pendiente de revisión'), 'nada en revisión');
+  assert.equal(r.assets.find(a => a.symbol === 'ETH').places.length, 1, 'WETH una vez');
+  assert.ok(r.assets.find(a => a.symbol === 'BTC'), 'cbBTC acumulado como BTC');
+  assert.ok(Math.abs(r.assets.find(a => a.symbol === 'POL').value - 0.252) < 1e-9);
+  assert.ok(r.assets.every(a => a.places.every(p => p.via)), 'todo en DeFi con vía');
 });

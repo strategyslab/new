@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Reserve">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png?v=31" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=31" sizes="180x180">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=32" sizes="180x180">
 <title>Reserve</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
@@ -518,8 +518,8 @@ button:hover{background:var(--hov)}
 </div>
 <script src="lightweight-charts.js?v=31"></script>
 <script type="module">
-import { keccak256, hexBytes, decodePositionInfo, lpAmounts, normalizeMarket, sortMarket, normalizeChart, normalizeOhlc, migrateTarget, ZERO, SOL, BTC_CHAIN, DEFAULT_MILESTONES, checkInput, aggregate, milestones, referenceCost, shouldSnapshot, trackYield, applyOrder, chartSeries, recordReading, widgetInfo, classifyMove, dedupeHistory, blockscoutPrice, CHART_RANGES, filterRange, rangeChange, lwData, lwCandles, HIST_SPEC, histGrid, qtyTimeline, qtyAt, buildHistSeries } from './core.js?v=31';
-import { LOGOS } from './logos.js?v=31';
+import { keccak256, hexBytes, decodePositionInfo, lpAmounts, normalizeMarket, sortMarket, normalizeChart, normalizeOhlc, migrateTarget, ZERO, SOL, BTC_CHAIN, DEFAULT_MILESTONES, checkInput, aggregate, milestones, referenceCost, shouldSnapshot, trackYield, applyOrder, chartSeries, recordReading, widgetInfo, classifyMove, dedupeHistory, blockscoutPrice, CHART_RANGES, filterRange, rangeChange, lwData, lwCandles, HIST_SPEC, histGrid, qtyTimeline, qtyAt, buildHistSeries, VERIFIED, SAME } from './core.js?v=32';
+import { LOGOS } from './logos.js?v=32';
 const $ = id => document.getElementById(id), K = 'reserva-v1';
 let S = { theme:'light', wallets:[], prices:{}, snaps:[], readings:[], done:{}, ms:[...DEFAULT_MILESTONES], hide:false, goal:15000, order:[], favs:[], alerts:{}, compact:false, sort:'valor', hiddenBlocks:[], accent:'dorado', density:'comoda', currency:'USD', refreshSec:120, hideDefault:false, mktFavs:[], market:null, chRange:'max', histCache:{}, target:{BTC:20,oro:20,acciones:20,stable:20,meme:20} };
 try { Object.assign(S, JSON.parse(localStorage.getItem(K))); } catch {}
@@ -708,46 +708,92 @@ async function multicall(chainId, calls) {
 }
 const strCall = h => { try { const len = Number(BigInt('0x' + h.slice(66, 130)));
   return new TextDecoder().decode(new Uint8Array(hexBytes(h.slice(130, 130 + len * 2)))); } catch { return ''; } };
-// Token de posición ERC-4626 / aToken / cToken -> subyacente, sin doble conteo.
+// Liquid staking verificado por contrato+red -> subyacente nativo.
+// La cantidad se convierte con la función de tasa del propio contrato;
+// si revierte (p. ej. MaticX en sunset), con la ratio de precios
+// verificables del token y del subyacente. Nunca por símbolo.
+const LST = {
+  '137:0xfa68fb4628dff1028cfec22b4162fccd0d45efb6': { sym:'POL', proto:'Staking líquido · Stader', rate:'0x75a85ef5' },
+  '1:0xf03a7eb46d01d9ecaa104558c732cf82f6b6b645': { sym:'ETH', proto:'Staking líquido · Stader', rate:'0x75a85ef5' },
+  '1:0xae7ab96520de3a18e5e111b5eaab095312d7fe84': { sym:'ETH', proto:'Staking líquido · Lido', rate:'0x37c2be83' },
+  '1:0x7f39c581f595b34c974185706c954d2c7a57ab9': { sym:'ETH', proto:'Staking líquido · Lido', rate:'0x035faf82' },
+  '1:0xae78736cd615f374d3085123a210448e74fc6393': { sym:'ETH', proto:'Staking líquido · Rocket Pool', rate:'0xe6aa216c', scaled:true },
+  '1:0xbe9895146f7af43049ca1c1ae358b0541ea49704': { sym:'ETH', proto:'Staking líquido · Coinbase', rate:'0x3ba0b9a9', scaled:true },
+};
+async function unwrapLst(chainId, t, lst) {
+  let amount = null;
+  try {
+    const r = await ec(chainId, t.contract, lst.rate + BigInt(t.amount).toString(16).padStart(64,'0'));
+    const v = BigInt('0x' + r.slice(2, 66));
+    if (v > 0n) amount = lst.scaled ? (BigInt(t.amount) * v / 10n**18n).toString() : v.toString();
+  } catch {}
+  if (!amount) {
+    // Ratio de precios verificables: valor exacto, cantidad en subyacente.
+    const tp = S.prices[chainId + ':' + t.contract.toLowerCase()];
+    if (!(tp > 0)) await price(chainId, t.contract);
+    const id = IDS[chainId];
+    if (id) { try { const d = await get('https://coins.llama.fi/prices/current/coingecko:' + id);
+      const p = d.coins?.['coingecko:' + id]?.price; if (p > 0) S.prices[chainId + ':' + ZERO] = p; } catch {} }
+    const np = S.prices[chainId + ':' + ZERO], sp = S.prices[chainId + ':' + t.contract.toLowerCase()];
+    if (np > 0 && sp > 0) amount = String(Math.round(Number(t.amount) * sp / np));
+  }
+  if (!amount) return { ...t, via: lst.proto };
+  return { chainId, contract:ZERO, symbol:lst.sym, name:lst.sym, decimals:18, amount,
+    via: lst.proto + ' (' + t.symbol + ')', shareContract: t.contract.toLowerCase(), listed:true };
+}
+// Token de posición ERC-4626 / aToken -> subyacente, sin doble conteo.
+// Regla general (v32): se prueba TODA share tenida, sin depender del
+// nombre (gtwethb = «WETH Balanced» y mwcbBTC = «Moonwell Frontier» no
+// llevaban la palabra Morpho y caían en revisión). Solo se desenvuelve
+// si el contrato verifica on-chain ser vault: asset() válido distinto
+// de sí mismo, convertToAssets(shares) > 0 y totalAssets() > 0 (4626),
+// o UNDERLYING_ASSET_ADDRESS (aToken). El activo verificado en sí
+// (shMON, WLD…) y las tarjetas propias YT/PT nunca se desenvuelven.
 async function unwrapVault(chainId, t) {
-  const probeKey = chainId + ':' + t.contract.toLowerCase();
+  const key = chainId + ':' + t.contract.toLowerCase();
+  if (LST[key]) return unwrapLst(chainId, t, LST[key]);
+  if (VERIFIED[key] || SAME[key] || /^(YT|PT)-/i.test(t.symbol || '')) return t;
+  const probeKey = 'v32:' + key;
   const probe = (S.vaultProbe ||= {})[probeKey];
   if (probe === false) return t;
   try {
     let asset = probe?.asset, kind = probe?.kind;
     if (!asset) {
-      const [a4626, aAave] = await multicall(chainId, [[t.contract,'0x38d52e0f'],[t.contract,'0xb16a19de']]);
-      if (a4626 && a4626.length >= 66) { asset = '0x' + a4626.slice(-40); kind = '4626'; }
+      const [a4626, aAave, tot] = await multicall(chainId,
+        [[t.contract,'0x38d52e0f'],[t.contract,'0xb16a19de'],[t.contract,'0x01e1d114']]);
+      if (a4626 && a4626.length >= 66 && tot && BigInt(tot) > 0n) { asset = '0x' + a4626.slice(-40); kind = '4626'; }
       else if (aAave && aAave.length >= 66) { asset = '0x' + aAave.slice(-40); kind = 'aave'; }
-      if (!asset || asset === ZERO) { S.vaultProbe[probeKey] = false; return t; }
-      // Solo se desenvuelve si el nombre/símbolo es de posición o no hay precio
-      // propio: un token normal con asset() no debe perder su identidad.
-      const posName = /curvance|morpho|aave|compound|vault|earn|staked|liquid|pendle|curve|lido/i.test((t.name || '') + ' ' + t.symbol)
-        || /^[ac][A-Z]/.test(t.symbol) || !(S.prices[chainId + ':' + t.contract.toLowerCase()] > 0);
-      if (!posName) { S.vaultProbe[probeKey] = false; return t; }
+      if (!asset || asset === ZERO || asset.toLowerCase() === t.contract.toLowerCase()) {
+        S.vaultProbe[probeKey] = false; return t;
+      }
       S.vaultProbe[probeKey] = { asset, kind };
     }
     let amount = t.amount;
-    if (kind === '4626') amount = BigInt(await ec(chainId, t.contract,
-      '0x07a2d13a' + BigInt(t.amount).toString(16).padStart(64,'0'))).toString();
+    if (kind === '4626') {
+      amount = BigInt(await ec(chainId, t.contract,
+        '0x07a2d13a' + BigInt(t.amount).toString(16).padStart(64,'0'))).toString();
+      if (!(BigInt(amount) > 0n)) return t;
+    }
     const isNative = asset.toLowerCase() === '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee';
     const [symR, decR] = isNative ? [null, null]
       : await multicall(chainId, [[asset,'0x95d89b41'],[asset,'0x313ce567']]);
-    const symbol = isNative ? 'MON' : strCall(symR || '') || t.symbol;
+    const symbol = isNative ? (chainId === 143 ? 'MON' : 'ETH') : strCall(symR || '') || t.symbol;
     await price(chainId, isNative ? ZERO : asset);
-    const proto = /curvance/i.test(t.name || '') ? 'Curvance' : kind === 'aave' ? 'Aave'
-      : /morpho/i.test(t.name || '') ? 'Morpho' : /compound/i.test(t.name || '') ? 'Compound'
-      : /pendle/i.test(t.name || '') ? 'Pendle' : 'Earn';
+    const nm = (t.name || '') + ' ' + t.symbol;
+    const proto = /curvance/i.test(nm) ? 'Curvance' : kind === 'aave' ? 'Aave'
+      : /morpho|gauntlet|moonwell|steakhouse|mev capital|re7|kpk|hyperithm|sentora/i.test(nm) ? 'Morpho'
+      : /compound/i.test(nm) ? 'Compound' : /pendle/i.test(nm) ? 'Pendle'
+      : /curve/i.test(nm) ? 'Curve' : /lido/i.test(nm) ? 'Lido' : 'Earn';
     return { chainId, contract: isNative ? ZERO : asset, symbol, name: '',
       decimals: isNative ? 18 : Number(BigInt(decR || '0x12')), amount,
-      via: proto + ' · ' + (t.name || t.symbol), shareContract: t.contract.toLowerCase() };
+      via: proto + ' · ' + (t.name || t.symbol), shareContract: t.contract.toLowerCase(), listed:true };
   } catch { return t; }
 }
 Object.assign(READ, {
   // Descubrimiento amplio: lista de tokens LI.FI por red + balanceOf on-chain
   // vía Multicall3. Cubre redes que LI.FI balances no devuelve (Monad, Sonic…).
   async discover(w) {
-    const priority = [143,146,480,8453,25,4663];
+    const priority = [143,146,480,8453,25,4663,137,1];
     const active = [...new Set([...priority,
       ...(w.tokens || []).map(t => t.chainId).filter(c => RPCS[c])])];
     const out = [], fails = [];
@@ -767,10 +813,9 @@ Object.assign(READ, {
         }
       } catch { fails.push(NET[c] || c); }
     }));
-    // Desenvolver tokens de posición (Curvance/Aave/Compound/Morpho/Earn…)
-    const unwrapped = await Promise.all(out.map(t =>
-      /curvance|morpho|aave|compound|vault|earn|staked|liquid|pendle|curve|lido/i.test((t.name || '') + ' ' + t.symbol)
-      || /^[ac][A-Z]/.test(t.symbol) ? unwrapVault(t.chainId, t) : t));
+    // Desenvolver toda share tenida verificable on-chain (v32), sin
+    // depender del nombre del vault ni del protocolo.
+    const unwrapped = await Promise.all(out.map(t => unwrapVault(t.chainId, t)));
     unwrapped.fails = fails;
     return unwrapped;
   },
@@ -934,7 +979,8 @@ async function refresh(){
         } catch { fails.push(NET[c] || c); }
       }));
       w.nativeFails = fails;
-      w.tokens = next; w.at = Date.now();
+      w.tokens = await Promise.all(next.map(t => t.contract === ZERO ? t : unwrapVault(t.chainId, t)));
+      w.at = Date.now();
     });
     await Promise.all([
       step(L + 'Morpho', async () => { w.defi = await morpho(w.address); w.morphoVaults = w.defi.vaults || []; return w.defi; }),

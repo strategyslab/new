@@ -32,6 +32,12 @@ export const VERIFIED = Object.fromEntries([
   // Cronos: Earn/staking líquido y DeFi verificados on-chain (Blockscout + RPC).
   ...V('Criptomonedas','Veno Finance', '25:0x9fae23a2700feecd5b93e43fdbc03c76aa7c08a6 25:0x21179329c1dcfd36ffE0862cca2c7e85538cca07 25:0xb4be51216f4926ab09ddf4e64bc20f499fd6ca95'),
   ...V('Criptomonedas','VVS Finance', '25:0x2d03bece6747adc00e1a131bba1469c15fd11e03'),
+  // Liquid staking verificado: se desenvuelve a su subyacente (POL/ETH);
+  // si la lectura falla, al menos clasifica en Cripto, nunca en revisión.
+  ...V('Criptomonedas','Stader', '137:0xfa68fb4628dff1028cfec22b4162fccd0d45efb6 1:0xf03a7eb46d01d9ecaa104558c732cf82f6b6b645'),
+  ...V('Criptomonedas','Lido', '1:0xae7ab96520de3a18e5e111b5eaab095312d7fe84 1:0x7f39c581f595b34c974185706c954d2c7a57ab9'),
+  ...V('Criptomonedas','Rocket Pool', '1:0xae78736cd615f374d3085123a210448e74fc6393'),
+  ...V('Criptomonedas','Coinbase', '1:0xbe9895146f7af43049ca1c1ae358b0541ea49704'),
 ]);
 
 // Equivalencia económica verificada (mismo activo, otra red/forma).
