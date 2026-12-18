@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Reserve">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png?v=31" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=32" sizes="180x180">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=33" sizes="180x180">
 <title>Reserve</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
@@ -518,19 +518,35 @@ button:hover{background:var(--hov)}
 </div>
 <script src="lightweight-charts.js?v=31"></script>
 <script type="module">
-import { keccak256, hexBytes, decodePositionInfo, lpAmounts, normalizeMarket, sortMarket, normalizeChart, normalizeOhlc, migrateTarget, ZERO, SOL, BTC_CHAIN, DEFAULT_MILESTONES, checkInput, aggregate, milestones, referenceCost, shouldSnapshot, trackYield, applyOrder, chartSeries, recordReading, widgetInfo, classifyMove, dedupeHistory, blockscoutPrice, CHART_RANGES, filterRange, rangeChange, lwData, lwCandles, HIST_SPEC, histGrid, qtyTimeline, qtyAt, buildHistSeries, VERIFIED, SAME } from './core.js?v=32';
-import { LOGOS } from './logos.js?v=32';
+import { keccak256, hexBytes, decodePositionInfo, lpAmounts, normalizeMarket, sortMarket, normalizeChart, normalizeOhlc, migrateTarget, ZERO, SOL, BTC_CHAIN, DEFAULT_MILESTONES, checkInput, aggregate, milestones, referenceCost, shouldSnapshot, trackYield, applyOrder, chartSeries, recordReading, widgetInfo, classifyMove, dedupeHistory, blockscoutPrice, CHART_RANGES, filterRange, rangeChange, lwData, lwCandles, HIST_SPEC, histGrid, qtyTimeline, qtyAt, buildHistSeries, VERIFIED, SAME, dedupePositions, isFakeToken, finiteQty, finitePrice } from './core.js?v=33';
+import { LOGOS } from './logos.js?v=33';
 const $ = id => document.getElementById(id), K = 'reserva-v1';
 let S = { theme:'light', wallets:[], prices:{}, snaps:[], readings:[], done:{}, ms:[...DEFAULT_MILESTONES], hide:false, goal:15000, order:[], favs:[], alerts:{}, compact:false, sort:'valor', hiddenBlocks:[], accent:'dorado', density:'comoda', currency:'USD', refreshSec:120, hideDefault:false, mktFavs:[], market:null, chRange:'max', histCache:{}, target:{BTC:20,oro:20,acciones:20,stable:20,meme:20} };
 try { Object.assign(S, JSON.parse(localStorage.getItem(K))); } catch {}
 if (!Array.isArray(S.ms) || !S.ms.length) S.ms = [...DEFAULT_MILESTONES];
 if (S.hideDefault) S.hide = true;
 S.target = migrateTarget(S.target);
+// v33: la foto guardada puede traer falsos/duplicados de versiones anteriores;
+// se sanea al cargar para no pintar ni un instante saldos falsos o infinitos.
+for (const w of S.wallets || []) {
+  const clean = list => (list || []).filter(t => t && !isFakeToken(t)).map(t =>
+    t.listed && !t.verificationStatus && !t.reputation && !t.shareContract && !t.vault
+      && !VERIFIED[t.chainId + ':' + String(t.contract).toLowerCase()]
+      && !SAME[t.chainId + ':' + String(t.contract).toLowerCase()] && String(t.contract).toLowerCase() !== ZERO
+      ? { ...t, listed:false } : t);
+  w.tokens = clean(w.tokens); w.defi = clean(w.defi);
+  for (const k of Object.keys(w.extra || {})) w.extra[k] = clean(w.extra[k]);
+}
+for (const k of Object.keys(S.prices || {})) if (finitePrice(S.prices[k]) == null) delete S.prices[k];
+S.readings = (S.readings || []).filter(x => x && isFinite(x.v) && x.v >= 0 && x.v <= 1e12);
+S.snaps = (S.snaps || []).filter(x => x && isFinite(x.v) && x.v >= 0 && x.v <= 1e12);
+for (const k of Object.keys(S.histCache || {}))
+  if (S.histCache[k]?.pts) S.histCache[k].pts = S.histCache[k].pts.filter(x => x && isFinite(x.v) && x.v >= 0 && x.v <= 1e12);
 const save = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch {} };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const eurRate = () => { const p = S.prices['480:0x1c60ba0a0ed1019e8eb035e6daf4155a5ce2380b']; return p > 0 ? 1 / p : null; };
 const cur = () => S.currency === 'EUR' && eurRate() ? 'EUR' : 'USD';
-const usd = n => S.hide ? '••••' : (cur() === 'EUR' ? n * eurRate() : n)
+const usd = n => S.hide || !isFinite(n) ? '••••' : (cur() === 'EUR' ? n * eurRate() : n)
   .toLocaleString('es-ES', { style:'currency', currency:cur() });
 const money = n => S.hide ? '••••' : n > 0 && n < 0.01 ? '<0,01 ' + (cur() === 'EUR' ? '€' : 'US$') : usd(n);
 const qt = n => S.hide ? '••••' : n.toLocaleString('es-ES', { maximumSignificantDigits:6 });
@@ -583,7 +599,7 @@ async function price(c,a){
     let p;
     if (slug) { const key = slug + ':' + a; p = (await get('https://coins.llama.fi/prices/current/' + key)).coins?.[key]?.price; }
     if (!(p > 0)) p = +(await get(`https://li.quest/v1/token?chain=${c}&token=${a}`)).priceUSD;
-    if (p > 0) S.prices[c + ':' + a] = p;
+    if (finitePrice(p) != null) S.prices[c + ':' + a] = finitePrice(p);
   } catch {}
 }
 const READ = {
@@ -650,7 +666,8 @@ const READ = {
       const t = x.token || {}, a = (t.address_hash || '').toLowerCase();
       if (!a || !x.value || x.value === '0' || t.type !== 'ERC-20') continue;
       const bsPrice = blockscoutPrice(t);
-      if (bsPrice) S.prices['25:' + a] = bsPrice;
+      if (isFakeToken({ chainId:25, contract:a, symbol:t.symbol, reputation:t.reputation })) continue;
+      if (bsPrice && t.reputation === 'ok') S.prices['25:' + a] = bsPrice;
       if (t.icon_url) (S.logos ||= {})['25:' + a] = t.icon_url;
       if ((w.tokens || []).some(y => y.chainId === 25 && y.contract.toLowerCase() === a)) continue;
       if (!bsPrice) await price(25, a);
@@ -658,7 +675,7 @@ const READ = {
         : a === '0x2d03bece6747adc00e1a131bba1469c15fd11e03' ? 'VVS Finance'
         : /vrb|vfb/i.test(t.symbol || '') ? 'Veno · Boost' : '';
       out.push({ chainId:25, contract:a, symbol:t.symbol || '?', name:t.name || '',
-        decimals:Number(t.decimals || 18), amount:String(x.value), logo:t.icon_url || '', via, listed:!!bsPrice });
+        decimals:Number(t.decimals || 18), amount:String(x.value), logo:t.icon_url || '', via, reputation:t.reputation || '', listed:!!bsPrice && t.reputation === 'ok' });
     }
     return out;
   },
@@ -733,7 +750,7 @@ async function unwrapLst(chainId, t, lst) {
     if (!(tp > 0)) await price(chainId, t.contract);
     const id = IDS[chainId];
     if (id) { try { const d = await get('https://coins.llama.fi/prices/current/coingecko:' + id);
-      const p = d.coins?.['coingecko:' + id]?.price; if (p > 0) S.prices[chainId + ':' + ZERO] = p; } catch {} }
+      const p = d.coins?.['coingecko:' + id]?.price; if (finitePrice(p) != null) S.prices[chainId + ':' + ZERO] = finitePrice(p); } catch {} }
     const np = S.prices[chainId + ':' + ZERO], sp = S.prices[chainId + ':' + t.contract.toLowerCase()];
     if (np > 0 && sp > 0) amount = String(Math.round(Number(t.amount) * sp / np));
   }
@@ -806,10 +823,14 @@ Object.assign(READ, {
         for (let i = 0; i < list.length; i++) {
           if (!bals[i] || !BigInt(bals[i])) continue;
           const t = list[i];
-          if (+t.priceUSD > 0) S.prices[c + ':' + t.address.toLowerCase()] = +t.priceUSD;
+          const cand = { chainId:c, contract:t.address, symbol:t.symbol, verificationStatus:t.verificationStatus };
+          if (isFakeToken(cand)) continue; // flagged/clon: ni aparece ni suma
+          const trusted = t.verificationStatus === 'verified' || VERIFIED[c + ':' + t.address.toLowerCase()] || SAME[c + ':' + t.address.toLowerCase()];
+          if (trusted && finitePrice(+t.priceUSD) != null) S.prices[c + ':' + t.address.toLowerCase()] = finitePrice(+t.priceUSD);
           if (t.logoURI) (S.logos ||= {})[c + ':' + t.address.toLowerCase()] = t.logoURI;
           out.push({ chainId:c, contract:t.address, symbol:t.symbol, name:t.name || '',
-            decimals:t.decimals, amount:BigInt(bals[i]).toString(), logo:t.logoURI || '', listed:true });
+            decimals:t.decimals, amount:BigInt(bals[i]).toString(), logo:t.logoURI || '',
+            verificationStatus:t.verificationStatus || '', listed:!!trusted });
         }
       } catch { fails.push(NET[c] || c); }
     }));
@@ -916,7 +937,7 @@ async function morpho(address){
       const amount = BigInt(await call(va, '0x07a2d13a' + p64(shares))).toString();
       const decimals = isNative ? 18 : Number(BigInt(await call(asset, '0x313ce567')));
       const key = SL[c] + ':' + asset, q = (await get('https://coins.llama.fi/prices/current/' + key)).coins?.[key];
-      if (q?.price > 0) S.prices[c + ':' + asset] = q.price;
+      if (finitePrice(q?.price) != null) S.prices[c + ':' + asset] = finitePrice(q.price);
       const y = (S.yld ||= {})[c + ':' + va.toLowerCase()] =
         trackYield(S.yld[c + ':' + va.toLowerCase()], BigInt(shares).toString(), amount, Date.now());
       let nm = '';
@@ -949,17 +970,25 @@ async function refresh(){
     });
     if (!w.address.startsWith('0x')) return step(L + 'Solana', async () => {
       const n = await rpc('https://solana-rpc.publicnode.com', 'getBalance', [w.address]);
-      const list = [native(SOL,'SOL',9,n.value)];
+      const list = [native(SOL,'SOL',9,n.value)], byMint = new Map();
       for (const programId of ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA','TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']) {
         const res = await rpc('https://solana-rpc.publicnode.com', 'getTokenAccountsByOwner',
           [w.address, { programId }, { encoding:'jsonParsed' }]);
         for (const { account } of res.value) {
           const { mint, tokenAmount:q } = account.data.parsed.info;
           if (q.amount === '0' || q.decimals === 0) continue;
-          const key = 'solana:' + mint, p = (await get('https://coins.llama.fi/prices/current/' + key)).coins?.[key];
-          if (p?.price > 0) S.prices[SOL + ':' + mint.toLowerCase()] = p.price;
-          list.push({ chainId:SOL, contract:mint, symbol:p?.symbol || mint.slice(0,4), name:'', decimals:q.decimals, amount:q.amount, listed:!!p?.price });
+          const prev = byMint.get(mint);
+          byMint.set(mint, { decimals:q.decimals,
+            amount:(BigInt(prev?.amount || 0) + BigInt(q.amount)).toString() });
         }
+      }
+      for (const [mint, q] of byMint) {
+        const key = 'solana:' + mint, p = (await get('https://coins.llama.fi/prices/current/' + key)).coins?.[key];
+        const cand = { chainId:SOL, contract:mint, symbol:p?.symbol || mint.slice(0,4) };
+        if (isFakeToken(cand)) continue;
+        const trusted = (p?.confidence ?? 0) >= 0.8 && finitePrice(p?.price) != null;
+        if (trusted) S.prices[SOL + ':' + mint.toLowerCase()] = finitePrice(p.price);
+        list.push({ chainId:SOL, contract:mint, symbol:cand.symbol, name:'', decimals:q.decimals, amount:q.amount, listed:trusted });
       }
       w.tokens = list; w.at = Date.now();
     });
@@ -967,7 +996,7 @@ async function refresh(){
       const d = await get('https://li.quest/v1/wallets/' + w.address + '/balances');
       if (!d.balances) throw Error('formato');
       let next = Object.entries(d.balances).flatMap(([c,l]) => l.filter(t => t.amount && t.amount !== '0')
-        .map(t => ({ chainId:+c, contract:t.address, symbol:t.symbol, name:t.name, decimals:t.decimals, amount:t.amount, logo:t.logoURI, listed:true })));
+        .map(t => ({ chainId:+c, contract:t.address, symbol:t.symbol, name:t.name, decimals:t.decimals, amount:t.amount, logo:t.logoURI, verificationStatus:t.verificationStatus || '', listed:t.verificationStatus === 'verified' })).filter(t => !isFakeToken(t)));
       const fails = [];
       // Nativos en paralelo: en serie, un RPC lento dejaba la app en
       // esqueleto durante minutos.
@@ -1005,7 +1034,7 @@ async function refresh(){
     const d = await get('https://coins.llama.fi/prices/current/' + Object.values(IDS).map(i => 'coingecko:' + i).join());
     const miss = [];
     for (const [c,i] of Object.entries(IDS)) { const p = d.coins?.['coingecko:' + i]?.price;
-      if (p > 0) S.prices[c + ':' + ZERO] = p; else miss.push(i); }
+      if (finitePrice(p) != null) S.prices[c + ':' + ZERO] = finitePrice(p); else miss.push(i); }
     if (miss.length) throw Error('sin precio: ' + miss.join(', '));
   });
   // Precios por contrato en lote (DefiLlama) para todo lo que se tiene,
@@ -1019,10 +1048,12 @@ async function refresh(){
     for (let i = 0; i < keys.length; i += 60) {
       const d = await get('https://coins.llama.fi/prices/current/' + keys.slice(i, i + 60).join());
       for (const [k, v] of Object.entries(d.coins || {})) {
-        if (!(v?.price > 0)) continue;
+        if (finitePrice(v?.price) == null) continue;
         const [slug, addr] = k.split(':');
         const chainId = Object.keys(SLUG).find(c => SLUG[c] === slug);
-        if (chainId) S.prices[chainId + ':' + addr] = v.price;
+        if (!chainId) continue;
+        const knownPx = VERIFIED[chainId + ':' + addr] || SAME[chainId + ':' + addr];
+        if (knownPx || (v.confidence ?? 0) >= 0.8) S.prices[chainId + ':' + addr] = finitePrice(v.price);
       }
     }
   });
@@ -1160,14 +1191,12 @@ const histKey = range => sig() + '|' + range;
 const histTtl = range => range === '1h' ? 300e3 : range === '1d' ? 1800e3 : 21600e3;
 function histHoldings(){
   const out = [], seen = new Set(), notes = [];
-  for (const w of S.wallets.filter(x => x.counting !== false)) {
-    const all = [...(w.tokens || []), ...(w.defi || []),
-      ...Object.values(w.extra || {}).flat()];
-    for (const t of all) {
-      const qty = Number(t.amount) / 10 ** t.decimals;
-      if (!(qty > 0)) continue;
+  for (const { w, t } of dedupePositions(S.wallets)) {
+    {
+      const qty = finiteQty(t);
+      if (qty == null) continue;
       const contract = String(t.contract);
-      const priceNow = S.prices[t.chainId + ':' + contract.toLowerCase()];
+      const priceNow = finitePrice(S.prices[t.chainId + ':' + contract.toLowerCase()]);
       if (t.nftId != null) { notes.push('LP NFT sin historial verificable'); continue; }
       let kind = 'erc20', extra = '';
       if (w.address.startsWith('bc1')) kind = 'btc';
@@ -1182,9 +1211,8 @@ function histHoldings(){
         extra = (t.via.match(/(\d+)\s*$/) || [])[1] || '';
       } else if (contract === ZERO) kind = 'native';
       const key = [w.address, t.chainId, contract.toLowerCase(), kind, extra].join('|');
-      const dup = [w.address, t.chainId, contract.toLowerCase(), t.amount, kind].join('|');
-      if (seen.has(dup)) continue; seen.add(dup);
-      if (!(priceNow > 0)) { notes.push('sin precio actual: ' + t.symbol); continue; }
+      if (seen.has(key)) continue; seen.add(key);
+      if (priceNow == null || !(qty * priceNow <= 1e12)) { notes.push('sin precio actual: ' + t.symbol); continue; }
       const priceKey = kind === 'btc' ? 'coingecko:bitcoin'
         : kind === 'sol' ? 'solana:So11111111111111111111111111111111111111112'
         : kind === 'spl' ? 'solana:' + contract
@@ -1460,7 +1488,8 @@ function chart(current){
   const key = histKey(range);
   const hist = CHIST?.key === key ? CHIST : (S.histCache?.[key] ? { key, ...S.histCache[key] } : null);
   let p = hist?.pts ? [...hist.pts] : [];
-  if (p.length && current > 0) { // último punto = patrimonio real leído ahora
+  p = p.filter(x => x && x.t > 0 && isFinite(x.v) && x.v >= 0 && x.v <= 1e12);
+  if (p.length && isFinite(current) && current > 0 && current <= 1e12) { // último punto = patrimonio real leído ahora
     const now = Date.now(), last = p.at(-1);
     if (now - last.t < 60000) p[p.length - 1] = { ...last, t:now, v:current, live:true };
     else p.push({ t:now, v:current, live:true });

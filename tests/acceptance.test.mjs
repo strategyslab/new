@@ -44,7 +44,7 @@ test('5 sync parcial: no snapshot; completa: sí', () => {
   assert.equal(shouldSnapshot({}), false);
 });
 
-test('6 clasificación por contrato: clon a revisión, WLD/wARS verificados', () => {
+test('6 clasificación por contrato: clon fuera, WLD/wARS verificados', () => {
   const r = aggregate(W([
     { chainId:480, contract:'0x2cfc85d8e48f8eab294be644d9e25c3030863003', symbol:'WLD', decimals:18, amount:'5000000000000000000' },
     { chainId:480, contract:'0x0dc4f92879b7670e5f4e4e6e3c801d229129d90d', symbol:'wARS', decimals:18, amount:'100000000000000000000' },
@@ -53,8 +53,7 @@ test('6 clasificación por contrato: clon a revisión, WLD/wARS verificados', ()
         '480:0x1111111111111111111111111111111111111111': 0.22 });
   assert.equal(r.assets.find(a => a.symbol === 'WLD' && a.cat === 'Criptomonedas').value, 1.1);
   assert.equal(r.assets.find(a => a.symbol === 'wARS').cat, 'Stablecoins');
-  const clone = r.assets.find(a => a.cat === 'Pendiente de revisión');
-  assert.ok(clone && clone.value === 0);
+  assert.ok(!r.assets.some(a => a.cat === 'Pendiente de revisión'), 'clon WLD ni aparece');
 });
 
 test('7 coste desde depósito media ponderada o desconocido', () => {
@@ -207,7 +206,7 @@ test('v20: Precios tras Resumen y ajustes seleccionables (sin casar con <html da
   assert.ok(html.includes('data-setbtn') && html.includes('editingSettings'));
 });
 
-test('v21 memecoins: Bonk/PEPE verificados a Memecoins, clon a revisión', () => {
+test('v21 memecoins: Bonk/PEPE verificados a Memecoins, clon fuera', () => {
   const SOLC = 1151111081099710;
   const r = aggregate(W([
     { chainId:SOLC, contract:'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263', symbol:'BONK', decimals:5, amount:'10000000000' },
@@ -218,7 +217,7 @@ test('v21 memecoins: Bonk/PEPE verificados a Memecoins, clon a revisión', () =>
   const bonk = r.assets.find(a => a.symbol === 'BONK'), pepe = r.assets.filter(a => a.symbol === 'PEPE');
   assert.equal(bonk.cat, 'Memecoins');
   assert.equal(pepe.find(a => a.value > 0).cat, 'Memecoins');
-  assert.equal(pepe.find(a => !a.value).cat, 'Pendiente de revisión');
+  assert.equal(pepe.length, 1, 'clon PEPE ni aparece');
   assert.ok(r.categories.some(([c]) => c === 'Memecoins'));
 });
 
@@ -289,7 +288,7 @@ test('v26 gráfica robusta: sanea duplicados/NaN/futuros, velas válidas, fallba
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   assert.ok(html.includes('chartFallback') && html.includes('ensureLw')
     && html.includes('lightweight-charts.js?v=31') && html.includes('Reconstruido desde la blockchain'));
-  assert.ok(sw.includes('reserva-shell-v32') && sw.includes('if (r.ok)'));
+  assert.ok(sw.includes('reserva-shell-v33') && sw.includes('if (r.ok)'));
 });
 
 test('v26 sintaxis del módulo principal y sin tarjeta Redes soportadas', async () => {
@@ -421,7 +420,7 @@ test('v30 arranque sin pantalla en blanco y descubrimiento amplio', () => {
 
 test('v31 icono pantalla de inicio PNG real con pata dorada (iOS no acepta SVG)', async () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('rel="apple-touch-icon" href="apple-touch-icon.png?v=32" sizes="180x180"'));
+  assert.ok(html.includes('rel="apple-touch-icon" href="apple-touch-icon.png?v=33" sizes="180x180"'));
   assert.ok(!html.includes('apple-touch-icon" href="icon.svg"'));
   const man = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
   assert.deepEqual(man.icons.slice(0,2).map(i => i.sizes), ['192x192','512x512']);
@@ -467,4 +466,50 @@ test('v32 shares Morpho y MaticX como su activo en DeFi, sin revisión ni doble 
   assert.ok(r.assets.find(a => a.symbol === 'BTC'), 'cbBTC acumulado como BTC');
   assert.ok(Math.abs(r.assets.find(a => a.symbol === 'POL').value - 0.252) < 1e-9);
   assert.ok(r.assets.every(a => a.places.every(p => p.via)), 'todo en DeFi con vía');
+});
+
+test('v33 duplicados: misma posición por varias fuentes suma una vez, distintas suman', () => {
+  const usdc = amt => ({ chainId:8453, contract:'0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', symbol:'USDC', decimals:6, amount:amt, listed:true, verificationStatus:'verified' });
+  const morpho = { chainId:8453, contract:'0x4200000000000000000000000000000000000006', symbol:'WETH', decimals:18, amount:'1000000000000000000', via:'Morpho · WETH Balanced', vault:'0xfefec33668e22677c4762d0853d56245a800ff08' };
+  const unwrapped = { ...morpho, amount:'1001000000000000000', shareContract:'0xfefec33668e22677c4762d0853d56245a800ff08' };
+  delete unwrapped.vault;
+  const morpho2 = { ...morpho, vault:'0x1111111111111111111111111111111111111111' };
+  const r = aggregate([{ label:'Reserve', address:'0xabc', tokens:[usdc('10000000')],
+    defi:[morpho, morpho2], extra:{ discover:[usdc('10001000'), unwrapped], known:[usdc('9999000')] } }],
+    { '8453:0x833589fcd6edb6e08f4c7c32d4f71b54bda02913':1,
+      '8453:0x4200000000000000000000000000000000000006':3000 });
+  assert.equal(r.assets.find(a => a.symbol === 'USDC').places.length, 1, 'USDC una vez pese a cantidades distintas');
+  assert.equal(r.assets.find(a => a.symbol === 'ETH').places.length, 2, 'dos vaults distintos suman');
+  assert.ok(Math.abs(r.total - (10.001 + 6000)) < 1e-9, 'total sin duplicar: ' + r.total);
+});
+test('v33 falsos: flagged y clon de símbolo conocido ni aparecen ni suman', () => {
+  const r = aggregate(W([
+    { chainId:8453, contract:'0x2f85d372bef829e866f8917378ff20a88e7fc403', symbol:'$COOL', decimals:10, amount:'10000000000', listed:true, verificationStatus:'flagged' },
+    { chainId:8453, contract:'0x2222222222222222222222222222222222222222', symbol:'USDC', decimals:6, amount:'1000000000', listed:true, verificationStatus:'unverified' },
+    { chainId:8453, contract:'0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', symbol:'USDC', decimals:6, amount:'5000000', listed:true, verificationStatus:'verified' },
+    { chainId:25, contract:'0x3333333333333333333333333333333333333333', symbol:'SCAM', decimals:18, amount:'1000000000000000000', listed:true, reputation:'scam' },
+  ]), { '8453:0x2f85d372bef829e866f8917378ff20a88e7fc403':6509,
+        '8453:0x2222222222222222222222222222222222222222':1,
+        '8453:0x833589fcd6edb6e08f4c7c32d4f71b54bda02913':1,
+        '25:0x3333333333333333333333333333333333333333':100 });
+  assert.equal(r.assets.length, 1);
+  assert.equal(r.total, 5);
+});
+test('v33 gráfica infinita: Infinity/NaN fuera, último punto = patrimonio real', async () => {
+  const { chartSeries: cs, buildHistSeries: bh, lwData: lw, rangeChange: rc } = await import('../core.js');
+  const s = cs([{t:60000,v:10},{t:120000,v:Infinity},{t:180000,v:NaN},{t:240000,v:1e30}], 12, 300000);
+  assert.deepEqual(s.pts.map(p => p.v), [10,12]);
+  assert.ok(isFinite(s.pct));
+  const built = bh([1000,2000,3000],
+    [{ key:'a', symbol:'FAKE', valueNow:Infinity }],
+    new Map([['a',[1,1e30,1]]]),
+    new Map([['a',[{t:1000,p:Infinity},{t:2000,p:1e30},{t:3000,p:2}]]]), 20, 3000);
+  assert.ok(built.pts.every(p => isFinite(p.v) && p.v <= 1e12));
+  assert.equal(built.pts.at(-1).v, 20);
+  assert.ok(lw([{t:1000,v:Infinity},{t:2000,v:5}]).every(p => isFinite(p.value)));
+  assert.ok(isFinite(rc([{t:1,v:0},{t:2,v:10}]).pct));
+  const r = aggregate(W([
+    { chainId:8453, contract:'0x4444444444444444444444444444444444444444', symbol:'XYZ', decimals:18, amount:'1000000000000000000000000000000', listed:true, verificationStatus:'verified' },
+  ]), { '8453:0x4444444444444444444444444444444444444444': Infinity });
+  assert.ok(isFinite(r.total) && r.total === 0, 'precio infinito no infla patrimonio');
 });

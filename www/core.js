@@ -71,37 +71,111 @@ export function positionId(t) {
   return `${t.chainId}:${String(t.contract).toLowerCase()}:${t.via || ''}`;
 }
 
+// ---------- Integridad v33: duplicados, falsos e infinito ----------
+// Una misma posición económica puede llegar por varias fuentes (agregador,
+// descubrimiento on-chain, lector de protocolo, shares desenvueltas). Antes
+// solo se deduplicaba si la cantidad era idéntica al wei: dos lecturas del
+// mismo saldo con cantidades ligeramente distintas (o la misma posición
+// Morpho vista como subyacente y como share desenvuelta) sumaban dos veces.
+// Ahora la identidad es económica: wallet + share/vault/NFT/reserva/validador
+// o, para tokens en wallet, wallet+red+contrato. Posiciones realmente
+// distintas (dos vaults del mismo subyacente, dos validadores, LP y wallet)
+// tienen identidad distinta y siguen sumando.
+const PROTECTED_SYMBOLS = new Set(['BTC','WBTC','CBBTC','ETH','WETH','SOL','WSOL','USDC','USDT','DAI','EURC','WLD','MON','WMON','POL','MATIC','BNB','AVAX','XRP','ADA','DOGE','LINK','TRX','LTC','NEAR','SUI','CRO','LCRO','SHIB','PEPE','BONK','FLOKI','WIF','POPCAT','XAUt','XAUT0','PAXG','NVDAX','TSLAX','SPCXX','ANTX','ANTC','AAPLC','SHMON','MATICX','STETH','WSTETH','RETH','CBETH']);
+export function finiteQty(t) {
+  const dec = Number(t?.decimals);
+  if (!Number.isInteger(dec) || dec < 0 || dec > 36) return null;
+  const raw = String(t?.amount ?? '');
+  if (!/^\d+(\.\d+)?$/.test(raw)) return null;
+  const qty = Number(raw) / 10 ** dec;
+  return isFinite(qty) && qty > 0 && qty <= 1e21 ? qty : null;
+}
+export function finitePrice(v) {
+  const p = Number(v);
+  return isFinite(p) && p > 0 && p <= 1e9 ? p : null;
+}
+export function isFakeToken(t) {
+  const contract = String(t?.contract || '').toLowerCase();
+  const key = t?.chainId + ':' + contract;
+  const known = contract === ZERO || !!SAME[key] || !!VERIFIED[key] || !!t?.shareContract || !!t?.vault;
+  if (known) return false;
+  const status = String(t?.verificationStatus || '').toLowerCase();
+  const rep = String(t?.reputation || '').toLowerCase();
+  if (['flagged','deny','denied','scam','spam','malicious'].includes(status)) return true;
+  if (['scam','spam','malicious'].includes(rep)) return true;
+  // Clon de símbolo conocido en contrato no verificado: fuera, aunque una
+  // fuente le ponga precio. La identidad manda el contrato+red+emisor.
+  const sym = String(t?.symbol || '').trim().toUpperCase();
+  if (PROTECTED_SYMBOLS.has(sym) && status !== 'verified' && rep !== 'ok') return true;
+  return false;
+}
+export function economicId(w, t) {
+  const wallet = String(w?.address || w?.label || '').toLowerCase();
+  const contract = t.chainId === SOL ? String(t.contract) : String(t.contract).toLowerCase();
+  if (t.nftId != null) return `${wallet}|lp:${t.chainId}:${contract}:${t.nftId}`;
+  if (t.shareContract) return `${wallet}|share:${t.chainId}:${String(t.shareContract).toLowerCase()}`;
+  if (t.vault) return `${wallet}|share:${t.chainId}:${String(t.vault).toLowerCase()}`;
+  if (t.reserve != null) return `${wallet}|aave:${t.chainId}:${contract}:${t.reserve}`;
+  if (/Staking, validador|Recompensas/.test(t.via || ''))
+    return `${wallet}|stake:${t.chainId}:${contract}:${t.via}`;
+  return `${wallet}|wallet:${t.chainId}:${contract}`;
+}
+const sourceRank = t => t.vault || t.reserve != null || t.nftId != null ? 5
+  : t.shareContract ? 4 : t.source === 'direct' ? 3 : t.listed ? 2 : 1;
+export function dedupePositions(wallets) {
+  const byId = new Map();
+  for (const w of wallets || []) {
+    if (w.counting === false) continue;
+    const all = [...(w.tokens || []), ...(w.defi || []), ...Object.values(w.extra || {}).flat()];
+    for (const t of all) {
+      if (!t || isFakeToken(t) || finiteQty(t) == null) continue;
+      const id = economicId(w, t), prev = byId.get(id);
+      if (!prev || sourceRank(t) > sourceRank(prev.t)
+          || (sourceRank(t) === sourceRank(prev.t) && finiteQty(t) > finiteQty(prev.t)))
+        byId.set(id, { w, t });
+    }
+  }
+  let list = [...byId.values()];
+  // Aave directo (reserva) vs aToken desenvuelto (share): misma posición si
+  // red+contrato coinciden y la cantidad es la misma salvo redondeo/tiempo.
+  list = list.filter(({ w, t }) => {
+    if (!t.shareContract || !/Aave/i.test(t.via || '')) return true;
+    return !list.some(({ w: w2, t: o }) => o !== t && o.reserve != null
+      && String(w2.address || w2.label) === String(w.address || w.label)
+      && o.chainId === t.chainId
+      && String(o.contract).toLowerCase() === String(t.contract).toLowerCase()
+      && Math.abs(finiteQty(o) - finiteQty(t)) <= Math.max(finiteQty(o), finiteQty(t)) * 0.05);
+  });
+  return list;
+}
+
 // wallets: [{label,counting,tokens:[],defi:[],extra:{fuente:[]}}]
 // prices: {"chainId:contrato": precioUSD}
 export function aggregate(wallets, prices = {}) {
   const map = new Map(); let missing = 0;
-  const seenPos = new Set();
-  for (const w of wallets.filter(w => w.counting !== false)) {
-    const all = [...(w.tokens || []), ...(w.defi || []), ...Object.values(w.extra || {}).flat()];
-    for (const t of all) {
-      const pid = w.label + '|' + positionId(t);
-      if (t.nftId != null) { if (seenPos.has(pid)) continue; seenPos.add(pid); }
-      // La misma posición vista por dos fuentes (agregador + lectura directa)
-      // se cuenta una vez: misma wallet, red, contrato y cantidad.
-      const dup = w.label + '|' + t.chainId + ':' + String(t.contract).toLowerCase() + ':' + t.amount;
-      if (t.nftId == null) { if (seenPos.has(dup)) continue; seenPos.add(dup); }
-      const contract = String(t.contract).toLowerCase();
-      const key = t.chainId + ':' + contract;
-      const native = contract === ZERO;
+  for (const { w, t } of dedupePositions(wallets)) {
+      const contract = t.chainId === SOL ? String(t.contract) : String(t.contract).toLowerCase();
+      const key = t.chainId + ':' + contract.toLowerCase();
+      const native = contract.toLowerCase() === ZERO;
       const same = SAME[key];
       const verified = VERIFIED[key];
-      const qty = Number(t.amount) / 10 ** t.decimals;
-      if (!(qty > 0)) continue;
+      const qty = finiteQty(t);
+      if (qty == null) continue;
       // shMON y Pendle YT: tarjetas propias, nunca fusionadas con MON.
-      const ownCard = contract === '0x1b68626dca36c7fe922fd2d55e4f631d962de19c' || /YT/i.test(t.symbol || '');
+      const ownCard = contract.toLowerCase() === '0x1b68626dca36c7fe922fd2d55e4f631d962de19c' || /YT/i.test(t.symbol || '');
       const id = ownCard ? key : same ? 'native:' + same : native ? 'native:' + t.symbol
         : verified ? verified.issuer + ':' + t.symbol : key;
       const known = native || !!same || !!verified;
-      const price = prices[key];
-      // Precio verificable por contrato+red y token listado en la fuente
-      // (LI.FI/Blockscout): cuenta aunque su categoría siga en revisión.
-      // Un clon no listado no suma aunque alguien le ponga precio.
-      const priced = price > 0 && (known || t.listed);
+      const price = finitePrice(prices[key]);
+      // Solo suma con precio finito y fuente de confianza: activo verificado
+      // por contrato, posición DeFi verificada on-chain (share/vault/reserva/
+      // NFT) o token listado verificado. Un falso/clon ya salió en
+      // dedupePositions; lo legítimo sin verificar queda en revisión sin
+      // inflar el patrimonio.
+      const trusted = known || t.listed || t.shareContract || t.vault || t.reserve != null || t.nftId != null;
+      const rawValue = price != null && trusted ? qty * price : 0;
+      const priced = isFinite(rawValue) && rawValue > 0 && rawValue <= 1e12;
+      const value = priced ? rawValue : 0;
       const a = map.get(id) || {
         id, symbol: same || t.symbol, name: t.name || '', logo: t.logo || '',
         cat: native || same ? 'Criptomonedas' : verified ? verified.cat : 'Pendiente de revisión',
@@ -109,25 +183,29 @@ export function aggregate(wallets, prices = {}) {
         cost: t.cost ?? null,
       };
       a.qty += qty;
+      const earnedRaw = t.earned && priced ? Number(t.earned) / 10 ** t.decimals * price : 0;
       a.places.push({ wallet: w.label, chainId: t.chainId, contract, via: t.via || '', qty,
-        value: priced ? qty * price : 0, reward: !!t.reward, since: t.since,
-        earned: t.earned && priced ? Number(t.earned) / 10 ** t.decimals * price : 0,
+        value, reward: !!t.reward, since: t.since,
+        earned: isFinite(earnedRaw) && earnedRaw > 0 ? earnedRaw : 0,
         cost: t.cost ?? null });
-      if (priced) a.value += qty * price;
+      if (priced) a.value += value;
       else { a.unpriced = true; if (known || t.listed) missing++; }
       map.set(id, a);
-    }
   }
-  const assets = [...map.values()].sort((a, b) => b.value - a.value);
+  const assets = [...map.values()]
+    .filter(a => isFinite(a.qty) && isFinite(a.value))
+    .sort((a, b) => b.value - a.value);
   const places = assets.flatMap(a => a.places);
-  const total = assets.reduce((s, a) => s + a.value, 0);
+  const totalRaw = assets.reduce((s, a) => s + a.value, 0);
+  const total = isFinite(totalRaw) && totalRaw <= 1e12 ? totalRaw : 0;
   const cats = {};
   for (const a of assets) if (a.value) cats[a.cat] = (cats[a.cat] || 0) + a.value;
+  const finiteSum = list => { const v = list.reduce((n, p) => n + p, 0); return isFinite(v) ? v : 0; };
   return {
     assets, total, missing,
-    earned: places.reduce((n, p) => n + p.earned, 0),
-    pending: places.reduce((n, p) => n + (p.reward ? p.value : 0), 0),
-    categories: Object.entries(cats).sort((a, b) => b[1] - a[1]),
+    earned: finiteSum(places.map(p => p.earned)),
+    pending: finiteSum(places.filter(p => p.reward).map(p => p.value)),
+    categories: Object.entries(cats).filter(([,v]) => isFinite(v)).sort((a, b) => b[1] - a[1]),
   };
 }
 
@@ -190,12 +268,12 @@ export function chartSeries(snaps, current, now = Date.now(), acceptDrop = false
   // total actual. Los huecos de lectura quedan como huecos, no se rellenan.
   const byMin = new Map();
   for (const x of snaps || []) {
-    if (!x || !(x.t > 0) || !(x.v >= 0) || x.t > now + 60000) continue;
+    if (!x || !(x.t > 0) || !isFinite(x.v) || !(x.v >= 0) || x.v > 1e12 || x.t > now + 60000) continue;
     const m = Math.floor(x.t / 60000) * 60000, prev = byMin.get(m);
     if (!prev || x.t >= prev.t) byMin.set(m, { t: x.t, v: x.v });
   }
   const pts = [...byMin.values()].sort((a,b) => a.t - b.t);
-  if (current > 0) { // el último punto es SIEMPRE el patrimonio real leído ahora
+  if (isFinite(current) && current > 0 && current <= 1e12) { // el último punto es SIEMPRE el patrimonio real leído ahora
     const m = Math.floor(now / 60000) * 60000, last = pts.at(-1);
     if (last && Math.floor(last.t / 60000) * 60000 === m) last.v = current, last.t = now, last.live = true;
     else if (!last || Math.abs(last.v - current) > 1e-9 || now - last.t >= 60000)
@@ -203,14 +281,15 @@ export function chartSeries(snaps, current, now = Date.now(), acceptDrop = false
   }
   if (!pts.length) return { pts, change: 0, pct: 0, since: null };
   const d = pts.at(-1).v - pts[0].v;
-  return { pts, change: d, pct: pts[0].v ? d / pts[0].v * 100 : 0, since: pts[0].t };
+  const pct = pts[0].v > 0 ? d / pts[0].v * 100 : 0;
+  return { pts, change: isFinite(d) ? d : 0, pct: isFinite(pct) ? pct : 0, since: pts[0].t };
 }
 // Lectura por minuto para la gráfica: se guarda cada refresco con total
 // válido, salvo caídas bruscas por fuente caída (foto parcial que
 // infravalora), que se descartan para no dibujar un desplome falso.
 export function recordReading(readings, total, now, sig, complete) {
   const list = (readings || []).filter(x => x && x.sig === sig);
-  if (!(total > 0)) return list;
+  if (!isFinite(total) || !(total > 0) || total > 1e12) return list.filter(x => isFinite(x.v) && x.v <= 1e12);
   const last = list.at(-1);
   if (!complete && last && total < last.v * 0.5) return list;
   const m = Math.floor(now / 60000) * 60000;
@@ -326,7 +405,7 @@ export const CHART_RANGES = [['1h','1H',3600e3],['1d','1D',86400e3],['1s','1S',6
   ['1m','1M',2592000e3],['1a','1A',31536000e3],['max','Máx',Infinity]];
 export function filterRange(pts, range, now = Date.now()) {
   const ms = (CHART_RANGES.find(r => r[0] === range) || CHART_RANGES.at(-1))[2];
-  const list = [...(pts || [])].filter(p => p && p.t > 0 && p.v >= 0).sort((a,b) => a.t - b.t);
+  const list = [...(pts || [])].filter(p => p && p.t > 0 && isFinite(p.v) && p.v >= 0 && p.v <= 1e12).sort((a,b) => a.t - b.t);
   if (!isFinite(ms)) return list;
   const from = now - ms, inside = list.filter(p => p.t >= from);
   const before = list.filter(p => p.t < from).at(-1);
@@ -335,7 +414,8 @@ export function filterRange(pts, range, now = Date.now()) {
 export function rangeChange(pts) {
   if (!pts || pts.length < 2) return { change: 0, pct: 0 };
   const d = pts.at(-1).v - pts[0].v;
-  return { change: d, pct: pts[0].v ? d / pts[0].v * 100 : 0 };
+  const pct = pts[0].v > 0 ? d / pts[0].v * 100 : 0;
+  return { change: isFinite(d) ? d : 0, pct: isFinite(pct) ? pct : 0 };
 }
 
 // Datos para Lightweight Charts: la librería exige tiempos en segundos,
@@ -347,7 +427,7 @@ export function lwData(pts, now = Date.now()) {
   for (const x of pts || []) {
     if (!x) continue;
     const t = Math.floor(+x.t / 1000), v = +x.v;
-    if (!(t > 0) || !isFinite(v) || v < 0 || t * 1000 > now + 120000) continue;
+    if (!(t > 0) || !isFinite(v) || v < 0 || v > 1e12 || t * 1000 > now + 120000) continue;
     seen.set(t, v);
   }
   let out = [...seen.entries()].sort((a, b) => a[0] - b[0])
@@ -402,7 +482,7 @@ export function histGrid(range, now = Date.now()) {
 // Precio histórico más cercano sin pasarse de tolerancia: el último precio
 // conocido en o antes de t (o el primero posterior si está muy cerca).
 export function priceAt(series, t, tol) {
-  const list = (series || []).filter(p => p && p.t > 0 && p.p > 0).sort((a, b) => a.t - b.t);
+  const list = (series || []).filter(p => p && p.t > 0 && finitePrice(p.p) != null).sort((a, b) => a.t - b.t);
   if (!list.length) return null;
   let prev = null;
   for (const p of list) { if (p.t <= t) prev = p; else break; }
@@ -432,7 +512,7 @@ export function qtyAt(timeline, t) {
 // sin precio en un instante no aporta ese instante (no se inventa) y baja
 // la cobertura. El último punto es el patrimonio real leído ahora.
 export function buildHistSeries(times, holdings, balances, prices, currentTotal, now = Date.now()) {
-  const list = [...(times || [])].filter(t => t > 0 && t <= now).sort((a, b) => a - b);
+  const list = [...(times || [])].filter(t => isFinite(t) && t > 0 && t <= now).sort((a, b) => a - b);
   const step = list.length > 1 ? Math.max(...list.slice(1).map((t, i) => t - list[i])) : 86400e3;
   const tol = Math.max(step * 1.6, 3600e3);
   const pts = [], missing = new Set();
@@ -447,24 +527,24 @@ export function buildHistSeries(times, holdings, balances, prices, currentTotal,
     let v = 0, any = false;
     for (const h of holdings || []) {
       const q = balances?.get(h.key)?.[i];
-      if (q == null || !(q >= 0)) continue;
+      if (q == null || !isFinite(q) || !(q >= 0) || q > 1e21) continue;
       if (q === 0) { any = true; continue; }
       const p = priceAt(prices?.get(h.key), list[i], tol);
       if (p == null) continue;
-      v += q * p; any = true;
+      const add = q * p; if (!isFinite(add) || add > 1e12) continue; v += add; any = true;
     }
-    if (any) pts.push({ t: list[i], v, chain: true });
+    if (any && isFinite(v) && v <= 1e12) pts.push({ t: list[i], v, chain: true });
   }
   // Fuera el tramo inicial todo a cero solo si después hay patrimonio: la
   // wallet aún no existía; se conserva un cero de arranque honesto.
   const firstNonZero = pts.findIndex(p => p.v > 0);
   const trimmed = firstNonZero > 0 ? pts.slice(firstNonZero - 1) : pts;
-  if (currentTotal > 0) {
+  if (isFinite(currentTotal) && currentTotal > 0 && currentTotal <= 1e12) {
     const last = trimmed.at(-1);
     if (last && now - last.t < 60000) { last.v = currentTotal; last.t = now; last.live = true; }
     else trimmed.push({ t: now, v: currentTotal, live: true });
   }
-  const coverage = currentTotal > 0 ? Math.min(1, coveredNow / currentTotal) : 0;
+  const coverage = isFinite(currentTotal) && currentTotal > 0 && isFinite(coveredNow) ? Math.min(1, Math.max(0, coveredNow / currentTotal)) : 0;
   return { pts: trimmed, coverage, missing: [...missing],
     from: trimmed[0]?.t ?? null, partial: coverage < 0.995 || missing.size > 0 };
 }
