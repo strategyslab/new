@@ -183,3 +183,33 @@ export function widgetInfo(qty, goal, price) {
   return { qty, goal, left, done: left === 0, pct: goal ? Math.min(100, qty / goal * 100) : 0,
     value: price > 0 ? qty * price : null, leftUsd: price > 0 ? left * price : null };
 }
+
+// ---------- Historial blockchain ----------
+// Normaliza movimientos de exploradores (Blockscout) y RPC a una forma única,
+// deduplicada por red+hash+índice. Nunca inventa importes: sin dato, null.
+export function classifyMove(m, me) {
+  const a = String(me || '').toLowerCase();
+  const from = String(m.from || '').toLowerCase(), to = String(m.to || '').toLowerCase();
+  if (m.kind === 'fee') return 'Comisión';
+  if (from === a && to === a) return 'Propio';
+  if (m.contract && from === a) return 'Salida DeFi/token';
+  if (m.contract && to === a) return 'Entrada DeFi/token';
+  if (to === a) return 'Depósito';
+  if (from === a) return 'Retiro';
+  return 'Movimiento';
+}
+export function dedupeHistory(list) {
+  const seen = new Map();
+  for (const m of list || []) {
+    if (!m || !m.hash) continue;
+    const k = m.chainId + ':' + String(m.hash).toLowerCase() + ':' + (m.logIndex ?? m.kind ?? '');
+    if (!seen.has(k)) seen.set(k, m);
+  }
+  return [...seen.values()].sort((a, b) => (b.t || 0) - (a.t || 0));
+}
+// Precio de Cronos desde Blockscout (exchange_rate) cuando DefiLlama/LI.FI no
+// lo dan (p. ej. VVS): solo si es un número positivo verificable.
+export function blockscoutPrice(token) {
+  const p = Number(token?.exchange_rate);
+  return p > 0 ? p : null;
+}

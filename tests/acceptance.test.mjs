@@ -118,3 +118,32 @@ test('Cronos Earn: LCRO/VVS contabilizan, VRB visible sin precio inventado', () 
   assert.equal(by.VRB.value, 0); assert.equal(by.VRB.unpriced, true);
   assert.ok(Math.abs(r.total - (0.2255 + by.VVS.value)) < 1e-9);
 });
+
+import { classifyMove, dedupeHistory, blockscoutPrice } from '../core.js';
+test('Cronos: CRO/LCRO/VVS contabilizan, VRB sin valorar visible', () => {
+  const r = aggregate(W([
+    { chainId:25, contract:'0x0000000000000000000000000000000000000000', symbol:'CRO', decimals:18, amount:'8673554424973660368' },
+    { chainId:25, contract:'0x9fae23a2700feecd5b93e43fdbc03c76aa7c08a6', symbol:'LCRO', decimals:18, amount:'5000000000000000000', via:'Earn · Veno (staking CRO)' },
+    { chainId:25, contract:'0x2d03bece6747adc00e1a131bbaa1469c15fd11e03', symbol:'VVS', decimals:18, amount:'70000000000000000000000', via:'VVS Finance' },
+    { chainId:25, contract:'0x21179329c1dcfd36ffe0862cca2c7e85538cca07', symbol:'VRB', decimals:18, amount:'480000000000000000000000', via:'Veno · Boost' },
+  ]), { '25:0x0000000000000000000000000000000000000000':0.0352,
+        '25:0x9fae23a2700feecd5b93e43fdbc03c76aa7c08a6':0.0457,
+        '25:0x2d03bece6747adc00e1a131bbaa1469c15fd11e03':5.58687e-7 });
+  const v = Object.fromEntries(r.assets.map(a => [a.symbol, a]));
+  assert.ok(Math.abs(v.CRO.value - 8.67355442497366*0.0352) < 1e-9);
+  assert.ok(Math.abs(v.LCRO.value - 5*0.0457) < 1e-9 && v.LCRO.cat === 'Criptomonedas');
+  assert.ok(Math.abs(v.VVS.value - 70000*5.58687e-7) < 1e-9);
+  assert.equal(v.VRB.value, 0); assert.equal(v.VRB.unpriced, true);
+  assert.equal(blockscoutPrice({ exchange_rate:'5.58687E-7' }), 5.58687e-7);
+  assert.equal(blockscoutPrice({ exchange_rate:null }), null);
+});
+test('Historial: clasifica y deduplica por red+hash+índice', () => {
+  const me = '0x000be0d621c29b872b75837cca0f365fc1ab20e2';
+  assert.equal(classifyMove({ from:'0xabc', to:me }, me), 'Depósito');
+  assert.equal(classifyMove({ from:me, to:'0xabc', contract:'0x1' }, me), 'Salida DeFi/token');
+  assert.equal(classifyMove({ kind:'fee', from:me }, me), 'Comisión');
+  const d = dedupeHistory([
+    { chainId:25, hash:'0xAA', logIndex:1, t:2 }, { chainId:25, hash:'0xaa', logIndex:1, t:2 },
+    { chainId:25, hash:'0xaa', logIndex:2, t:3 }, { chainId:8453, hash:'0xaa', logIndex:1, t:1 }]);
+  assert.equal(d.length, 3); assert.equal(d[0].t, 3);
+});

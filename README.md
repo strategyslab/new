@@ -8,12 +8,14 @@ verificados (WLD, wARS, AAPLc, shMON, Pendle YT), Aave v4 por spokes, Morpho
 on-chain, staking Monad/Sonic, Cronos y World Chain, hitos con 25 $ y 750 $,
 coste desde depósito o «desconocido», snapshots solo con sync completa.
 
+v15: Cronos auditado on-chain y contabilizado con precio y logo reales (CRO, LCRO Earn/Veno, VVS con precio Blockscout, VRB/VFB sin valorar visibles); logos LCRO/VVS incrustados y de red World/Robinhood; nueva pestaña Historial blockchain (Blockscout completo en Cronos/Ethereum, Solana RPC, Bitcoin mempool, Transfer recientes por RPC en el resto, deduplicado con hash y explorador, filtros y cobertura declarada por red); pulido premium con marca, microinteracciones y organización móvil/escritorio.
+
 v14: gráfica sin selector de tiempo, solo desde la creación (primer snapshot completo) hasta el total actual, contando bien; widgets BTC/ETH aún más pequeños lado a lado con info completa y lo que falta en activo y $; Cronos contabiliza Earn (LCRO de Veno, staking CRO), VVS y tokens boost VRB/VFB visibles sin precio inventado, con descubrimiento completo de tokens vía Blockscout (LI.FI no devuelve Cronos); lectura de tokens conocidos conserva la última foto si el RPC falla.
 
 v13: bloques de Resumen arrastrables manteniendo pulsado el bloque entero, sin icono (táctil, ratón y flechas), orden persistente y en la copia JSON; widgets BTC/ETH pequeños lado a lado bajo el objetivo; estadísticas solo Ganado en DeFi y Mayor posición con logo; gráfica con punto vivo que termina en el total actual y ancla real por rango; lectura completa con RPC de respaldo y aislamiento por posición (Morpho/Aave v4/tokens conocidos), sin duplicar la misma posición entre fuentes. Buscador y ordenación de activos, favoritos, alertas locales, exploradores, ENS, compartir, compacto, atajos, historial e Instalar PWA.
 
 - `index.html` + `core.js`: app estática sin build. Servir la raíz.
-- `tests/acceptance.test.mjs`: `node --test tests/acceptance.test.mjs` (14/14 con core.test.mjs).
+- `tests/acceptance.test.mjs`: `node --test tests/acceptance.test.mjs` (17/17 con core.test.mjs).
 - Los archivos Next.js de la v2 quedan en el repo (push-files no borra
   remotos) pero `vercel.json` sirve la raíz estática; no estorban.
 
