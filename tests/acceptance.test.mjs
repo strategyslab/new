@@ -287,8 +287,8 @@ test('v26 gráfica robusta: sanea duplicados/NaN/futuros, velas válidas, fallba
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   assert.ok(html.includes('chartFallback') && html.includes('ensureLw')
-    && html.includes('lightweight-charts.js?v=28') && html.includes('Reconstruido desde la blockchain'));
-  assert.ok(sw.includes('reserva-shell-v28') && sw.includes('if (r.ok)'));
+    && html.includes('lightweight-charts.js?v=29') && html.includes('Reconstruido desde la blockchain'));
+  assert.ok(sw.includes('reserva-shell-v29') && sw.includes('if (r.ok)'));
 });
 
 test('v26 sintaxis del módulo principal y sin tarjeta Redes soportadas', async () => {
@@ -369,4 +369,11 @@ test('v28 primera wallet desde Resumen con la misma lógica que Wallets', () => 
     'Wallets reutiliza la misma función');
   assert.ok(html.includes("act === 'addfirst'"), 'botón de Resumen conectado');
   assert.ok(!html.includes('Ve a Wallets y pega una dirección pública'), 'ya no manda a Wallets');
+});
+
+
+test('v29 sin vitalik.eth como ejemplo al añadir wallet', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(!html.includes('vitalik.eth'), 'index.html no debe mencionar vitalik.eth');
+  assert.ok(html.includes('placeholder="Dirección pública o ENS"'));
 });

@@ -1,0 +1,2076 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Reserve: visualización Web3 de solo lectura. Patrimonio, DeFi, distribución, hitos e historial de tus billeteras públicas.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reserve">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Reserve</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--card:#ffffff0f;--line:#ffffff1a;--ink:#fff;--mut:#c3c7dcad;--acc:#8e8bff;--g1:#ffffff1c;--g2:#ffffff08;--g3:#ffffff0d;--bd:#ffffff1f;--hi:#ffffff38;--sh:#00000040;--base:#070816;--inner:#171a30;--track:#ffffff14;--gl:#ffffff12;--hov:#ffffff12;--on1:#ffffff38;--on2:#ffffff17;--h1a:#fff;--h1b:#c9cbff;--b1:#5b4bff99;--b2:#00b7ff66;--b3:#ff3d9a55;--b4:#00d6a044}
+:root[data-theme=light]{color-scheme:light;--card:#ffffff99;--line:#14162b1a;--ink:#14162b;--mut:#5b6078;--acc:#5a56e8;--g1:#ffffffd0;--g2:#ffffff70;--g3:#ffffff90;--bd:#ffffffd9;--hi:#fff;--sh:#3c3c8226;--base:#eceffb;--inner:#f4f5ff;--track:#14162b14;--gl:#14162b14;--hov:#ffffff90;--on1:#fffffff2;--on2:#ffffffa6;--h1a:#14162b;--h1b:#4f4bd6;--b1:#8b7bff88;--b2:#4cc6ff77;--b3:#ff8ac377;--b4:#6fe8c566}
+*{box-sizing:border-box}
+html{background:var(--base)}
+body{margin:0;overflow-x:clip;color:var(--ink);font:500 14px/1.45 "Plus Jakarta Sans",-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.005em}
+body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;background:radial-gradient(38% 42% at 18% 12%,var(--b1),transparent 70%),radial-gradient(34% 40% at 88% 22%,var(--b2),transparent 70%),radial-gradient(42% 46% at 72% 92%,var(--b3),transparent 70%),radial-gradient(34% 38% at 10% 85%,var(--b4),transparent 70%),var(--base);animation:drift 24s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(3%,-2%,0) scale(1.06)}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+button,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}
+input{width:100%;margin:5px 0;border-radius:12px;cursor:text}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--acc)}
+.card,.hero,nav,.seg{background:linear-gradient(145deg,var(--g1),var(--g2) 45%,var(--g3));-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid var(--bd);box-shadow:inset 0 1px 0 var(--hi),0 18px 40px var(--sh);border-radius:28px;padding:20px;margin:0 0 14px}
+.hero{position:relative;overflow:hidden;padding:26px}
+.hero h1{background:linear-gradient(180deg,var(--h1a),var(--h1b));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font-size:clamp(38px,6vw,56px);letter-spacing:-.04em;margin:2px 0 6px;line-height:1.1;font-weight:800}
+h2{font-size:16px;margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
+small{display:block;color:var(--mut);font-size:12px}small.in{display:inline}.m{color:var(--mut)}
+i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+.r{display:flex;justify-content:space-between;align-items:center;gap:12px}.right{text-align:right}.right small,.right b{display:block}
+.split{display:flex;gap:24px;color:var(--mut);margin-bottom:14px;flex-wrap:wrap}.split b{color:var(--ink);margin-left:4px}
+nav{position:fixed;inset:auto 12px calc(10px + env(safe-area-inset-bottom)) 12px;display:flex;z-index:20;border-radius:30px;padding:6px;margin:0}
+nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;border-radius:24px;background:none;color:var(--mut);font-size:10px;padding:8px 0;min-height:44px}
+nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;pointer-events:none}
+nav .on,.seg .on{background:linear-gradient(180deg,var(--on1),var(--on2));color:var(--ink);box-shadow:inset 0 1px 0 var(--hi),0 4px 14px var(--sh)}
+.page{max-width:1180px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 14px calc(118px + env(safe-area-inset-bottom))}
+@media(min-width:900px){nav{inset:14px auto 14px 14px;width:208px;flex-direction:column;justify-content:flex-start;gap:4px;padding:18px 10px}nav button{flex:none;flex-direction:row;gap:12px;font-size:14px;padding:10px 14px;border-radius:18px}.page{margin-left:236px;padding:24px 32px}.dash{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}}
+.seg{display:flex;gap:4px;overflow-x:auto;padding:4px;border-radius:999px;margin:0}.seg button{border:0;background:none;color:var(--mut);white-space:nowrap;flex:none;min-height:38px;padding:6px 14px}.hero .seg button{flex:1}.chips{width:fit-content;max-width:100%;margin-bottom:12px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.chips::-webkit-scrollbar{display:none}
+.ch{position:relative;touch-action:pan-y}.ch svg{display:block;width:100%;height:230px}.ch span{position:absolute;right:0;font-size:11px;color:var(--mut)}
+.axis{font-size:11px;margin:6px 0}.empty{position:relative;height:230px;display:grid;place-items:center;text-align:center;color:var(--mut)}.empty svg{position:absolute;inset:0;width:100%;height:100%}.empty span{position:relative;z-index:1;padding:0 16px}
+.t{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center}.t .px{display:none}
+@media(min-width:620px){.t{grid-template-columns:40px minmax(0,1fr) 130px 130px}.t .px{display:block;text-align:right}}
+.th{color:var(--mut);font-size:12px;padding:10px 0 2px}
+summary{list-style:none;cursor:pointer;border-top:1px solid var(--line);border-radius:18px;padding:12px 10px;margin:0 -10px;transition:background .2s}
+summary::-webkit-details-marker{display:none}
+details:first-of-type summary{border-top:0}
+summary:hover,details[open] summary{background:var(--hov)}
+.sub{font-size:12px;color:var(--mut);padding:6px 2px 8px 60px;gap:16px}
+.sub span:last-child{white-space:nowrap}.line{padding:10px 0 4px}
+.ico{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;color:#fff;box-shadow:inset 0 1px 0 #ffffff55,0 4px 12px var(--sh);flex:none}
+.ico>img,.ico>svg{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff}
+.ico>svg{background:none}
+.ico em img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+.cl img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.cl{border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 2px 8px var(--sh)}
+.pi{overflow:hidden;background:#fff}.pi img{width:100%;height:100%;object-fit:cover;display:block}
+.wg .wlogo{width:24px;height:24px;margin-right:6px;border-radius:50%;object-fit:cover;box-shadow:0 6px 12px var(--sh)}
+.ico em{position:absolute;right:-4px;bottom:-3px;width:17px;height:17px;border-radius:50%;border:2px solid var(--inner);overflow:hidden;background:var(--inner)}
+.ico em svg,.cl svg{width:100%;height:100%;display:block}
+.cl{display:inline-flex;vertical-align:middle;margin-right:8px;flex:none}.nm{display:flex;align-items:center;min-width:0}
+.r>*{min-width:0}
+.t b,.pos b{overflow-wrap:anywhere}
+.pi{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;margin-right:8px;color:#fff;font-size:12px;font-weight:700;vertical-align:middle}
+.meter{height:8px;background:var(--track);border-radius:9px;overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;margin:0;border-radius:9px;box-shadow:inset 0 1px 0 #ffffff80}
+.donut{width:160px;height:160px;border-radius:50%;margin:14px auto;display:grid;place-items:center;box-shadow:0 0 40px #7b7cff44}
+.donut span{width:122px;height:122px;border-radius:50%;background:var(--inner);display:grid;place-content:center;text-align:center;font-size:24px;font-weight:700;box-shadow:inset 0 1px 0 var(--hi)}
+.two,.tiles{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start}
+.tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.done{border-color:#2ed5a077;background:#2ed5a010;box-shadow:inset 0 1px 0 var(--hi),0 0 26px #2ed5a026}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.stats .ico{width:28px;height:28px;vertical-align:middle;margin-right:7px}.stats .ico em{display:none}
+.stats .card{margin:0;padding:14px 16px;border-radius:22px}.stats b{display:block;font-size:19px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wg{display:grid;gap:8px;grid-template-columns:1fr 1fr;margin-bottom:14px}
+.wg .card{margin:0;display:flex;flex-direction:column;gap:4px;padding:11px;border-radius:20px;min-width:0;font-size:12px}.wg small{font-size:11px;overflow-wrap:anywhere}
+.wg svg{width:34px;height:34px;filter:drop-shadow(0 6px 12px var(--sh))}
+.wg h3{margin:0;font-size:13px}.wg .big{font-size:16px;font-weight:800;letter-spacing:-.04em}
+.wg .acts{display:flex;gap:6px;margin-top:auto}.wg button{min-height:32px;padding:3px 9px;font-size:11px}
+.add{align-items:center;justify-content:center;text-align:center}
+.mod{text-align:left;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:4px;min-height:76px}.mod b{font-size:16px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-size:12px;color:var(--mut);background:var(--card);border:1px solid var(--line);max-width:46vw}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:#f2b93b;flex:none}
+.pill.good::before{background:#2ed5a0;box-shadow:0 0 8px #2ed5a0}.pill.bad::before{background:#ff6b7a}
+.ver{position:fixed;right:12px;bottom:8px;font-size:10px;color:var(--mut);opacity:.7;z-index:4;pointer-events:none}
+.page>.r{flex-wrap:wrap;margin-bottom:14px}
+.gain{color:#2ed5a0}.pos{justify-content:flex-start;gap:12px}.pos .ico{width:34px;height:34px}.pos .right{margin-left:auto}.grow{flex:1;min-width:0}
+.sk{min-height:220px;animation:sk 1.4s ease-in-out infinite;background:linear-gradient(100deg,var(--g3) 30%,var(--g1) 50%,var(--g3) 70%);background-size:200% 100%}
+@keyframes sk{to{background-position:-200% 0}}
+[hidden]{display:none}
+
+.blocks{display:grid;grid-template-columns:1fr;gap:0}
+@media(min-width:900px){.blocks{grid-template-columns:minmax(0,1fr) 340px;column-gap:16px;align-items:start}}
+.blk{position:relative;min-width:0}
+.blk.drag{opacity:.92;z-index:5;filter:drop-shadow(0 18px 34px var(--sh))}
+.blk.drag>*{outline:2px solid var(--acc)}
+.blk{cursor:grab;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.blk.drag{cursor:grabbing;touch-action:none}.blk:focus-visible{outline:2px solid var(--acc);border-radius:28px}
+.blk .card,.blk .hero,.blk .stats,.blk .wg{margin-bottom:14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.tools input{flex:1 1 180px;width:auto;margin:0}
+.tools .seg{margin:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.star{background:none;border:0;min-height:32px;padding:2px 6px;color:var(--mut);font-size:16px}
+.star.on{color:#f2b93b}
+.compact summary{padding:7px 10px}.compact .sub{display:none}
+a{color:var(--acc)}
+.banner{border-color:#f2b93b88}
+@media(max-width:620px){
+.page{padding:12px 10px calc(112px + env(safe-area-inset-bottom))}
+.page>.r{display:flex;flex-wrap:nowrap;gap:6px}
+.page>.r button{min-height:38px;padding:6px 9px;font-size:12px;white-space:nowrap}
+#share{padding:6px 10px}
+.pill{font-size:10px;padding:6px 8px;max-width:32vw}
+.page>.r button{padding:6px 7px;font-size:11px}
+.page>.r span:last-child{display:flex;gap:6px;margin-left:auto}
+.pill{max-width:none;padding:7px 11px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{padding:16px;border-radius:24px}.hero{padding:18px;border-radius:24px}
+.hero .seg{overflow:visible}.hero .seg button{padding:6px 0;min-width:0;font-size:13px}
+h1{font-size:clamp(34px,10vw,44px)}
+.split{gap:8px 18px}
+.stats{grid-template-columns:1fr 1fr}.stats b{font-size:17px}
+.tiles{grid-template-columns:1fr 1fr}
+.donut{width:148px;height:148px}.donut span{width:112px;height:112px}
+nav button{font-size:8.5px;padding:7px 0}
+.ver{display:none}
+.sub{padding-left:52px}
+}
+
+/* Pulido premium v15 */
+body{font-size:14.5px}
+.card,.hero{transition:transform .25s ease,box-shadow .25s ease}
+@media(hover:hover){.card:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 var(--hi),0 24px 48px var(--sh)}}
+h2{font-size:17px;letter-spacing:-.02em}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.03em;margin-right:auto}
+.brand .mark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#5b4bff,#00b7ff 55%,#2ed5a0);box-shadow:0 10px 24px #5b4bff55,inset 0 1px 0 #ffffff88;font-size:17px}
+.brand small{font-size:11px;font-weight:600}
+.page>.r{margin-bottom:16px}
+summary{padding:13px 10px}
+.ico{width:40px;height:40px}
+.meter{height:9px}
+button{transition:transform .15s ease,background .2s ease}
+button:active{transform:scale(.97)}
+nav button{transition:color .2s ease,background .2s ease}
+.hero::after{content:"";position:absolute;inset:auto -20% -55% 35%;height:220px;background:radial-gradient(closest-side,#00d6ff33,transparent);pointer-events:none}
+@media(max-width:620px){.brand{font-size:16px;gap:7px}.brand small{display:none}.brand .mark{width:28px;height:28px;border-radius:9px}.page>.r{gap:5px}.pill{font-size:10px;padding:6px 8px}#share{font-size:0;padding:6px 10px}#share::first-letter{font-size:13px}.page>.r button{padding:6px 8px}.pill{max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+
+/* Escritorio v17: rejilla sensata, filas horizontales, símbolos sin partir */
+.t{grid-template-columns:40px minmax(0,1fr) auto}
+.t>span{min-width:0}
+.t b,.pos b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal}
+.t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t .px,.t .right{white-space:nowrap}
+.pos .grow b{display:block}
+.wg small{overflow-wrap:break-word}
+@media(min-width:620px){.t{grid-template-columns:40px minmax(96px,1fr) minmax(92px,auto) minmax(104px,auto);gap:10px}}
+@media(min-width:900px){
+ body{padding-left:236px}
+ .page{margin:0 auto;max-width:1240px;padding:26px 30px 56px}
+ nav{width:212px}
+ .blocks{grid-template-columns:1fr;max-width:900px;margin:0 auto}
+ .two{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+}
+@media(min-width:1200px){
+ .blocks{display:block;columns:2;column-gap:16px;max-width:none}
+ .blk{break-inside:avoid}
+ .blk[data-block="hero"]{column-span:all}
+ .blk[data-block="hero"] .hero{margin-bottom:16px}
+}
+@media(max-width:620px){.page>.r{gap:4px}.page>.r button{padding:6px 6px;font-size:10.5px}.pill{max-width:78px;padding:7px 8px}}
+:root[data-theme=light]{--card:#ffffffd6;--line:#14162b2e;--mut:#454b68;--g1:#ffffffee;--g2:#ffffffb8;--g3:#ffffffcc;--bd:#14162b26;--sh:#3c3c8233;--base:#e3e7fb;--inner:#eef0ff;--track:#14162b1f;--hov:#ffffffd9;--b1:#8b7bff66;--b2:#4cc6ff55;--b3:#ff8ac355;--b4:#6fe8c544}
+:root[data-theme=light] .card,:root[data-theme=light] .hero,:root[data-theme=light] nav{box-shadow:inset 0 1px 0 #fff,0 16px 36px var(--sh)}
+
+/* v18 Reserve: ajustes y personalización */
+:root[data-accent=azul]{--acc:#2f9bff;--b1:#0052ff88;--b2:#00d6ff66}
+:root[data-accent=verde]{--acc:#2ed5a0;--b1:#00d6a077;--b2:#2ed5a055;--b3:#00b7ff44}
+:root[data-accent=rosa]{--acc:#ff6ba9;--b1:#ff3d9a77;--b3:#8e8bff55}
+:root[data-density=compacta] .card{padding:14px;border-radius:22px}
+:root[data-density=compacta] summary{padding:8px 10px}
+.set{display:grid;gap:14px}
+@media(min-width:900px){.set{grid-template-columns:1fr 1fr;align-items:start}}
+.set .card{margin:0}
+.set label{display:block;margin:10px 0 4px;color:var(--mut);font-size:13px}
+.set select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;width:100%}
+.chk{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.chk input{width:auto;margin:0;accent-color:var(--acc);width:22px;height:22px}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{flex:1}
+.sw .on{outline:2px solid var(--acc)}
+.comp{display:grid;grid-template-columns:1fr 84px;gap:8px;align-items:center}
+.comp input{margin:2px 0;text-align:right}
+
+/* v19 Precios/Mercado + logo Reserve */
+.brand .mark{background:none;box-shadow:none;padding:0;overflow:hidden}
+.brand .mark img{width:100%;height:100%;display:block;border-radius:11px}
+.mkt{display:grid;grid-template-columns:24px 38px minmax(0,1fr) auto 32px;gap:10px;align-items:center;padding:11px 4px;border-top:1px solid var(--line)}
+.mkt .rk{color:var(--mut);font-size:12px;text-align:center}
+.mkt img{width:38px;height:38px;border-radius:50%;background:#fff;object-fit:cover}
+.mkt .nm2{min-width:0}.mkt .nm2 b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mkt .nm2 small{white-space:nowrap}
+.mkt .pr{text-align:right;white-space:nowrap}.mkt .pr b{display:block}
+.chg{font-size:12px;font-weight:700}.up{color:#2ed5a0}.dn{color:#ff6b7a}
+.mkt .cap{display:none;text-align:right;white-space:nowrap}
+@media(min-width:760px){.mkt{grid-template-columns:28px 38px minmax(110px,1fr) 118px 78px 78px 118px 118px 34px;gap:8px}
+.mkt .cap{display:block}.mkt .pr{text-align:right}}
+.mth{display:grid;grid-template-columns:24px 38px minmax(0,1fr) auto 32px;gap:10px;color:var(--mut);font-size:12px;padding:8px 4px 2px}
+@media(min-width:760px){.mth{grid-template-columns:28px 38px minmax(110px,1fr) 118px 78px 78px 118px 118px 34px;gap:8px}}
+.mth .cap{display:none}@media(min-width:760px){.mth .cap{display:block;text-align:right}}
+.mth .pr{text-align:right}
+@media(min-width:760px) and (max-width:1199px){.mkt,.mth{grid-template-columns:28px 38px minmax(100px,1fr) 112px 72px 72px 112px 34px}.mkt .cap:nth-child(8),.mth .cap:nth-child(8){display:none}}
+
+/* v20 Ajustes profesionales + controles seleccionables */
+.set{gap:16px}
+.set-head{grid-column:1/-1;padding:4px 2px 0}
+.set-head h1{font-size:clamp(28px,5vw,38px);margin:0}
+.set-head p{color:var(--mut);margin:4px 0 0}
+.set .card{padding:8px 18px 14px}
+.set .group{display:flex;align-items:center;gap:11px;padding:14px 0 6px}
+.set .group .gi{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(135deg,var(--acc),#00b7ff);box-shadow:0 8px 18px var(--sh)}
+.set .group .gi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.set .group h2{margin:0;font-size:16px}
+.set .group small{margin-top:1px}
+.set .row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid var(--line)}
+.set .row:first-of-type{border-top:0}
+.set .row .lab{min-width:0}
+.set .row .lab b{display:block;font-size:14px;font-weight:700}
+.set .row .lab small{margin-top:2px;line-height:1.35}
+.set .ctl{flex:none;display:flex;justify-content:flex-end}
+.segctl{display:flex;gap:3px;padding:3px;border-radius:999px;background:var(--track);border:1px solid var(--line)}
+.segctl button{border:0;background:none;color:var(--mut);min-height:36px;padding:6px 13px;font-size:13px;font-weight:700;white-space:nowrap}
+.segctl button.on{background:linear-gradient(180deg,var(--on1),var(--on2));color:var(--ink);box-shadow:inset 0 1px 0 var(--hi),0 4px 12px var(--sh)}
+.set select{width:auto;min-width:172px;border-radius:999px;padding:9px 38px 9px 15px;font-weight:700;background:var(--card);cursor:pointer}
+.switch{position:relative;display:inline-flex;flex:none;width:62px;height:42px;align-items:center;justify-content:center;cursor:pointer}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;cursor:pointer}
+.switch .tr{display:block;flex:none;width:50px;height:30px;border-radius:999px;background:var(--track);border:1px solid var(--line);transition:background .2s;position:relative;pointer-events:none}
+.switch .tr::after{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 3px 8px #0005;transition:transform .2s}
+.switch input:checked+.tr{background:linear-gradient(135deg,var(--acc),#00b7ff)}
+.switch input:checked+.tr::after{transform:translateX(20px)}
+.switch input:focus-visible+.tr{outline:2px solid var(--acc);outline-offset:2px}
+.sw{gap:8px}.sw button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:16px;font-weight:700;text-transform:capitalize}
+.sw i{width:14px;height:14px;margin-right:7px;vertical-align:-2px}
+.set .num{display:flex;align-items:center;gap:7px}
+.set .num input{width:118px;margin:0;text-align:right;font-weight:700;border-radius:14px}
+.set .comp{grid-template-columns:minmax(0,1fr) auto;padding:10px 0;border-top:1px solid var(--line)}
+.set .comp input{width:84px}
+.set .acts{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0 4px}
+.set .acts button{font-weight:700}
+.set .danger{color:#ff8b96}
+@media(max-width:620px){
+ .set .row{align-items:flex-start;flex-direction:column;gap:9px}
+ .set .row.switchrow{flex-direction:row;align-items:center}
+ .set .ctl{width:100%;justify-content:stretch}
+ .segctl{width:100%}.segctl button{flex:1;padding:6px 4px}
+ .set select{width:100%}
+ .sw{width:100%}.sw button{flex:1 1 40%}
+}
+/* v21 Memecoins, gráfica, ajustes, precios con detalle live */
+.chhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:15px}
+.chtip{min-height:20px;font-size:12px}
+.ch svg{height:250px}
+.ylab{font-size:21px;fill:var(--mut);font-weight:600}
+.axis b{font-weight:800}
+.stack{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--track);margin:6px 0 12px;box-shadow:inset 0 1px 0 #ffffff33}
+.stack span{display:block;height:100%;min-width:0;transition:width .5s ease}
+.stack span+span{border-left:2px solid var(--inner)}
+.mkt{cursor:pointer;border-radius:16px;transition:background .15s}
+.mkt:hover{background:var(--hov)}
+.mkt .spark{width:72px;height:28px;display:block;margin-left:auto}
+@media(min-width:760px){.mkt,.mth{grid-template-columns:28px 38px minmax(110px,1fr) 118px 78px 78px 118px 118px 76px 34px}}
+@media(min-width:760px) and (max-width:1199px){.mkt,.mth{grid-template-columns:28px 38px minmax(100px,1fr) 112px 72px 72px 112px 76px 34px}.mkt .cap:nth-child(8),.mth .cap:nth-child(8){display:none}}
+.dlogo{width:46px;height:46px;border-radius:50%;background:#fff;object-fit:cover;margin-right:12px;box-shadow:0 8px 20px var(--sh)}
+.livebig{font-size:clamp(30px,6vw,42px);font-weight:800;letter-spacing:-.04em}
+.livedot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2ed5a0;box-shadow:0 0 0 0 #2ed5a088;animation:pulse 1.8s infinite;vertical-align:1px}
+@keyframes pulse{70%{box-shadow:0 0 0 8px #2ed5a000}100%{box-shadow:0 0 0 0 #2ed5a000}}
+@media(prefers-reduced-motion:reduce){.livedot{animation:none}}
+.ch.trade svg{height:320px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}
+.dgrid div{background:var(--g3);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.dgrid b{display:block;margin-top:3px;font-size:16px}
+/* Ajustes v21: más profesional, tarjetas limpias y jerarquía clara */
+.set-head h1{letter-spacing:-.04em}
+.set .card{padding:6px 20px 16px;border-radius:26px}
+.set .group{padding:18px 0 8px}
+.set .group .gi{width:38px;height:38px;border-radius:13px}
+.set .group h2{font-size:17px;letter-spacing:-.02em}
+.set .row{padding:15px 0}
+.set .row .lab b{font-size:14.5px}
+.segctl{padding:4px}
+.segctl button{min-height:38px;border-radius:999px}
+.set select{min-height:46px}
+.set .num input{min-height:46px}
+.set .acts button{min-height:46px;padding:9px 18px}
+.set .comp{padding:12px 0}
+.set .comp i{margin-right:8px}
+@media(max-width:620px){.set .card{padding:4px 16px 14px}.ch svg{height:215px}.ch.trade svg{height:270px}}
+
+/* v22 Pulido visual completo: sistema unificado, logos e iconos iguales, números más pequeños */
+:root{--r-card:24px;--r-hero:26px;--logo:36px;--logo-sm:34px;--badge:15px}
+body{font-size:13.5px;line-height:1.45}
+h1{font-size:clamp(29px,4.6vw,40px);letter-spacing:-.035em}
+h2{font-size:15.5px}
+small{font-size:11.5px}
+.card{border-radius:var(--r-card);padding:18px;margin-bottom:12px}
+.hero{border-radius:var(--r-hero);padding:22px}
+.blk .card,.blk .hero,.blk .stats,.blk .wg{margin-bottom:12px}
+.split{font-size:12.5px;margin-bottom:10px}.split b{font-size:13px}
+button,input{padding:8px 14px;min-height:40px}
+.seg button{min-height:34px;padding:5px 13px;font-size:13px}
+.chips{margin-bottom:10px}
+summary{padding:11px 10px;border-radius:16px}
+.sub{font-size:11.5px;padding-left:56px}
+.th{font-size:11px;padding:8px 0 2px}
+.line{padding:9px 0 3px}
+/* Logos: mismo tamaño y estilo en toda la app */
+.ico{width:var(--logo);height:var(--logo);font-size:11px;box-shadow:inset 0 1px 0 #ffffff55,0 3px 10px var(--sh)}
+.ico em{width:var(--badge);height:var(--badge);right:-3px;bottom:-2px;border-width:1.5px}
+.pos .ico{width:32px;height:32px}
+.stats .ico{width:26px;height:26px;margin-right:6px}
+.mkt img{width:var(--logo-sm);height:var(--logo-sm);box-shadow:0 3px 10px var(--sh)}
+.pi{width:22px;height:22px;font-size:11px;margin-right:7px;box-shadow:0 2px 8px var(--sh)}
+.cl{box-shadow:0 1px 5px var(--sh);margin-right:7px}
+.dlogo{width:42px;height:42px;margin-right:11px}
+.wg .wlogo,.wg svg{width:30px;height:30px}
+.brand{font-size:17px;gap:9px}.brand .mark{width:32px;height:32px;border-radius:10px}
+.brand .mark img{border-radius:10px}
+/* Iconos de navegación y acciones uniformes */
+nav svg{width:19px;height:19px;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav button{gap:2px;font-size:9.5px;padding:7px 0}
+@media(min-width:900px){nav button{font-size:13.5px;padding:10px 14px;gap:11px}}
+.star{font-size:15px;min-height:30px}
+.set .group .gi svg{width:17px;height:17px}
+/* Números más pequeños y proporcionados, jerarquía clara */
+.stats b{font-size:16px}
+.stats .card{padding:13px 15px;border-radius:20px}
+.donut{width:150px;height:150px}.donut span{width:114px;height:114px;font-size:19px}
+.wg .card{padding:11px;border-radius:18px;font-size:11.5px}
+.wg h3{font-size:12.5px}.wg .big{font-size:14.5px}
+.livebig{font-size:clamp(25px,4.6vw,33px)}
+.dgrid b{font-size:14.5px}
+.dgrid div{border-radius:16px;padding:11px 13px}
+.mkt{grid-template-columns:22px var(--logo-sm) minmax(0,1fr) auto 30px;gap:9px;padding:10px 4px}
+.mkt .pr b{font-size:13.5px}
+.mkt .nm2 b{font-size:13.5px}
+.chg{font-size:11.5px}
+.mth{grid-template-columns:22px var(--logo-sm) minmax(0,1fr) auto 30px;gap:9px;font-size:11px}
+@media(min-width:760px){.mkt,.mth{grid-template-columns:26px var(--logo-sm) minmax(110px,1fr) 112px 74px 74px 112px 112px 72px 32px}}
+@media(min-width:760px) and (max-width:1199px){.mkt,.mth{grid-template-columns:26px var(--logo-sm) minmax(100px,1fr) 106px 68px 68px 106px 72px 32px}}
+.t{grid-template-columns:var(--logo) minmax(0,1fr) auto;gap:10px}
+@media(min-width:620px){.t{grid-template-columns:var(--logo) minmax(96px,1fr) minmax(88px,auto) minmax(98px,auto)}}
+.t .right b,.t .px b{font-size:13px}
+.chhead{font-size:14px}
+.meter{height:7px}
+.stack{height:12px}
+.tiles{gap:12px}
+.mod{border-radius:18px;padding:14px;min-height:70px}.mod b{font-size:15px}
+.set-head h1{font-size:clamp(25px,4.4vw,34px)}
+/* Cabecera: la píldora de estado ya no se corta */
+.page>.r{gap:8px}
+.pill{flex:none;font-size:11px;padding:7px 11px}
+@media(max-width:620px){
+ .page{padding:12px 10px calc(104px + env(safe-area-inset-bottom))}
+ .card{padding:15px;border-radius:22px}.hero{padding:17px;border-radius:22px}
+ h1{font-size:clamp(28px,8.6vw,36px)}
+ .brand{font-size:15.5px}.brand .mark{width:29px;height:29px}
+ .pill{max-width:none;font-size:10.5px;padding:6px 9px}
+ .page>.r button{padding:6px 9px;font-size:11.5px;min-height:36px}
+ .stats b{font-size:15px}
+ .donut{width:138px;height:138px}.donut span{width:104px;height:104px;font-size:17px}
+ .sub{padding-left:50px}
+ nav button{font-size:8.5px}
+}
+
+/* v23 Producto final: logo institucional y tarjeta Patrimonio tipo gran dapp */
+.hero{padding:20px 20px 14px}
+.hero small{font-size:12px;letter-spacing:.02em}
+.hero h1{font-size:clamp(26px,6.4vw,34px);line-height:1.08;margin:4px 0 8px}
+.split{font-size:12px;gap:18px;margin-bottom:12px}.split b{font-size:12.5px}
+.chhead{font-size:13px;gap:8px}.chhead small{font-size:11px}
+.chtip{min-height:16px;font-size:11px;margin:2px 0 4px}
+.ch svg{height:190px}
+.axis{font-size:10.5px;margin:5px 0 0}
+.brand .mark{border-radius:8px}.brand .mark img{border-radius:8px}
+@media(max-width:620px){.hero{padding:16px 16px 12px}.hero h1{font-size:clamp(25px,7.4vw,31px)}.ch svg{height:172px}.split{gap:14px}}
+
+/* v24 Interfaz inspirada en la web institucional: papel, tinta y dorado,
+   cristal transparente, personalizable en Ajustes */
+:root[data-theme=light]{--base:#f4f1e9;--ink:#10131c;--mut:#5d6170;--acc:#9a7b3f;
+ --card:#ffffff8c;--g1:#ffffffb8;--g2:#ffffff73;--g3:#ffffff94;--bd:#10131c1f;--line:#10131c1a;
+ --hi:#ffffff;--sh:#3a33231f;--inner:#fbf9f3;--track:#10131c14;--gl:#10131c14;--hov:#ffffffc9;
+ --on1:#10131c;--on2:#10131c;--h1a:#10131c;--h1b:#10131c;
+ --b1:#c6a15b3d;--b2:#7d8aa63d;--b3:#c6a15b2e;--b4:#5d7a6a33}
+:root[data-theme=light] body::before{background:
+ radial-gradient(42% 38% at 12% 0%,var(--b1),transparent 70%),
+ radial-gradient(36% 34% at 92% 14%,var(--b2),transparent 70%),
+ radial-gradient(44% 40% at 78% 96%,var(--b3),transparent 70%),var(--base)}
+.card,nav,.seg{-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%)}
+:root[data-theme=light] .card,:root[data-theme=light] nav,:root[data-theme=light] .seg{
+ background:linear-gradient(150deg,var(--g1),var(--g2) 55%,var(--g3));
+ border:1px solid var(--bd);box-shadow:inset 0 1px 0 var(--hi),0 14px 34px var(--sh)}
+:root[data-theme=light] .hero{background:linear-gradient(155deg,#0b0e18,#141a2a 58%,#1a1c26);
+ color:#f5f2ea;border:1px solid #c6a15b55;box-shadow:0 22px 48px #10131c33}
+:root[data-theme=light] .hero h1{background:none;color:#f5f2ea}
+:root[data-theme=light] .hero small,:root[data-theme=light] .hero .split,
+:root[data-theme=light] .hero .m,:root[data-theme=light] .hero .axis{color:#b9bdc9}
+:root[data-theme=light] .hero .split b{color:#fff}
+:root[data-theme=light] nav .on,:root[data-theme=light] .seg .on{color:#f5f2ea}
+h1,h2,.brand,.set-head h1{font-family:"Fraunces",Georgia,serif;font-weight:600;letter-spacing:-.015em}
+.hero h1{font-weight:600}
+.brand small{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+
+/* v25 Rediseño: Inter, blanco/negro puros, cristal transparente, gráfica
+   profesional (TradingView Lightweight Charts, Apache 2.0) con selección
+   de tiempo integrada en el panel. */
+:root{color-scheme:dark;--base:#000;--ink:#fff;--mut:#a3a3ad;--acc:#c6a15b;
+ --card:#ffffff08;--g1:#ffffff0d;--g2:#ffffff05;--g3:#ffffff08;--bd:#ffffff1c;--line:#ffffff14;
+ --hi:#ffffff14;--sh:#00000066;--inner:#0a0a0a;--track:#ffffff14;--gl:#ffffff12;--hov:#ffffff0d;
+ --on1:#fff;--on2:#fff;--h1a:#fff;--h1b:#fff;
+ --b1:#c6a15b14;--b2:#ffffff08;--b3:#c6a15b0d;--b4:#ffffff05}
+:root[data-theme=light]{color-scheme:light;--base:#fff;--ink:#09090b;--mut:#5c5c66;--acc:#9a7b3f;
+ --card:#00000004;--g1:#ffffff99;--g2:#ffffff66;--g3:#ffffff80;--bd:#00000016;--line:#00000012;
+ --hi:#fff;--sh:#00000012;--inner:#fafafa;--track:#0000000a;--gl:#00000010;--hov:#00000006;
+ --on1:#09090b;--on2:#09090b;--h1a:#09090b;--h1b:#09090b;
+ --b1:#c6a15b1c;--b2:#00000006;--b3:#c6a15b12;--b4:#00000004}
+:root[data-accent=azul]{--acc:#2f7bff}:root[data-accent=verde]{--acc:#0a9d6e}
+:root[data-accent=rosa]{--acc:#e5488c}:root[data-accent=dorado],:root[data-accent=violeta]{--acc:#c6a15b}
+body{font:400 14px/1.5 "Inter",-apple-system,system-ui,sans-serif;letter-spacing:-.011em;background:var(--base)}
+body::before{inset:0;animation:none;background:
+ radial-gradient(55% 34% at 50% -6%,var(--b1),transparent 70%),
+ radial-gradient(40% 30% at 96% 108%,var(--b3),transparent 70%),var(--base)}
+h1,h2,.brand,.set-head h1{font-family:"Inter",-apple-system,system-ui,sans-serif}
+h1{font-weight:750;letter-spacing:-.032em}
+h2{font-weight:650;letter-spacing:-.018em}
+.brand{font-weight:700;letter-spacing:-.025em}
+.brand small{font-family:"Inter",system-ui,sans-serif;font-weight:500}
+.card,.hero,nav,.seg{background:linear-gradient(160deg,var(--g1),var(--g2) 55%,var(--g3));
+ -webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);
+ border:1px solid var(--bd);border-radius:20px;
+ box-shadow:inset 0 1px 0 var(--hi),0 1px 2px var(--sh),0 16px 40px -18px var(--sh)}
+.hero{border-radius:24px;padding:22px 22px 14px}
+.hero::after{display:none}
+:root[data-theme=light] .hero{background:linear-gradient(160deg,#ffffffcc,#ffffff80);
+ color:var(--ink);border:1px solid var(--bd);box-shadow:inset 0 1px 0 #fff,0 24px 48px -20px #00000026}
+:root[data-theme=light] .hero h1{color:var(--ink)}
+:root[data-theme=light] .hero small,:root[data-theme=light] .hero .split,
+:root[data-theme=light] .hero .m,:root[data-theme=light] .hero .axis{color:var(--mut)}
+:root[data-theme=light] .hero .split b{color:var(--ink)}
+.hero small{font-size:12px;font-weight:550;letter-spacing:.01em;color:var(--mut)}
+.hero h1{font-size:clamp(30px,6vw,40px);margin:3px 0 6px;background:none;color:var(--ink)}
+.split{font-size:12.5px;color:var(--mut)}.split b{color:var(--ink);font-weight:650}
+nav .on,.seg .on,.segctl button.on{background:var(--ink);color:var(--base);box-shadow:none}
+:root[data-theme=light] nav .on,:root[data-theme=light] .seg .on{color:#fff}
+button,input,select{border:1px solid var(--line)}
+button{background:var(--card)}
+button:hover{background:var(--hov)}
+.pill{background:var(--card);border:1px solid var(--line)}
+.donut{box-shadow:none}.donut span{background:var(--base)}
+.set .group .gi{background:var(--ink);color:var(--base);box-shadow:none}
+.switch input:checked+.tr{background:var(--ink)}
+.meter{background:var(--track)}
+.dgrid div{background:var(--card);border:1px solid var(--line)}
+/* Gráfica + selección de tiempo, mismo color que el panel */
+.chwrap{margin-top:6px}
+.crange{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--track);
+ border:1px solid var(--line);width:fit-content;max-width:100%}
+.crange button{border:0;background:none;color:var(--mut);min-height:30px;padding:4px 13px;
+ font-size:12px;font-weight:600;border-radius:999px;box-shadow:none}
+.crange button:hover{background:var(--hov);color:var(--ink)}
+.crange button.on{background:var(--ink);color:var(--base)}
+:root[data-theme=light] .crange button.on{color:#fff}
+.chbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0 2px}
+.lw{width:100%;height:252px;position:relative}
+.lw.trade{height:330px}
+.chcredit{font-size:10px;color:var(--mut);opacity:.75;text-align:right;margin-top:2px}
+.chcredit a{color:inherit}
+.chtip{min-height:17px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.chhead{font-size:13.5px;font-weight:600}
+.axis{font-size:11px;color:var(--mut)}
+@media(max-width:620px){.hero{padding:18px 16px 12px}.lw{height:226px}.lw.trade{height:292px}
+ .crange button{padding:4px 10px}.hero h1{font-size:clamp(28px,8vw,34px)}}
+
+/* v27 Ajustes móvil compactos y profesionales */
+@media(max-width:620px){
+ .set-head h1{font-size:30px}.set-head p{font-size:13px}
+ .set .card{padding:16px 14px;border-radius:22px}
+ .set .row{padding:12px 0;gap:8px}
+ .set .lab b{font-size:14px}.set .lab small{font-size:12px}
+ .segctl{padding:3px}.segctl button{min-height:38px;padding:7px 10px;font-size:13px}
+ .set .group h2{font-size:16px}.set .gi{width:38px;height:38px}
+ .set input,.set select{min-height:42px;font-size:14px}
+ .set .row.switchrow{flex-direction:row;align-items:center;justify-content:space-between}
+ .set .row.switchrow .lab{flex:1 1 auto;min-width:0}
+ .set .row.switchrow .ctl{width:auto;flex:none}
+ .set .row:not(.switchrow) .ctl{width:100%}
+}
+/* v28 primera wallet desde Resumen; v29 placeholder neutro */
+.firstw{max-width:560px;margin:8vh auto 14px;padding:28px}
+.firstw h2{font-size:22px;margin:0 0 6px}
+.firstw .m{margin:0 0 16px}
+.firstw label{display:block;font-size:12px;color:var(--mut);margin:12px 0 2px}
+.firstw input{margin:0;padding:13px 16px;border-radius:16px;font-size:15px}
+.firstw .go{width:100%;margin-top:18px;padding:14px;border:0;border-radius:999px;background:var(--ink);color:var(--base);font-weight:700;font-size:15px}
+.firstw .go:disabled{opacity:.55;cursor:wait}
+.firstw #eerr{color:#e5484d;min-height:20px;margin:10px 0 0;font-size:13px}
+.firstw small{margin-top:12px}
+@media(max-width:620px){.firstw{margin:4vh 0 14px;padding:22px 18px}}
+</style></head><body>
+<span class="ver">v29</span>
+<nav id="nav"></nav>
+<div class="page">
+  <div class="r"><span class="brand"><span class="mark"><img src="icon.svg" alt=""></span><span>Reserve<small>Visualización Web3 · solo lectura</small></span></span><span class="pill" id="st" role="status">Pendiente</span>
+  <span><button id="eye" aria-pressed="false" title="Ocultar saldos">Ocultar</button> <button id="ref" title="Actualizar" aria-label="Actualizar">↻</button></span></div>
+  <main id="out"></main>
+  <div id="form" hidden class="card"><b>Añadir wallet</b>
+    <input id="addr" placeholder="Dirección pública o nombre ENS (EVM, Solana o Bitcoin)" autocomplete="off">
+    <input id="lab" placeholder="Nombre"><button id="add">Añadir wallet</button>
+    <p id="err" role="alert"></p>
+  </div>
+</div>
+<script src="lightweight-charts.js?v=29"></script>
+<script type="module">
+import { normalizeMarket, sortMarket, normalizeChart, normalizeOhlc, migrateTarget, ZERO, SOL, BTC_CHAIN, DEFAULT_MILESTONES, checkInput, aggregate, milestones, referenceCost, shouldSnapshot, trackYield, applyOrder, chartSeries, recordReading, widgetInfo, classifyMove, dedupeHistory, blockscoutPrice, CHART_RANGES, filterRange, rangeChange, lwData, lwCandles, HIST_SPEC, histGrid, qtyTimeline, qtyAt, buildHistSeries } from './core.js?v=29';
+import { LOGOS } from './logos.js?v=29';
+const $ = id => document.getElementById(id), K = 'reserva-v1';
+let S = { theme:'light', wallets:[], prices:{}, snaps:[], readings:[], done:{}, ms:[...DEFAULT_MILESTONES], hide:false, goal:15000, order:[], favs:[], alerts:{}, compact:false, sort:'valor', hiddenBlocks:[], accent:'dorado', density:'comoda', currency:'USD', refreshSec:120, hideDefault:false, mktFavs:[], market:null, chRange:'max', histCache:{}, target:{BTC:20,oro:20,acciones:20,stable:20,meme:20} };
+try { Object.assign(S, JSON.parse(localStorage.getItem(K))); } catch {}
+if (!Array.isArray(S.ms) || !S.ms.length) S.ms = [...DEFAULT_MILESTONES];
+if (S.hideDefault) S.hide = true;
+S.target = migrateTarget(S.target);
+const save = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch {} };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const eurRate = () => { const p = S.prices['480:0x1c60ba0a0ed1019e8eb035e6daf4155a5ce2380b']; return p > 0 ? 1 / p : null; };
+const cur = () => S.currency === 'EUR' && eurRate() ? 'EUR' : 'USD';
+const usd = n => S.hide ? '••••' : (cur() === 'EUR' ? n * eurRate() : n)
+  .toLocaleString('es-ES', { style:'currency', currency:cur() });
+const money = n => S.hide ? '••••' : n > 0 && n < 0.01 ? '<0,01 ' + (cur() === 'EUR' ? '€' : 'US$') : usd(n);
+const qt = n => S.hide ? '••••' : n.toLocaleString('es-ES', { maximumSignificantDigits:6 });
+const pc = (v,t) => S.hide || !t ? '' : (v/t*100).toFixed(1).replace('.',',') + ' %';
+const meter = (v,t,c) => `<div class="meter"><i style="width:${S.hide||!t?0:Math.min(100,v/t*100)}%;background:${c}"></i></div>`;
+const sig = () => 'v9' + S.wallets.filter(w => w.counting !== false).map(w => w.address).sort().join();
+const get = async u => { const r = await fetch(u, { signal: AbortSignal.timeout(30000) }); if (!r.ok) throw Error(r.status); return r.json(); };
+const rpc = async (u, method, params) => {
+  const urls = Array.isArray(u) ? u : [u]; let last;
+  for (const url of urls) {
+    try {
+      const r = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ jsonrpc:'2.0', id:1, method, params }), signal: AbortSignal.timeout(20000) });
+      const d = await r.json(); if (d.result == null) throw Error(d.error?.message || 'rpc');
+      return d.result;
+    } catch (e) { last = e; }
+  }
+  throw last || Error('rpc');
+};
+const NET = { [BTC_CHAIN]:'Bitcoin', 1:'Ethereum', 10:'Optimism', 25:'Cronos', 56:'BNB Chain', 100:'Gnosis', 130:'Unichain', 137:'Polygon', 143:'Monad', 146:'Sonic', 324:'zkSync Era', 480:'World Chain', 1101:'Polygon zkEVM', 5000:'Mantle', 8453:'Base', 81457:'Blast', 42161:'Arbitrum', 42220:'Celo', 43114:'Avalanche', 4663:'Robinhood', 534352:'Scroll', 59144:'Linea', 80094:'Berachain', [SOL]:'Solana' };
+const EXP = { 1:'https://etherscan.io', 10:'https://optimistic.etherscan.io', 25:'https://cronoscan.com', 56:'https://bscscan.com', 137:'https://polygonscan.com', 143:'https://monadscan.com', 146:'https://sonicscan.org', 480:'https://worldscan.org', 8453:'https://basescan.org', 42161:'https://arbiscan.io', 43114:'https://snowtrace.io', 4663:'https://robinhoodchain.blockscout.com', [SOL]:'https://solscan.io', [BTC_CHAIN]:'https://mempool.space' };
+const expLink = (c,contract) => !EXP[c] ? '' : c === SOL ? EXP[c] + '/token/' + contract
+  : c === BTC_CHAIN ? EXP[c] : EXP[c] + (contract === ZERO ? '' : '/token/' + contract);
+const SUPPORTED = [BTC_CHAIN,1,10,25,56,137,143,146,480,8453,42161,43114,4663,SOL];
+const CHAIN = { [BTC_CHAIN]:'#f7931a', 1:'#627eea', 10:'#ff0420', 25:'#002d74', 56:'#f0b90b', 137:'#8247e5', 143:'#836ef9', 146:'#fe9a4c', 480:'#111', 8453:'#0052ff', 42161:'#28a0f0', 43114:'#e84142', 4663:'#00c805', [SOL]:'#14f195' };
+const RPCS = { 1:['https://ethereum-rpc.publicnode.com','https://eth.llamarpc.com'], 10:['https://optimism-rpc.publicnode.com','https://mainnet.optimism.io'], 25:['https://evm.cronos.org','https://cronos-evm-rpc.publicnode.com'], 56:['https://bsc-rpc.publicnode.com','https://bsc-dataseed.binance.org'], 137:['https://polygon-bor-rpc.publicnode.com','https://polygon-rpc.com'], 143:['https://rpc.monad.xyz','https://rpc1.monad.xyz','https://monad-mainnet.rpc.hypersync.xyz'], 146:['https://rpc.soniclabs.com','https://sonic-rpc.publicnode.com'], 480:['https://worldchain-mainnet.g.alchemy.com/public','https://480.rpc.thirdweb.com'], 8453:['https://base-rpc.publicnode.com','https://mainnet.base.org'], 42161:['https://arbitrum-one-rpc.publicnode.com','https://arb1.arbitrum.io/rpc'], 43114:['https://avalanche-c-chain-rpc.publicnode.com','https://api.avax.network/ext/bc/C/rpc'], 4663:['https://rpc.mainnet.chain.robinhood.com'] };
+const IDS = { [SOL]:'solana', 137:'polygon-ecosystem-token', 143:'monad', 146:'sonic-3', 25:'crypto-com-chain', 480:'worldcoin-wld', [BTC_CHAIN]:'bitcoin' };
+// Tokens conocidos verificados que los agregadores pierden (panel).
+const KNOWN = [
+  [143,'YT-shMON','0xc22efd9bfe13bda11743c7cd90cf0b34ee471c13'],[143,'shMON','0x1b68626dca36c7fe922fd2d55e4f631d962de19c'],
+  [143,'WETH','0xee8c0e9f1bffb4eb878d8f15f368a02a35481242'],[143,'USDC','0x754704bc059f8c67012fed69bc8a327a5aafb603'],
+  [143,'XAUt0','0x01bff41798a0bcf287b996046ca68b395dbc1071'],[143,'TSLAx','0x8ad3c73f833d3f9a523ab01476625f269aeb7cf0'],
+  [143,'SPCXx','0x68fa48b1c2fe52b3d776e1953e0e782b5044ce28'],[143,'ANTx','0x909369940f22dc1c143ac78753a33f41597138b1'],
+  [8453,'SOL','0x311935cd80b76769bf2ecc9d8ab7635b2139cf82'],[8453,'ANTc','0xb20000000000000000000016e38fd364d271ba28'],
+  [8453,'AAPLc','0xb200000000000000000000c2e324d24d7eecd1fb'],
+  [480,'WLD','0x2cfc85d8e48f8eab294be644d9e25c3030863003'],[480,'wARS','0x0dc4f92879b7670e5f4e4e6e3c801d229129d90d'],
+  [480,'EURC','0x1c60ba0a0ed1019e8eb035e6daf4155a5ce2380b'],
+  [25,'USDC','0x3d7f2c478aafdb65542bcb44bceec05849999d2d'],[25,'LCRO','0x9fae23a2700feecd5b93e43fdbc03c76aa7c08a6'],
+  [25,'VVS','0x2d03bece6747adc00e1a131bba1469c15fd11e03'],[25,'VRB','0x21179329c1dcfd36ffe0862cca2c7e85538cca07'],
+  [25,'VFB','0xb4be51216f4926ab09ddf4e64bc20f499fd6ca95'],[143,'cbBTC','0xd18b7ec58cdf4876f6afebd3ed1730e4ce10414b'],[8453,'cbXRP','0xcb585250f852c6c6bf90434ab21a00f02833a4af'],[8453,'cbBTC','0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf'],[8453,'WETH','0x4200000000000000000000000000000000000006'],
+];
+const pad = x => BigInt(x).toString(16).padStart(64,'0');
+const ec = (c,to,data) => rpc(RPCS[c], 'eth_call', [{ to, data }, 'latest']);
+const word = (h,i) => BigInt('0x' + h.slice(2 + i*64, 66 + i*64));
+const native = (chainId,symbol,decimals,a) => ({ chainId, contract:ZERO, symbol, name:symbol, decimals, amount:String(a) });
+async function price(c,a){
+  const slug = {1:'ethereum',10:'optimism',56:'bsc',137:'polygon',143:'monad',146:'sonic',8453:'base',480:'world-chain',25:'cronos',42161:'arbitrum',43114:'avax'}[c];
+  try {
+    let p;
+    if (slug) { const key = slug + ':' + a; p = (await get('https://coins.llama.fi/prices/current/' + key)).coins?.[key]?.price; }
+    if (!(p > 0)) p = +(await get(`https://li.quest/v1/token?chain=${c}&token=${a}`)).priceUSD;
+    if (p > 0) S.prices[c + ':' + a] = p;
+  } catch {}
+}
+const READ = {
+  async monad(w){
+    const sc = '0x0000000000000000000000000000000000001000', ids = [], out = [];
+    let start = 0n, done = false;
+    for (let i = 0; i < 10 && !done; i++) {
+      const r = await ec(143, sc, '0x4fd66050' + pad(w.address) + pad(start));
+      done = word(r,0) !== 0n; start = word(r,1);
+      for (let j = 0; j < Number(word(r,3)); j++) ids.push(word(r,4+j));
+    }
+    if (!done) throw Error('monad');
+    for (const id of ids) {
+      const r = await ec(143, sc, '0x573c1ce0' + pad(id) + pad(w.address));
+      const q = word(r,0) + word(r,3) + word(r,4), rw = word(r,2);
+      if (q) out.push({ ...native(143,'MON',18,q), via:'Staking, validador ' + id });
+      if (rw) out.push({ ...native(143,'MON',18,rw), via:'Recompensas Monad, validador ' + id, reward:true });
+    }
+    return out;
+  },
+  async known(w){
+    const fails = [];
+    const out = (await Promise.all(KNOWN.map(async ([c,symbol,a]) => {
+      try {
+        const n = BigInt(await ec(c, a, '0x70a08231' + pad(w.address)));
+        const has = (w.tokens || []).find(t => t.chainId === c && t.contract.toLowerCase() === a);
+        if (!n && !has) return null;
+        await price(c, a);
+        const via = symbol.startsWith('YT-') ? 'Pendle · YT shMON (18 mar 2027)' : symbol === 'shMON' ? 'Staking · Fastlane'
+          : symbol === 'LCRO' ? 'Earn · Veno (staking CRO)' : symbol === 'VRB' || symbol === 'VFB' ? 'Veno · Boost' : symbol === 'VVS' ? 'VVS Finance' : '';
+        if (has) { if (via) has.via = via; return null; }
+        return { chainId:c, contract:a, symbol, name:symbol,
+          decimals:Number(BigInt(await ec(c, a, '0x313ce567'))), amount:String(n), via };
+      } catch (e) { fails.push(symbol + ' ' + (NET[c] || c));
+        // Sync honesta: si la lectura falla, se conserva la última foto válida.
+        return (w.extra?.known || []).find(t => t.chainId === c && t.contract.toLowerCase() === a) || null; }
+    }))).filter(Boolean);
+    out.fails = fails; return out;
+  },
+  async aave(w){
+    const out = [], spoke = '0x17905db0e4a3514467539956c084180616ae7b8d';
+    const n = Number(BigInt(await ec(8453, spoke, '0x99806546')));
+    const fails = [];
+    await Promise.all(Array.from({ length:n }, async (_, i) => { try {
+      const user = pad(i) + pad(w.address);
+      const sup = BigInt(await ec(8453, spoke, '0xf1568a89' + user));
+      const debt = BigInt(await ec(8453, spoke, '0x9b7172a6' + user));
+      if (sup === 0n && debt === 0n) return;
+      if (debt > 0n) throw Error('deuda');
+      const r = await ec(8453, spoke, '0x77778db3' + pad(i)), a = '0x' + r.slice(26,66);
+      await price(8453, a);
+      out.push({ chainId:8453, contract:a, symbol:KNOWN.find(k => k[2] === a)?.[1] || '?', name:'',
+        decimals:Number(word(r,3)), amount:String(sup), via:'Aave v4', reserve:i });
+    } catch { fails.push('reserva ' + i); } }));
+    out.fails = fails; return out;
+  },
+  // Cronos: LI.FI no devuelve balances de esta red; descubrimiento completo
+  // de tokens vía Blockscout (CORS abierto), verificado luego por contrato.
+  async cronos(w){
+    const d = await get('https://blockscout.cronos.com/api/v2/addresses/' + w.address + '/token-balances');
+    if (!Array.isArray(d)) throw Error('formato');
+    const out = [];
+    for (const x of d) {
+      const t = x.token || {}, a = (t.address_hash || '').toLowerCase();
+      if (!a || !x.value || x.value === '0' || t.type !== 'ERC-20') continue;
+      const bsPrice = blockscoutPrice(t);
+      if (bsPrice) S.prices['25:' + a] = bsPrice;
+      if (t.icon_url) (S.logos ||= {})['25:' + a] = t.icon_url;
+      if ((w.tokens || []).some(y => y.chainId === 25 && y.contract.toLowerCase() === a)) continue;
+      if (!bsPrice) await price(25, a);
+      const via = a === '0x9fae23a2700feecd5b93e43fdbc03c76aa7c08a6' ? 'Earn · Veno (staking CRO)'
+        : a === '0x2d03bece6747adc00e1a131bba1469c15fd11e03' ? 'VVS Finance'
+        : /vrb|vfb/i.test(t.symbol || '') ? 'Veno · Boost' : '';
+      out.push({ chainId:25, contract:a, symbol:t.symbol || '?', name:t.name || '',
+        decimals:Number(t.decimals || 18), amount:String(x.value), logo:t.icon_url || '', via });
+    }
+    return out;
+  },
+  async sonic(w){
+    const sfc = '0xfc00face00000000000000000000000000000000';
+    const last = Math.min(Number(BigInt(await ec(146, sfc, '0xc7be95de'))), 512), out = [], ids = [];
+    for (let s = 1; s <= last; s += 40) {
+      const body = Array.from({ length: Math.min(40, last - s + 1) }, (_,i) =>
+        ({ jsonrpc:'2.0', id:s+i, method:'eth_call', params:[{ to:sfc, data:'0xcfd47663' + pad(w.address) + pad(s+i) }, 'latest'] }));
+      const res = await (await fetch(RPCS[146][0], { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(body), signal: AbortSignal.timeout(20000) })).json();
+      if (!Array.isArray(res) || res.some(x => !x.result)) throw Error('sonic');
+      for (const x of res) if (BigInt(x.result)) { ids.push(x.id); out.push({ ...native(146,'S',18,BigInt(x.result)), via:'Staking, validador ' + x.id }); }
+    }
+    for (const id of ids) {
+      const rw = BigInt(await ec(146, sfc, '0x6099ecb2' + pad(w.address) + pad(id)));
+      if (rw) out.push({ ...native(146,'S',18,rw), via:'Recompensas Sonic, validador ' + id, reward:true });
+    }
+    return out;
+  },
+};
+const LABEL = { monad:'Staking Monad', known:'Tokens conocidos', aave:'Aave v4', sonic:'Staking Sonic', cronos:'Cronos (Blockscout)' };
+async function morpho(address){
+  const out = [], fails = [], vaults = [], SL = {1:'ethereum',8453:'base',42161:'arbitrum',10:'optimism',137:'polygon',143:'monad'};
+  const seen = new Set();
+  for (const ver of ['v2','v1']) {
+    const d = await get(`https://api.morpho.org/v0/vaults-${ver}/users/${address}/positions?active_only=true&limit=100`);
+    if (!Array.isArray(d.data) || d.cursor) throw Error('morpho');
+    for (const { chain_id:c, vault_address:va } of d.data) { try {
+      if (seen.has(c + va)) continue; seen.add(c + va); vaults.push(c + ':' + va.toLowerCase());
+      if (!RPCS[c]) throw Error('red');
+      const call = (to,data) => rpc(RPCS[c], 'eth_call', [{ to, data }, 'latest']);
+      const p64 = x => x.replace('0x','').padStart(64,'0');
+      const shares = await call(va, '0x70a08231' + p64(address));
+      if (!BigInt(shares)) continue;
+      const asset = '0x' + (await call(va, '0x38d52e0f')).slice(-40);
+      // Subyacente nativo pseudo-dirección: se valora como nativo de la red.
+      const isNative = asset.toLowerCase() === '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee';
+      const amount = BigInt(await call(va, '0x07a2d13a' + p64(shares))).toString();
+      const decimals = isNative ? 18 : Number(BigInt(await call(asset, '0x313ce567')));
+      const key = SL[c] + ':' + asset, q = (await get('https://coins.llama.fi/prices/current/' + key)).coins?.[key];
+      if (q?.price > 0) S.prices[c + ':' + asset] = q.price;
+      const y = (S.yld ||= {})[c + ':' + va.toLowerCase()] =
+        trackYield(S.yld[c + ':' + va.toLowerCase()], BigInt(shares).toString(), amount, Date.now());
+      let nm = '';
+      try { const raw = await call(va, '0x06fdde03'), len = Number(word(raw,1));
+        nm = new TextDecoder().decode(new Uint8Array(raw.slice(130, 130 + len*2).match(/../g).map(x => parseInt(x,16)))); } catch {}
+      const sym = q?.symbol || KNOWN.find(k => k[0] === c && k[2] === asset.toLowerCase())?.[1] || '?';
+      out.push({ chainId:c, contract:asset, symbol:sym, name:'', decimals, amount,
+        via:'Morpho' + (nm ? ' · ' + nm : ''), earned:y.earned, since:y.since, vault:va.toLowerCase() });
+    } catch { fails.push('vault ' + va.slice(0,6)); } }
+  }
+  out.fails = fails; out.vaults = vaults; return out;
+}
+let busy = false, loaded = false;
+async function refresh(){
+  if (busy || !S.wallets.length) return;
+  busy = true; $('st').className = 'pill'; $('st').textContent = 'Actualizando';
+  const D = S.diag = {};
+  const step = async (name, f) => { try { const r = await Promise.race([f(),
+      new Promise((_,rej) => setTimeout(() => rej(Error('sin respuesta en 35 s')), 35000))]);
+      D[name] = r?.fails?.length ? { ok:false, at:Date.now(), err:'parcial: ' + r.fails.join(', ') } : { ok:true, at:Date.now() }; }
+    catch (e) { D[name] = { ok:false, at:Date.now(), err:String(e?.message || e).slice(0,70) }; } };
+  await Promise.all(S.wallets.map(async w => {
+    const L = w.label + ' ' + w.address.slice(0,6) + ' · ';
+    if (w.address.startsWith('bc1')) return step(L + 'Bitcoin', async () => {
+      const d = await get('https://mempool.space/api/address/' + w.address), c = d.chain_stats, m = d.mempool_stats;
+      w.tokens = [native(BTC_CHAIN,'BTC',8, c.funded_txo_sum - c.spent_txo_sum + m.funded_txo_sum - m.spent_txo_sum)];
+      w.at = Date.now();
+    });
+    if (!w.address.startsWith('0x')) return step(L + 'Solana', async () => {
+      const n = await rpc('https://solana-rpc.publicnode.com', 'getBalance', [w.address]);
+      const list = [native(SOL,'SOL',9,n.value)];
+      for (const programId of ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA','TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']) {
+        const res = await rpc('https://solana-rpc.publicnode.com', 'getTokenAccountsByOwner',
+          [w.address, { programId }, { encoding:'jsonParsed' }]);
+        for (const { account } of res.value) {
+          const { mint, tokenAmount:q } = account.data.parsed.info;
+          if (q.amount === '0' || q.decimals === 0) continue;
+          const key = 'solana:' + mint, p = (await get('https://coins.llama.fi/prices/current/' + key)).coins?.[key];
+          if (p?.price > 0) S.prices[SOL + ':' + mint.toLowerCase()] = p.price;
+          list.push({ chainId:SOL, contract:mint, symbol:p?.symbol || mint.slice(0,4), name:'', decimals:q.decimals, amount:q.amount });
+        }
+      }
+      w.tokens = list; w.at = Date.now();
+    });
+    await step(L + 'Saldos EVM', async () => {
+      const d = await get('https://li.quest/v1/wallets/' + w.address + '/balances');
+      if (!d.balances) throw Error('formato');
+      let next = Object.entries(d.balances).flatMap(([c,l]) => l.filter(t => t.amount && t.amount !== '0')
+        .map(t => ({ chainId:+c, contract:t.address, symbol:t.symbol, name:t.name, decimals:t.decimals, amount:t.amount, logo:t.logoURI })));
+      const fails = [];
+      // Nativos en paralelo: en serie, un RPC lento dejaba la app en
+      // esqueleto durante minutos.
+      await Promise.all([[1,'ETH'],[10,'ETH'],[25,'CRO'],[56,'BNB'],[137,'POL'],[143,'MON'],[146,'S'],[480,'ETH'],[8453,'ETH'],[42161,'ETH'],[43114,'AVAX'],[4663,'ETH']].map(async ([c,sym]) => {
+        try {
+          const raw = BigInt(await rpc(RPCS[c], 'eth_getBalance', [w.address,'latest'])).toString();
+          next = next.filter(t => !(t.chainId === c && t.contract === ZERO));
+          if (raw !== '0') next.push(native(c,sym,18,raw));
+        } catch { fails.push(NET[c] || c); }
+      }));
+      w.nativeFails = fails;
+      w.tokens = next; w.at = Date.now();
+    });
+    await step(L + 'Morpho', async () => { w.defi = await morpho(w.address); w.morphoVaults = w.defi.vaults || []; return w.defi; });
+    await Promise.all(Object.entries(READ).map(([n,f]) => step(L + LABEL[n], async () => { (w.extra ||= {})[n] = await f(w); return w.extra[n]; })));
+  }));
+  for (const w of S.wallets) if (w.morphoVaults?.length)
+    w.tokens = (w.tokens || []).filter(t => !w.morphoVaults.includes(t.chainId + ':' + t.contract.toLowerCase()));
+  await step('Precios de monedas nativas', async () => {
+    const d = await get('https://coins.llama.fi/prices/current/' + Object.values(IDS).map(i => 'coingecko:' + i).join());
+    const miss = [];
+    for (const [c,i] of Object.entries(IDS)) { const p = d.coins?.['coingecko:' + i]?.price;
+      if (p > 0) S.prices[c + ':' + ZERO] = p; else miss.push(i); }
+    if (miss.length) throw Error('sin precio: ' + miss.join(', '));
+  });
+  await Promise.all([...new Set(S.wallets.flatMap(w => (w.tokens || []).map(t => t.chainId)))]
+    .filter(c => c !== SOL && c !== BTC_CHAIN).map(c => step('Precios ' + (NET[c] || c), async () => {
+      const d = await get('https://li.quest/v1/tokens?chains=' + c);
+      for (const t of d.tokens?.[c] || []) {
+        const k = c + ':' + t.address.toLowerCase();
+        if (+t.priceUSD > 0) S.prices[k] = +t.priceUSD;
+        if (t.logoURI && S.wallets.some(w => [...(w.tokens||[]),...(w.defi||[])]
+          .some(x => x.chainId === c && x.contract.toLowerCase() === t.address.toLowerCase())))
+          (S.logos ||= {})[t.address.toLowerCase() === ZERO ? 'native:' + t.symbol : k] = t.logoURI;
+      }
+    })));
+  for (const [sym,target] of Object.entries(S.alerts || {})) {
+    const a = aggregate(S.wallets, S.prices).assets.find(x => x.symbol === sym && x.qty && x.value);
+    if (a && a.value / a.qty >= target) {
+      delete S.alerts[sym]; S.alertMsg = sym + ' alcanzó ' + usd(a.value / a.qty) + ' (alerta ' + usd(target) + ')';
+      if (window.Notification?.permission === 'granted') new Notification('Reserve', { body: S.alertMsg });
+    }
+  }
+  const bad = Object.entries(D).filter(([,v]) => !v.ok);
+  const r = aggregate(S.wallets, S.prices);
+  // Panel: snapshot solo con sync completa; nunca foto incompleta.
+  if (shouldSnapshot(D)) { S.snaps.push({ t:Date.now(), v:r.total, sig:sig() }); S.snaps = S.snaps.slice(-2000); }
+  S.readings = recordReading(S.readings, r.total, Date.now(), sig(), shouldSnapshot(D));
+  for (const w of S.wallets) w.at = w.at || Date.now(); loaded = true;
+  busy = false; save(); render();
+  $('st').className = 'pill ' + (bad.length ? 'bad' : 'good');
+  $('st').title = bad.map(([k,v]) => k + ': ' + v.err).join('\n');
+  $('st').textContent = bad.length ? 'Parcial (' + bad.length + ')'
+    : r.missing ? 'Live, ' + r.missing + ' sin precio' : 'Live';
+  loadChainHistory(S.chRange);
+}
+// ---------- Interfaz (cara de billetera) ----------
+const COL = { Criptomonedas:'#7b7cff', Memecoins:'#ff5fa2', 'Acciones tokenizadas':'#2fc4e8', Stablecoins:'#2ed5a0', Metales:'#f2b93b' };
+const CATS = Object.keys(COL);
+const TABS = ['Resumen','Precios','Activos','DeFi','Distribución','Hitos','Historial','Wallets','Ajustes'];
+const TAB = { resumen:0, precios:1, activos:2, defi:3, distribucion:4, hitos:5, historial:6, wallets:7, ajustes:8 };
+const ICON = ['M3 12l9-8 9 8M5 10v10h14V10','M4 19V9M10 19V5M16 19v-8M22 19H2','M4 6h16M4 12h16M4 18h16','M12 3l9 5-9 5-9-5zM3 13l9 5 9-5','M12 3v9h9A9 9 0 1112 3z','M5 21V4h13l-3 4 3 4H5','M12 8v5l3 2M3 12a9 9 0 109-9','M3 7h16v12H3zM15 13h2','M12 8a4 4 0 104 4 4 4 0 00-4-4zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'];
+let tab = 0, filter = '', wal = '', pts = [], q = '', dragging = false;
+let HIST = null, histBusy = false, histFilter = '', histQ = '';
+let mktBusy = false, mktErr = '', mktQ = '', mktSort = 'cap', mktFavOnly = false;
+const open = new Set();
+const sv = (bg,inner) => `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="${bg}"/>${inner}</svg>`;
+const tx = (t,f = '#fff',z = 14) => `<text x="16" y="${z > 13 ? 21 : 20}" text-anchor="middle" font-size="${z}" font-weight="800" fill="${f}" font-family="system-ui,sans-serif">${t}</text>`;
+// Logos reales incrustados (logos.js). Solo para activos verificados/nativos:
+// un clon sin verificar nunca hereda el logo por símbolo, cae a iniciales.
+const CONTRACT_LOGO = {
+  '480:0x2cfc85d8e48f8eab294be644d9e25c3030863003':'wld',
+  '480:0x0dc4f92879b7670e5f4e4e6e3c801d229129d90d':'wars',
+  '480:0x1c60ba0a0ed1019e8eb035e6daf4155a5ce2380b':'eurc',
+  '143:0x01bff41798a0bcf287b996046ca68b395dbc1071':'xaut',
+  '1:0x68749665ff8d2d112fa859aa293f07a622782f38':'xaut',
+  '143:0x909369940f22dc1c143ac78753a33f41597138b1':'antx',
+  '8453:0xb20000000000000000000016e38fd364d271ba28':'antc',
+  '8453:0xb200000000000000000000c2e324d24d7eecd1fb':'aapl',
+  '143:0x1b68626dca36c7fe922fd2d55e4f631d962de19c':'shmon',
+  '143:0xc22efd9bfe13bda11743c7cd90cf0b34ee471c13':'pendle',
+  '8453:0xcb585250f852c6c6bf90434ab21a00f02833a4af':'cbxrp',
+  '8453:0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf':'btc',
+  '143:0xd18b7ec58cdf4876f6afebd3ed1730e4ce10414b':'btc',
+  '8453:0x311935cd80b76769bf2ecc9d8ab7635b2139cf82':'sol',
+  '25:0x9fae23a2700feecd5b93e43fdbc03c76aa7c08a6':'lcro',
+  '25:0x2d03bece6747adc00e1a131bba1469c15fd11e03':'vvs',
+};
+const NATIVE_LOGO = { BTC:'btc', ETH:'eth', SOL:'sol', MON:'mon', POL:'pol', S:'s', CRO:'cro', BNB:'bnb', AVAX:'avax' };
+const SYMBOL_LOGO = { USDC:'usdc', USDT:'usdt', EURC:'eurc', WLD:'wld', wARS:'wars', XAUt0:'xaut', cbXRP:'cbxrp' };
+const CHAIN_LOGO = { 1:'eth', 10:'chain-optimism', 25:'chain-cronos', 56:'chain-bsc', 137:'chain-polygon',
+  143:'chain-monad', 146:'chain-sonic', 480:'chain-world', 8453:'chain-base', 42161:'chain-arbitrum',
+  43114:'chain-avalanche', 4663:'chain-robinhood', [BTC_CHAIN]:'btc', [SOL]:'sol' };
+const PROT = { Morpho:'#2470ff', Aave:'#b6509e', 'Aave v4':'#b6509e', Pendle:'#1bb9a5', Staking:'#836ef9', Earn:'#002d74', Veno:'#002d74', 'VVS Finance':'#1b9aaa' };
+const PROT_LOGO = { Morpho:'morpho', Aave:'aave', 'Aave v4':'aave', Pendle:'pendle' };
+const BRAND = { BNB:'#f0b90b', S:'#fe9a4c', MON:'#836ef9', POL:'#8247e5', CRO:'#002d74', WLD:'#111', XAUt0:'#c99a2e', cbXRP:'#2b3547', XRP:'#2b3547', ANTc:'#c96f4a', ANTx:'#8a5a44', AAPLc:'#333', shMON:'#4b46e5', 'YT-shMON':'#4b46e5', TSLAx:'#cc0000', SPCXx:'#222', wARS:'#74acdf', EURC:'#2775ca', LCRO:'#002d74', VVS:'#1b9aaa', VRB:'#3a4a7a', VFB:'#3a4a7a', BONK:'#f5a623', PEPE:'#3d8130', SHIB:'#f2552a', FLOKI:'#c98a2d', WIF:'#d98cb3', POPCAT:'#7a5af8' };
+const chainLogo = (c,z = 20) => LOGOS[CHAIN_LOGO[c]]
+  ? `<span class="cl" style="width:${z}px;height:${z}px"><img src="${LOGOS[CHAIN_LOGO[c]]}" alt=""></span>`
+  : `<span class="cl" style="width:${z}px;height:${z}px">${sv(CHAIN[c] || '#555', tx((NET[c] || '?')[0],'#fff',15))}</span>`;
+const initials = sym => ({ WLD:'WL', EURC:'€', wARS:'AR', 'YT-shMON':'YT', shMON:'sh', cbXRP:'XR', XAUt0:'Au' })[sym]
+  || sym.replace(/^(cb|w)(?=[A-Z])/, '').slice(0,2).toUpperCase();
+function ico(a){
+  const c = a.places?.[0]?.chainId;
+  let key = '';
+  for (const p of a.places || []) { key = CONTRACT_LOGO[p.chainId + ':' + (p.contract || '').toLowerCase()] || ''; if (key) break; }
+  if (!key && a.cat !== 'Pendiente de revisión')
+    key = NATIVE_LOGO[a.symbol] || SYMBOL_LOGO[a.symbol] || '';
+  const local = key && LOGOS[key];
+  const remoteLogo = { '25:0x9fae23a2700feecd5b93e43fdbc03c76aa7c08a6':'https://assets.coingecko.com/coins/images/28546/small/LCRO_light_%281%29.png',
+    '25:0x2d03bece6747adc00e1a131bba1469c15fd11e03':'https://assets.coingecko.com/coins/images/20210/small/8glAYOTM_400x400.jpg' };
+  const remote = !local && a.cat !== 'Pendiente de revisión'
+    ? (a.logo || (a.places || []).map(p => remoteLogo[p.chainId + ':' + (p.contract || '').toLowerCase()] || S.logos?.[p.chainId + ':' + (p.contract || '').toLowerCase()]).find(Boolean) || '') : '';
+  const img = local ? `<img src="${local}" alt="">`
+    : /^https:/.test(remote) ? `<img src="${esc(remote)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : '';
+  return `<span class="ico" style="background:${BRAND[a.symbol] || '#3a3f55'}">${esc(initials(a.symbol))}${img}</span>`;
+}
+const CL_FALLBACK = { 480: sv('#111', tx('W','#fff',16)) };
+const ylab = v => S.hide ? '' : (cur() === 'EUR' && eurRate() ? v * eurRate() : v)
+  .toLocaleString('es-ES', { maximumFractionDigits: v >= 100 ? 0 : 2 }) + (cur() === 'EUR' ? ' €' : ' $');
+function smoothPath(pts){
+  // Curva monótona: controles siempre dentro del segmento y entre los
+  // valores extremos, sin bucles ni sobreoscilación aunque los puntos
+  // estén muy desiguales en el tiempo.
+  if (pts.length < 2) return '';
+  if (pts.length === 2) return `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)} L${pts[1][0].toFixed(1)} ${pts[1][1].toFixed(1)}`;
+  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0,i-1)], p1 = pts[i], p2 = pts[i+1], p3 = pts[Math.min(pts.length-1,i+2)];
+    const dx = Math.max(p2[0]-p1[0], 0.001), loY = Math.min(p1[1],p2[1]), hiY = Math.max(p1[1],p2[1]);
+    const clampY = y => Math.min(hiY, Math.max(loY, y));
+    const c1x = p1[0] + dx/3, c2x = p2[0] - dx/3;
+    const c1y = clampY(p1[1] + (p2[1]-p0[1]) * dx / Math.max(p2[0]-p0[0],0.001) / 3);
+    const c2y = clampY(p2[1] - (p3[1]-p1[1]) * dx / Math.max(p3[0]-p1[0],0.001) / 3);
+    d += ` C${c1x.toFixed(1)} ${c1y.toFixed(1)},${c2x.toFixed(1)} ${c2y.toFixed(1)},${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+
+let mainData = [], tradeData = null, lwCharts = [];
+const RANGE_NAME = { '1h':'última hora', '1d':'últimas 24 h', '1s':'última semana',
+  '1m':'último mes', '1a':'último año', max:'histórico desde la blockchain' };
+
+// ---------- Gráfica reconstruida desde la blockchain (v27) ----------
+// Saldos históricos por bloque (archivo RPC, lote JSON-RPC), posiciones DeFi
+// históricas donde hay lectura por bloque (Morpho, Aave v4, staking Monad y
+// Sonic), Solana/Bitcoin por sus transacciones, y precios históricos de
+// DefiLlama. Sin claves. Lo que una fuente no da se declara como cobertura
+// parcial; nunca se rellena con la serie local como si fuera blockchain.
+const LLAMA_SLUG = { 1:'ethereum', 10:'optimism', 25:'cronos', 56:'bsc', 137:'polygon',
+  143:'monad', 146:'sonic', 480:'world-chain', 8453:'base', 42161:'arbitrum',
+  43114:'avax', 4663:'robinhood' };
+const HIST_RPCS = {
+  1:['https://api.zan.top/eth-mainnet','https://eth-mainnet.public.blastapi.io','https://eth.drpc.org','https://mainnet.gateway.tenderly.co'],
+  10:['https://optimism-mainnet.public.blastapi.io','https://optimism.drpc.org','https://optimism.gateway.tenderly.co'],
+  25:['https://cronos.drpc.org','https://evm.cronos.org'],
+  56:['https://bsc.drpc.org','https://1rpc.io/bnb'],
+  137:['https://polygon-mainnet.public.blastapi.io','https://polygon.drpc.org','https://polygon.gateway.tenderly.co'],
+  143:['https://rpc1.monad.xyz','https://rpc.monad.xyz'],
+  146:['https://sonic.drpc.org','https://rpc.soniclabs.com'],
+  480:['https://worldchain.drpc.org','https://worldchain-mainnet.g.alchemy.com/public'],
+  8453:['https://base-mainnet.public.blastapi.io','https://base.drpc.org','https://base.gateway.tenderly.co','https://mainnet.base.org'],
+  42161:['https://arbitrum-mainnet.public.blastapi.io','https://arbitrum.drpc.org','https://arbitrum.gateway.tenderly.co'],
+  43114:['https://avalanche.drpc.org','https://api.avax.network/ext/bc/C/rpc'],
+  4663:['https://rpc.mainnet.chain.robinhood.com'],
+};
+let CHIST = null, histBusyKey = '';
+const histKey = range => sig() + '|' + range;
+const histTtl = range => range === '1h' ? 300e3 : range === '1d' ? 1800e3 : 21600e3;
+function histHoldings(){
+  const out = [], seen = new Set(), notes = [];
+  for (const w of S.wallets.filter(x => x.counting !== false)) {
+    const all = [...(w.tokens || []), ...(w.defi || []),
+      ...Object.values(w.extra || {}).flat()];
+    for (const t of all) {
+      const qty = Number(t.amount) / 10 ** t.decimals;
+      if (!(qty > 0)) continue;
+      const contract = String(t.contract);
+      const priceNow = S.prices[t.chainId + ':' + contract.toLowerCase()];
+      if (t.nftId != null) { notes.push('LP NFT sin historial verificable'); continue; }
+      let kind = 'erc20', extra = '';
+      if (w.address.startsWith('bc1')) kind = 'btc';
+      else if (!w.address.startsWith('0x')) kind = contract === ZERO ? 'sol' : 'spl';
+      else if (t.vault) { kind = 'morpho'; extra = t.vault; }
+      else if (t.reserve != null) { kind = 'aave'; extra = t.reserve; }
+      else if (/Staking, validador|Recompensas Monad/.test(t.via || '') && t.chainId === 143) {
+        kind = /Recompensas/.test(t.via) ? 'monadRw' : 'monadStake';
+        extra = (t.via.match(/(\d+)\s*$/) || [])[1] || '';
+      } else if (/Staking, validador|Recompensas Sonic/.test(t.via || '') && t.chainId === 146) {
+        kind = /Recompensas/.test(t.via) ? 'sonicRw' : 'sonicStake';
+        extra = (t.via.match(/(\d+)\s*$/) || [])[1] || '';
+      } else if (contract === ZERO) kind = 'native';
+      const key = [w.address, t.chainId, contract.toLowerCase(), kind, extra].join('|');
+      const dup = [w.address, t.chainId, contract.toLowerCase(), t.amount, kind].join('|');
+      if (seen.has(dup)) continue; seen.add(dup);
+      if (!(priceNow > 0)) { notes.push('sin precio actual: ' + t.symbol); continue; }
+      const priceKey = kind === 'btc' ? 'coingecko:bitcoin'
+        : kind === 'sol' ? 'solana:So11111111111111111111111111111111111111112'
+        : kind === 'spl' ? 'solana:' + contract
+        : LLAMA_SLUG[t.chainId] ? LLAMA_SLUG[t.chainId] + ':' + contract.toLowerCase() : null;
+      if (!priceKey) { notes.push('sin fuente de precios: ' + t.symbol); continue; }
+      out.push({ key, wallet:w.address, chainId:t.chainId, contract:contract.toLowerCase(),
+        symbol:t.symbol, decimals:t.decimals, qtyNow:qty, valueNow:qty * priceNow,
+        kind, extra, priceKey });
+    }
+  }
+  return { holdings:out, notes:[...new Set(notes)] };
+}
+async function rpcBatch(chainId, calls){
+  // Lote JSON-RPC con fallbacks de archivo; un fallo de un call = null en su
+  // sitio, no tumba el resto. Trocea para respetar límites públicos.
+  const urls = [...(HIST_RPCS[chainId] || []), ...(RPCS[chainId] || [])];
+  const out = new Array(calls.length).fill(null);
+  for (let s = 0; s < calls.length; s += 10) {
+    const chunk = calls.slice(s, s + 10);
+    // Un RPC público puede dar solo parte del lote (archivo limitado): se
+    // completan los huecos probando los demás fallbacks, no se acepta el
+    // primer parcial como si fuera todo.
+    for (const url of urls) {
+      if (chunk.every((_, i) => out[s + i] != null)) break;
+      try {
+        const body = chunk.map((c, i) => ({ jsonrpc:'2.0', id:i, method:c[0], params:c[1] }));
+        const r = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify(body), signal: AbortSignal.timeout(30000) });
+        if (!r.ok) continue;
+        const d = await r.json();
+        if (!Array.isArray(d)) continue;
+        for (const x of d) if (x && x.result != null && out[s + x.id] == null) out[s + x.id] = x.result;
+      } catch {}
+    }
+  }
+  // Último recurso: llamadas sueltas para los huecos (varios RPC públicos
+  // limitan el lote pero sí dan archivo de uno en uno). Tope prudente.
+  const missing = calls.map((c, i) => i).filter(i => out[i] == null).slice(0, 160);
+  let cursor = 0;
+  await Promise.all(Array.from({ length: Math.min(4, missing.length) }, async () => {
+    while (cursor < missing.length) {
+      const i = missing[cursor++];
+      for (const url of urls) {
+        try {
+          const r = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ jsonrpc:'2.0', id:1, method:calls[i][0], params:calls[i][1] }),
+            signal: AbortSignal.timeout(20000) });
+          if (!r.ok) continue;
+          const d = await r.json();
+          if (d?.result != null) { out[i] = d.result; break; }
+        } catch {}
+      }
+    }
+  }));
+  return out;
+}
+async function histHeights(chainId, times){
+  // Bloque por instante sin mil peticiones: se estima con el ritmo reciente
+  // de la red y se corrige con la marca de tiempo real de cada bloque, en
+  // lote. Dos pasadas dejan el bloque a segundos del instante pedido.
+  const [latestHex] = await rpcBatch(chainId, [['eth_blockNumber', []]]);
+  if (!latestHex) return times.map(() => null);
+  const latest = Number(BigInt(latestHex));
+  const [b0, b1] = await rpcBatch(chainId, [
+    ['eth_getBlockByNumber', ['0x' + latest.toString(16), false]],
+    ['eth_getBlockByNumber', ['0x' + Math.max(0, latest - 10000).toString(16), false]]]);
+  if (!b0?.timestamp) return times.map(() => null);
+  const tLatest = Number(BigInt(b0.timestamp)) * 1000;
+  let blockMs = b1?.timestamp ? (tLatest - Number(BigInt(b1.timestamp)) * 1000) / 10000 : 2000;
+  if (!(blockMs > 50 && blockMs < 120000)) blockMs = 2000;
+  let heights = times.map(t => Math.max(0, Math.min(latest,
+    Math.round(latest - (tLatest - t) / blockMs))));
+  for (let pass = 0; pass < 2; pass++) {
+    const blocks = await rpcBatch(chainId,
+      heights.map(h => ['eth_getBlockByNumber', ['0x' + h.toString(16), false]]));
+    let moved = false;
+    heights = heights.map((h, i) => {
+      const ts = blocks[i]?.timestamp ? Number(BigInt(blocks[i].timestamp)) * 1000 : null;
+      if (ts == null) return h;
+      const nh = Math.max(0, Math.min(latest, h + Math.round((times[i] - ts) / blockMs)));
+      if (nh !== h) moved = true;
+      return nh;
+    });
+    if (!moved) break;
+  }
+  return heights;
+}
+const hexNum = (h, dec) => h == null ? null : Number(BigInt(h)) / 10 ** dec;
+async function histEvmBalances(holdings, times, balances, notes){
+  const byChain = {};
+  for (const h of holdings) if (RPCS[h.chainId] || HIST_RPCS[h.chainId])
+    (byChain[h.chainId] ||= []).push(h);
+  await Promise.all(Object.entries(byChain).map(async ([c, hs]) => {
+    const chainId = +c, heights = await histHeights(chainId, times);
+    if (heights.every(h => h == null)) { notes.push('sin archivo RPC en ' + (NET[chainId] || chainId)); return; }
+    const calls = [], meta = [];
+    for (const h of hs) for (let i = 0; i < times.length; i++) {
+      const blk = heights[i] == null ? 'latest' : '0x' + heights[i].toString(16);
+      const me = pad(h.wallet);
+      if (h.kind === 'native') calls.push(['eth_getBalance', [h.wallet, blk]]);
+      else if (h.kind === 'morpho') calls.push(['eth_call', [{ to:h.extra, data:'0x70a08231' + me }, blk]]);
+      else if (h.kind === 'aave') calls.push(['eth_call',
+        [{ to:'0x17905db0e4a3514467539956c084180616ae7b8d', data:'0xf1568a89' + pad(h.extra) + me }, blk]]);
+      else if (h.kind === 'monadStake' || h.kind === 'monadRw') calls.push(['eth_call',
+        [{ to:'0x0000000000000000000000000000000000001000', data:'0x573c1ce0' + pad(h.extra) + me }, blk]]);
+      else if (h.kind === 'sonicStake') calls.push(['eth_call',
+        [{ to:'0xfc00face00000000000000000000000000000000', data:'0xcfd47663' + me + pad(h.extra) }, blk]]);
+      else if (h.kind === 'sonicRw') calls.push(['eth_call',
+        [{ to:'0xfc00face00000000000000000000000000000000', data:'0x6099ecb2' + me + pad(h.extra) }, blk]]);
+      else calls.push(['eth_call', [{ to:h.contract, data:'0x70a08231' + me }, blk]]);
+      meta.push([h, i]);
+    }
+    const res = await rpcBatch(chainId, calls);
+    const morphoCalls = [], morphoMeta = [];
+    res.forEach((r, j) => {
+      const [h, i] = meta[j], arr = balances.get(h.key) || balances.set(h.key, []).get(h.key);
+      if (r == null || r === '0x') { arr[i] = null; return; }
+      try {
+        if (h.kind === 'morpho') {
+          const shares = BigInt(r);
+          if (!shares) { arr[i] = 0; return; }
+          morphoCalls.push(['eth_call', [{ to:h.extra,
+            data:'0x07a2d13a' + shares.toString(16).padStart(64, '0') },
+            heights[i] == null ? 'latest' : '0x' + heights[i].toString(16)]]);
+          morphoMeta.push([h, i]);
+        } else if (h.kind === 'monadStake') arr[i] = Number(word(r,0) + word(r,3) + word(r,4)) / 1e18;
+        else if (h.kind === 'monadRw') arr[i] = Number(word(r,2)) / 1e18;
+        else arr[i] = hexNum(r, h.decimals);
+      } catch { arr[i] = null; }
+    });
+    if (morphoCalls.length) {
+      const res2 = await rpcBatch(chainId, morphoCalls);
+      res2.forEach((r, j) => { const [h, i] = morphoMeta[j];
+        balances.get(h.key)[i] = r && r !== '0x' ? hexNum(r, h.decimals) : null; });
+    }
+    const anyOk = hs.some(h => (balances.get(h.key) || []).some(v => v != null));
+    if (!anyOk) notes.push('sin archivo RPC en ' + (NET[chainId] || chainId));
+  }));
+}
+async function histSolanaBalances(holdings, times, balances, notes){
+  const byWallet = {};
+  for (const h of holdings) if (h.kind === 'sol' || h.kind === 'spl')
+    (byWallet[h.wallet] ||= []).push(h);
+  for (const [wallet, hs] of Object.entries(byWallet)) {
+    try {
+      const sigs = await rpc('https://solana-rpc.publicnode.com',
+        'getSignaturesForAddress', [wallet, { limit:200 }]);
+      if (sigs.length >= 200) notes.push('Solana: historial parcial (últimas 200 transacciones)');
+      const deltas = new Map(hs.map(h => [h.key, []]));
+      for (let s = 0; s < sigs.length; s += 10) {
+        const chunk = sigs.slice(s, s + 10);
+        let txs = [];
+        try {
+          const r = await fetch('https://solana-rpc.publicnode.com', { method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body: JSON.stringify(chunk.map((x, i) => ({ jsonrpc:'2.0', id:i, method:'getTransaction',
+              params:[x.signature, { encoding:'jsonParsed', maxSupportedTransactionVersion:0 }] }))),
+            signal: AbortSignal.timeout(30000) });
+          txs = await r.json();
+        } catch {}
+        for (const x of Array.isArray(txs) ? txs : []) {
+          const tx = x?.result; if (!tx?.meta || !tx.blockTime) continue;
+          const keys = tx.transaction.message.accountKeys.map(k => k.pubkey || k);
+          const idx = keys.indexOf(wallet), t = tx.blockTime * 1000;
+          for (const h of hs) {
+            if (h.kind === 'sol') {
+              if (idx >= 0) deltas.get(h.key).push({ t,
+                delta:(tx.meta.postBalances[idx] - tx.meta.preBalances[idx]) / 1e9 });
+            } else {
+              const pre = (tx.meta.preTokenBalances || []).find(b => b.owner === wallet && b.mint === h.contract);
+              const post = (tx.meta.postTokenBalances || []).find(b => b.owner === wallet && b.mint === h.contract);
+              const d = (Number(post?.uiTokenAmount?.uiAmount || 0) - Number(pre?.uiTokenAmount?.uiAmount || 0));
+              if (d) deltas.get(h.key).push({ t, delta:d });
+            }
+          }
+        }
+      }
+      for (const h of hs) {
+        const tl = qtyTimeline(h.qtyNow, deltas.get(h.key));
+        balances.set(h.key, times.map(t => Math.max(0, qtyAt(tl, t))));
+      }
+    } catch { notes.push('Solana sin historial ahora'); }
+  }
+}
+async function histBtcBalances(holdings, times, balances, notes){
+  for (const h of holdings.filter(x => x.kind === 'btc')) {
+    try {
+      const deltas = []; let last = '';
+      for (let page = 0; page < 4; page++) {
+        const d = await get('https://mempool.space/api/address/' + h.wallet + '/txs'
+          + (last ? '/chain/' + last : ''));
+        if (!Array.isArray(d) || !d.length) break;
+        for (const x of d) {
+          const inn = x.vout.filter(o => o.scriptpubkey_address === h.wallet)
+            .reduce((n, o) => n + o.value, 0);
+          const outv = x.vin.filter(i => i.prevout?.scriptpubkey_address === h.wallet)
+            .reduce((n, i) => n + i.prevout.value, 0);
+          if (x.status?.block_time && inn !== outv)
+            deltas.push({ t:x.status.block_time * 1000, delta:(inn - outv) / 1e8 });
+        }
+        last = d.at(-1).txid;
+        if (d.length < 25) break;
+      }
+      const tl = qtyTimeline(h.qtyNow, deltas);
+      balances.set(h.key, times.map(t => Math.max(0, qtyAt(tl, t))));
+    } catch { notes.push('Bitcoin sin historial ahora'); }
+  }
+}
+async function histPrices(holdings, range, times){
+  const spec = HIST_SPEC[range] || HIST_SPEC.max;
+  const keys = [...new Set(holdings.map(h => h.priceKey))];
+  const prices = new Map();
+  const start = Math.floor(times[0] / 1000);
+  const span = spec.span || spec.points;
+  for (let s = 0; s < keys.length; s += 12) {
+    const chunk = keys.slice(s, s + 12);
+    try {
+      const d = await get('https://coins.llama.fi/chart/' + chunk.join(',')
+        + '?start=' + start + '&span=' + span + '&period=' + spec.period);
+      for (const k of chunk) {
+        const rows = d.coins?.[k]?.prices || [];
+        if (rows.length) prices.set(k, rows.map(r => ({ t:r.timestamp * 1000, p:r.price })));
+      }
+    } catch {}
+  }
+  // Precio por clave de holding (varios holdings pueden compartir activo).
+  const byHolding = new Map();
+  for (const h of holdings) if (prices.has(h.priceKey)) byHolding.set(h.key, prices.get(h.priceKey));
+  return byHolding;
+}
+async function loadChainHistory(range, force = false){
+  range = CHART_RANGES.some(r => r[0] === range) ? range : 'max';
+  const key = histKey(range), cached = (S.histCache ||= {})[key];
+  if (!force && cached && Date.now() - cached.at < histTtl(range)) { CHIST = { key, ...cached }; return; }
+  if (histBusyKey === key || !S.wallets.length || wal) return;
+  histBusyKey = key;
+  CHIST = { key, busy:true, pts:cached?.pts || [], coverage:cached?.coverage,
+    missing:cached?.missing || [], notes:cached?.notes || [], from:cached?.from };
+  render(true);
+  try {
+    const now = Date.now(), times = histGrid(range, now);
+    const { holdings, notes } = histHoldings();
+    const balances = new Map(), total = aggregate(S.wallets, S.prices).total;
+    await Promise.all([
+      histEvmBalances(holdings, times, balances, notes),
+      histSolanaBalances(holdings, times, balances, notes),
+      histBtcBalances(holdings, times, balances, notes),
+    ]);
+    const prices = await histPrices(holdings, range, times);
+    for (const h of holdings) if (!prices.has(h.key))
+      notes.push('sin precio histórico: ' + h.symbol);
+    const built = buildHistSeries(times, holdings, balances, prices, total, now);
+    const entry = { at:Date.now(), pts:built.pts, coverage:built.coverage,
+      missing:built.missing, notes:[...new Set(notes)], from:built.from,
+      partial:built.partial || notes.length > 0 };
+    S.histCache[key] = entry;
+    // Caché prudente: solo la última foto por rango de estas wallets.
+    for (const k of Object.keys(S.histCache)) if (!k.startsWith(sig() + '|')) delete S.histCache[k];
+    save();
+    if (histKey(S.chRange) === key) CHIST = { key, ...entry };
+  } catch (e) {
+    if (histKey(S.chRange) === key)
+      CHIST = { key, err:String(e?.message || e).slice(0, 60), pts:cached?.pts || [] };
+  }
+  histBusyKey = '';
+  render(true);
+}
+function chart(current){
+  if (wal) return '<p class="m">La evolución se muestra para el conjunto de tus wallets.</p>';
+  const range = CHART_RANGES.some(r => r[0] === S.chRange) ? S.chRange : 'max';
+  const sel = `<div class="crange" role="tablist" aria-label="Rango de tiempo">${CHART_RANGES
+    .map(([k,n]) => `<button data-crange="${k}" class="${range === k ? 'on' : ''}" aria-selected="${range === k}">${n}</button>`).join('')}</div>`;
+  const key = histKey(range);
+  const hist = CHIST?.key === key ? CHIST : (S.histCache?.[key] ? { key, ...S.histCache[key] } : null);
+  let p = hist?.pts ? [...hist.pts] : [];
+  if (p.length && current > 0) { // último punto = patrimonio real leído ahora
+    const now = Date.now(), last = p.at(-1);
+    if (now - last.t < 60000) p[p.length - 1] = { ...last, t:now, v:current, live:true };
+    else p.push({ t:now, v:current, live:true });
+  }
+  mainData = p;
+  if (p.length < 2) {
+    // Mientras se reconstruye, la serie local puede verse SOLO etiquetada
+    // como local; jamás disfrazada de blockchain.
+    const local = chartSeries([...S.snaps, ...(S.readings || [])]
+      .filter(x => x.sig === sig()), current, Date.now(),
+      shouldSnapshot(S.diag || {})).pts;
+    const lp = filterRange(local, range, Date.now());
+    if (lp.length >= 2 && !hist?.err) {
+      mainData = lp;
+      return `<div class="chwrap" data-hist="local"><div class="chbar"><span class="m">Reconstruyendo desde la blockchain… mientras, serie local desde la creación.</span>${sel}</div>
+      <div class="chtip" id="tip">Toca o pasa el cursor para ver hora y valor</div>
+      <div class="lw" id="mainchart" role="img" aria-label="Evolución del patrimonio, serie local"></div></div>`;
+    }
+    return `<div class="chwrap" data-hist="loading"><div class="chbar"><span class="m">${hist?.err
+      ? 'No se pudo reconstruir desde la blockchain (' + esc(hist.err) + ').'
+      : 'Reconstruyendo el patrimonio desde la blockchain…'}</span>${sel}</div>
+    <div class="empty" style="height:190px"><span>Saldos históricos por bloque y precios históricos verificables.${hist?.err
+      ? '<br><button data-act="histretry" style="margin-top:10px">Reintentar</button>' : ''}</span></div></div>`;
+  }
+  const { change: d, pct } = rangeChange(p), up = d >= 0, c1 = up ? '#0a9d6e' : '#e5484d';
+  const vs = p.map(x => x.v), mx = Math.max(...vs), mn = Math.min(...vs);
+  const cov = hist?.coverage != null ? Math.round(hist.coverage * 100) : null;
+  const note = 'Reconstruido desde la blockchain (saldos por bloque + precios históricos DefiLlama)'
+    + (cov != null ? ' · cobertura ' + cov + ' % del patrimonio actual' : '')
+    + (hist?.notes?.length ? ' · ' + hist.notes.slice(0, 3).join(' · ') : '')
+    + (hist?.busy ? ' · actualizando…' : '');
+  return `<div class="chwrap" data-hist="chain" data-hist-points="${p.length}" data-hist-from="${p[0].t}" data-hist-coverage="${cov ?? ''}">
+  <div class="chbar"><span class="chhead" style="color:${c1}">${S.hide ? '' :
+    (up ? '▲ +' : '▼ −') + usd(Math.abs(d)) + ' (' + Math.abs(pct).toFixed(2).replace('.',',') + ' %)'}
+    <small class="in">${RANGE_NAME[range]} · ${p.length} puntos</small></span>${sel}</div>
+  <div class="chtip" id="tip">Toca o pasa el cursor para ver fecha y valor</div>
+  <div class="lw" id="mainchart" role="img" aria-label="Evolución del patrimonio desde la blockchain, ${RANGE_NAME[range]}"></div>
+  <div class="r m axis"><span>${S.hide ? '' : 'máx <b class="gain">' + usd(mx) + '</b>'}</span>
+  <span>${S.hide ? '' : 'mín <b style="color:#e5484d">' + usd(mn) + '</b>'}</span></div>
+  <small class="m">${esc(note)}</small>
+  <div class="chcredit">Gráfica: <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></div></div>`;
+}
+function lwBase(el, fmt){
+  const dark = document.documentElement.dataset.theme !== 'light';
+  const ink = dark ? '#ffffff' : '#09090b', mut = dark ? '#a3a3ad' : '#5c5c66';
+  const grid = dark ? '#ffffff10' : '#0000000d';
+  return LightweightCharts.createChart(el, {
+    autoSize: true,
+    layout: { background: { type: 'solid', color: 'transparent' }, textColor: mut,
+      fontFamily: 'Inter, system-ui, sans-serif', fontSize: 11, attributionLogo: false },
+    grid: { vertLines: { color: grid }, horzLines: { color: grid } },
+    rightPriceScale: { borderVisible: false, scaleMargins: { top: .18, bottom: .1 } },
+    timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false,
+      tickMarkFormatter: t => { const d = new Date(t * 1000), age = Date.now() - t * 1000;
+        if (age > 180 * 86400e3) return d.toLocaleDateString('es-ES', { month:'short', year:'numeric' });
+        if (age > 2 * 86400e3) return d.toLocaleDateString('es-ES',
+          { day:'numeric', month:'short', ...(d.getFullYear() !== new Date().getFullYear() ? { year:'2-digit' } : {}) });
+        return d.toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit' }); } },
+    crosshair: { mode: LightweightCharts.CrosshairMode.Normal,
+      vertLine: { color: mut, width: 1, style: LightweightCharts.LineStyle.Dashed, labelBackgroundColor: ink },
+      horzLine: { color: mut, width: 1, style: LightweightCharts.LineStyle.Dashed, labelBackgroundColor: ink } },
+    handleScroll: { mouseWheel: false, pressedMouseMove: false, horzTouchDrag: false, vertTouchDrag: false },
+    handleScale: { mouseWheel: false, pinch: false, axisPressedMouseMove: false },
+    localization: { locale: 'es-ES', priceFormatter: fmt },
+  });
+}
+const lwPts = list => lwData(list);
+function chartFallback(el, data, col){
+  // Si la librería no carga (caché vieja, red, iOS), la gráfica se dibuja
+  // en SVG propio: nunca un hueco en blanco ni un error que tumbe la app.
+  try {
+    const W = 720, H = 252, vs = data.map(d => d.value);
+    const mn = Math.min(...vs), mx = Math.max(...vs), span = (mx - mn) || Math.abs(mx) * .01 || 1;
+    const t0 = data[0].time, t1 = data.at(-1).time || t0 + 1;
+    const pts = data.map(d => [8 + (d.time - t0) / Math.max(t1 - t0, 1) * (W - 16),
+      14 + (1 - (d.value - mn) / span) * (H - 34)]);
+    const line = smoothPath(pts);
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%;display:block" role="img" aria-label="Gráfica del patrimonio">`
+      + `<path d="${line} L${pts.at(-1)[0].toFixed(1)} ${H - 6} L${pts[0][0].toFixed(1)} ${H - 6} Z" fill="${col}26"/>`
+      + `<path d="${line}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round"/>`
+      + `<circle cx="${pts.at(-1)[0].toFixed(1)}" cy="${pts.at(-1)[1].toFixed(1)}" r="4" fill="${col}"/></svg>`;
+  } catch { el.innerHTML = '<p class="m" style="padding:16px">Gráfica no disponible ahora; los datos están guardados.</p>'; }
+}
+let lwLoading = false;
+function ensureLw(){
+  if (typeof LightweightCharts !== 'undefined' || lwLoading) return;
+  lwLoading = true;
+  const sc = document.createElement('script');
+  sc.src = 'lightweight-charts.js?v=29&r=' + Date.now();
+  sc.onload = () => { lwLoading = false; mountCharts(); };
+  sc.onerror = () => { lwLoading = false; };
+  document.head.append(sc);
+}
+function mountCharts(){
+  // Cada gráfica aislada: un fallo de la librería jamás impide renderizar
+  // el resto de la app (antes mountCharts iba antes que la navegación).
+  for (const c of lwCharts) { try { c.remove(); } catch {} }
+  lwCharts = [];
+  const el = $('mainchart'), data = mainData.length >= 2 ? lwPts(mainData) : [];
+  if (el && data.length >= 2) {
+    const up = data.at(-1).value >= data[0].value, col = up ? '#0a9d6e' : '#e5484d';
+    if (typeof LightweightCharts === 'undefined') { chartFallback(el, data, col); ensureLw(); }
+    else try {
+      const ch = lwBase(el, v => S.hide ? '••••' : ylab(v));
+      const s = ch.addAreaSeries({ lineColor: col, lineWidth: 2,
+        topColor: col + '3d', bottomColor: col + '00',
+        priceLineVisible: false, lastValueVisible: !S.hide,
+        crosshairMarkerRadius: 4, crosshairMarkerBorderColor: col,
+        crosshairMarkerBackgroundColor: document.documentElement.dataset.theme === 'light' ? '#fff' : '#000' });
+      s.setData(data); ch.timeScale().fitContent(); lwCharts.push(ch);
+      ch.subscribeCrosshairMove(param => { const tip = $('tip'); if (!tip) return;
+        const v = param.seriesData?.get(s)?.value;
+        tip.textContent = v == null ? 'Toca o pasa el cursor para ver hora y valor'
+          : new Date(param.time * 1000).toLocaleString('es-ES') + (S.hide ? '' : ' · ' + usd(v)); });
+    } catch { chartFallback(el, data, col); }
+  }
+  const te = $('tradechart');
+  if (te && tradeData) {
+    const candles = tradeData.candles?.length ? lwCandles(tradeData.candles) : [];
+    const pts = lwPts(tradeData.pts || []);
+    if (typeof LightweightCharts === 'undefined') {
+      const d = candles.length ? candles.map(c => ({ time:c.time, value:c.close })) : pts;
+      if (d.length >= 2) chartFallback(te, d, d.at(-1).value >= d[0].value ? '#0a9d6e' : '#e5484d');
+      ensureLw();
+    } else try {
+      const ch = lwBase(te, v => fmtPx(v));
+      if (candles.length) {
+        const s = ch.addCandlestickSeries({ upColor: '#0a9d6e', downColor: '#e5484d',
+          wickUpColor: '#0a9d6e', wickDownColor: '#e5484d', borderVisible: false, priceLineVisible: false });
+        s.setData(candles);
+      } else if (pts.length >= 2) {
+        const up = pts.at(-1).value >= pts[0].value, col = up ? '#0a9d6e' : '#e5484d';
+        const s = ch.addAreaSeries({ lineColor: col, lineWidth: 2, topColor: col + '33',
+          bottomColor: col + '00', priceLineVisible: false, lastValueVisible: true,
+          crosshairMarkerRadius: 4, crosshairMarkerBorderColor: col });
+        s.setData(pts);
+        const vol = lwPts(tradeData.vol || []);
+        if (vol.length) {
+          const vs = ch.addHistogramSeries({ priceScaleId: 'vol', priceLineVisible: false,
+            lastValueVisible: false, color: col + '40' });
+          ch.priceScale('vol').applyOptions({ scaleMargins: { top: .82, bottom: 0 } });
+          vs.setData(vol);
+        }
+      }
+      ch.timeScale().fitContent(); lwCharts.push(ch);
+    } catch {
+      const d = candles.length ? candles.map(c => ({ time:c.time, value:c.close })) : pts;
+      if (d.length >= 2) chartFallback(te, d, d.at(-1).value >= d[0].value ? '#0a9d6e' : '#e5484d');
+    }
+  }
+}
+
+const WN = { BTC:'Bitcoin', ETH:'Ethereum' };
+const THN = { auto:'Auto', light:'Claro', dark:'Oscuro' };
+function theme(){
+  const t = S.theme === 'light' || S.theme === 'dark' ? S.theme
+    : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  document.documentElement.dataset.theme = t;
+  document.documentElement.dataset.accent = 'dorado';
+  document.documentElement.dataset.density = S.density || 'comoda';
+}
+function widgets(all){
+  const W = S.widgets ||= [{ sym:'BTC', goal:1 }, { sym:'ETH', goal:1 }];
+  const cards = W.map((w,i) => {
+    const a = all.assets.find(x => x.id === 'native:' + w.sym), q = a ? a.qty : 0;
+    const px = a && a.qty ? a.value / a.qty : 0;
+    const info = widgetInfo(q, w.goal, px), done = info.done;
+    return `<div class="card ${done ? 'done' : ''}"><div class="r"><span class="nm"><img class="wlogo" src="${LOGOS[w.sym.toLowerCase()]}" alt=""><b>${WN[w.sym]}</b></span><span class="right"><small>Meta</small><b>${S.hide ? '••••' : w.goal.toLocaleString('es-ES',{maximumFractionDigits:8})} ${w.sym}</b></span></div>
+    <div class="big">${qt(q)} <small class="in">${w.sym}</small>${info.value != null && !S.hide ? ` <small class="in">· ${usd(info.value)}</small>` : ''}</div>
+    ${meter(q, w.goal, w.sym === 'BTC' ? '#f7931a' : '#627eea')}
+    <small>${S.hide ? '' : info.pct.toFixed(1).replace('.',',') + ' % completado'}</small>
+    <small>${done ? '✓ conseguido' : S.hide ? '' : 'Faltan ' + qt(info.left) + ' ' + w.sym + (info.leftUsd != null ? ' · ' + usd(info.leftUsd) : '')}</small>
+    <div class="acts"><button data-we="${i}">Editar meta</button><button data-wd="${i}" aria-label="Quitar widget">Quitar</button></div></div>`;
+  }).join('');
+  const free = ['BTC','ETH'].filter(s => !W.some(w => w.sym === s));
+  return `<div class="wg">${cards}${free.length ? `<div class="card add"><b>Añadir widget</b>${free.map(s => `<button data-wa="${s}">${WN[s]}</button>`).join('')}</div>` : ''}</div>`;
+}
+// ---------- Historial blockchain ----------
+// Fuentes verificables: Blockscout (Cronos, Ethereum) con historial completo,
+// Solana por RPC, Bitcoin por mempool.space, y escaneo de eventos Transfer
+// recientes por RPC en el resto de redes EVM con saldo. Cobertura declarada
+// por red en la interfaz; si una fuente falla se dice, no se inventa.
+const BS = { 25:'https://blockscout.cronos.com', 1:'https://eth.blockscout.com' };
+const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+async function histBlockscout(w, c, more) {
+  const base = BS[c], out = [];
+  const st = (HIST.next ||= {})[w.address + ':' + c] ||= {};
+  for (const kind of ['transactions','token-transfers']) {
+    if (more && st[kind] === null) continue;
+    const qs = more && st[kind] ? '?' + new URLSearchParams(st[kind]) : '';
+    const d = await get(`${base}/api/v2/addresses/${w.address}/${kind}${qs}`);
+    st[kind] = d.next_page_params || null;
+    for (const x of d.items || []) {
+      if (kind === 'transactions') {
+        const v = Number(BigInt(x.value || '0')) / 1e18;
+        if (v > 0) out.push({ chainId:c, hash:x.hash, t:Date.parse(x.timestamp), from:x.from?.hash, to:x.to?.hash,
+          symbol:c === 25 ? 'CRO' : 'ETH', qty:v, wallet:w.label, contract:ZERO, kind:'native' });
+        const fee = x.fee?.value ? Number(BigInt(x.fee.value)) / 1e18 : 0;
+        if (fee > 0 && x.from?.hash?.toLowerCase() === w.address.toLowerCase())
+          out.push({ chainId:c, hash:x.hash, logIndex:'fee', t:Date.parse(x.timestamp), from:x.from.hash, to:x.to?.hash,
+            symbol:c === 25 ? 'CRO' : 'ETH', qty:fee, wallet:w.label, kind:'fee' });
+      } else {
+        const dec = Number(x.total?.decimals || x.token?.decimals || 18);
+        out.push({ chainId:c, hash:x.transaction_hash, logIndex:x.log_index, t:Date.parse(x.timestamp),
+          from:x.from?.hash, to:x.to?.hash, symbol:x.token?.symbol || '?',
+          qty:Number(BigInt(x.total?.value || '0')) / 10 ** dec, wallet:w.label,
+          contract:(x.token?.address_hash || '').toLowerCase(), logo:x.token?.icon_url || '' });
+      }
+    }
+  }
+  return out;
+}
+async function histRpcTransfers(w, c) {
+  const latest = Number(BigInt(await rpc(RPCS[c], 'eth_blockNumber', [])));
+  const span = 60000, chunk = 10000, me = '0x' + w.address.slice(2).padStart(64, '0');
+  const jobs = [];
+  for (let end = latest; end > Math.max(0, latest - span); end -= chunk) {
+    const from = '0x' + Math.max(0, end - chunk + 1).toString(16), to = '0x' + end.toString(16);
+    for (const topics of [[TRANSFER, me], [TRANSFER, null, me]])
+      jobs.push(rpc(RPCS[c], 'eth_getLogs', [{ fromBlock:from, toBlock:to, topics }]).catch(() => []));
+  }
+  const logs = (await Promise.all(jobs)).flat();
+  const known = new Map(KNOWN.filter(k => k[0] === c).map(k => [k[2], k[1]]));
+  const times = {};
+  const out = [];
+  for (const l of logs.slice(0, 120)) {
+    const bn = Number(BigInt(l.blockNumber));
+    if (!times[bn]) { try { times[bn] = Number(BigInt((await rpc(RPCS[c], 'eth_getBlockByNumber', [l.blockNumber, false])).timestamp)) * 1000; } catch { times[bn] = 0; } }
+    const contract = l.address.toLowerCase();
+    let dec = 18, sym = known.get(contract);
+    if (!sym) { try { dec = Number(BigInt(await ec(c, contract, '0x313ce567'))); } catch {} sym = 'Token'; }
+    out.push({ chainId:c, hash:l.transactionHash, logIndex:Number(BigInt(l.logIndex)), t:times[bn],
+      from:'0x' + l.topics[1].slice(-40), to:'0x' + l.topics[2].slice(-40), symbol:sym,
+      qty:Number(BigInt(l.data === '0x' ? '0x0' : l.data)) / 10 ** dec, wallet:w.label, contract });
+  }
+  return out;
+}
+async function loadHistory(more = false) {
+  if (histBusy) return; histBusy = true;
+  if (!more || !HIST) HIST = { items:[], notes:{}, next:{} };
+  render();
+  const notes = HIST.notes;
+  await Promise.all(S.wallets.filter(w => !wal || w.address === wal).map(async w => {
+    if (w.address.startsWith('bc1')) {
+      try { const d = await get('https://mempool.space/api/address/' + w.address + '/txs');
+        for (const x of d) { const inn = x.vout.filter(o => o.scriptpubkey_address === w.address).reduce((n,o) => n + o.value, 0);
+          const outv = x.vin.filter(i => i.prevout?.scriptpubkey_address === w.address).reduce((n,i) => n + i.prevout.value, 0);
+          HIST.items.push({ chainId:BTC_CHAIN, hash:x.txid, t:(x.status?.block_time || 0) * 1000,
+            from:outv ? w.address : '', to:inn ? w.address : '', symbol:'BTC', qty:Math.abs(inn - outv) / 1e8, wallet:w.label }); }
+        notes[BTC_CHAIN] = 'Completo (mempool.space)';
+      } catch { notes[BTC_CHAIN] = 'Fuente no disponible ahora'; }
+      return;
+    }
+    if (!w.address.startsWith('0x')) {
+      try { const sigs = await rpc('https://solana-rpc.publicnode.com', 'getSignaturesForAddress', [w.address, { limit:30 }]);
+        for (const x of sigs) HIST.items.push({ chainId:SOL, hash:x.signature, t:(x.blockTime || 0) * 1000,
+          from:'', to:w.address, symbol:'SOL', qty:null, wallet:w.label, note:x.err ? 'Fallida' : 'Transacción' });
+        notes[SOL] = 'Últimas 30 transacciones (RPC)';
+      } catch { notes[SOL] = 'Fuente no disponible ahora'; }
+      return;
+    }
+    const chains = [...new Set([...Object.keys(BS).map(Number),
+      ...(w.tokens || []).map(t => t.chainId), 8453, 143, 480, 146].filter(c => RPCS[c] || BS[c]))];
+    await Promise.all(chains.map(async c => {
+      try {
+        if (BS[c]) { HIST.items.push(...await histBlockscout(w, c, more)); notes[c] = 'Completo (Blockscout)'; }
+        else if (!more) { HIST.items.push(...await histRpcTransfers(w, c)); notes[c] = 'Transfer recientes por RPC (últimos 60.000 bloques)'; }
+      } catch { notes[c] = 'Fuente no disponible ahora'; }
+    }));
+  }));
+  HIST.items = dedupeHistory(HIST.items);
+  histBusy = false; render();
+}
+function historyView() {
+  if (!S.wallets.length) return '<section class="card"><h2>Historial</h2><p class="m">Añade una wallet para ver sus movimientos.</p></section>';
+  if (!HIST) return '<section class="card"><h2>Historial blockchain</h2><p class="m">Cargando movimientos…</p></section>';
+  const me = Object.fromEntries(S.wallets.map(w => [w.label, w.address]));
+  const types = ['', 'Depósito', 'Retiro', 'Entrada DeFi/token', 'Salida DeFi/token', 'Comisión'];
+  let items = HIST.items.filter(m => !wal || me[m.wallet] === wal);
+  if (histFilter) items = items.filter(m => classifyMove(m, me[m.wallet]) === histFilter);
+  if (histQ) items = items.filter(m => (m.symbol + ' ' + (NET[m.chainId] || '') + ' ' + m.hash).toLowerCase().includes(histQ));
+  const shown = items.slice(0, 80);
+  const rowH = m => { const kind = classifyMove(m, me[m.wallet]);
+    const inn = /Depósito|Entrada/.test(kind);
+    const link = EXP[m.chainId] ? EXP[m.chainId] + (m.chainId === SOL ? '/tx/' : m.chainId === BTC_CHAIN ? '/tx/' : '/tx/') + m.hash : '';
+    return `<div class="r line pos">${ico({ symbol:m.symbol, places:[{ chainId:m.chainId, contract:m.contract || ZERO }], logo:m.logo, id:'h' })}
+      <span class="grow"><b>${kind}</b> <small class="in">${chainLogo(m.chainId,14)} ${NET[m.chainId] || m.chainId} · ${esc(m.wallet)}</small>
+      <small>${m.t ? new Date(m.t).toLocaleString('es-ES') : 'Sin fecha'} · ${esc(String(m.hash).slice(0,10))}…${link ? ` · <a href="${link}" target="_blank" rel="noopener">Explorador ↗</a>` : ''}</small></span>
+      <span class="right"><b class="${inn ? 'gain' : ''}">${m.qty == null ? esc(m.note || '—') : (inn ? '+' : kind === 'Comisión' ? '−' : '') + (S.hide ? '••••' : qt(m.qty) + ' ' + esc(m.symbol))}</b></span></div>`; };
+  return `<section class="card"><div class="r"><h2>Historial blockchain</h2><button data-hmore="1" ${histBusy ? 'disabled' : ''}>${histBusy ? 'Cargando…' : 'Cargar más'}</button></div>
+    <div class="tools"><input id="hq" type="search" placeholder="Buscar en el historial…" value="${esc(histQ)}" aria-label="Buscar en el historial">
+    <button data-act="histcsv">Exportar historial (CSV)</button></div>
+    <div class="seg chips">${types.map(t => `<button data-hf="${t}" class="${t === histFilter ? 'on' : ''}">${t || 'Todo'}</button>`).join('')}</div>
+    ${shown.length ? shown.map(rowH).join('') : '<p class="m">Sin movimientos en esta vista todavía.</p>'}
+    <small>${items.length} movimientos · cobertura: ${Object.entries(HIST.notes).map(([c,n]) => (NET[c] || c) + ': ' + n).join(' · ') || '—'}</small></section>`;
+}
+
+const BLOCK_NAMES = { hero:'Patrimonio y gráfica', objetivo:'Objetivo', widgets:'Bitcoin y Ethereum',
+  stats:'Ganado en DeFi y mayor posición', distribucion:'Distribución' };
+
+// ---------- Precios / Mercado (CoinGecko, sin clave) ----------
+// Activos más conocidos e importantes. Caché de 5 minutos en el navegador
+// para no abusar de la API pública; dato que la fuente no da = «—».
+let mktPage = 1, mktDetail = null, mktRange = 7, mktMode = 'linea', mktChart = null, mktLive = null, mktTimer = null;
+const MKT_PER = 100;
+async function loadMarket(force, more){
+  if (mktBusy) return;
+  if (!force && !more && S.market?.rows?.length && Date.now() - S.market.at < 300000) return;
+  mktBusy = true; mktErr = ''; if (tab === TAB.precios) render();
+  try {
+    const page = more ? mktPage + 1 : 1;
+    const url = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page='
+      + MKT_PER + '&page=' + page + '&price_change_percentage=24h,7d&sparkline=true';
+    let d; try { d = await get(url); }
+    catch { await new Promise(r => setTimeout(r, 2500)); d = await get(url); }
+    const rows = normalizeMarket(d);
+    if (!rows.length) throw Error('sin datos');
+    if (more && S.market?.rows?.length) {
+      const ids = new Set(S.market.rows.map(r => r.id));
+      S.market = { at: Date.now(), rows: [...S.market.rows, ...rows.filter(r => !ids.has(r.id))] };
+      mktPage = page;
+    } else { S.market = { at: Date.now(), rows }; mktPage = 1; }
+    save();
+  } catch (e) { mktErr = 'No se pudieron cargar los precios ahora (' + String(e?.message || e).slice(0,40) + ').'; }
+  mktBusy = false; if (tab === TAB.precios) render();
+}
+async function loadDetail(id){
+  mktDetail = id; mktChart = null; mktLive = null; render(); scrollTo(0,0);
+  clearInterval(mktTimer);
+  const tick = async () => {
+    try { const d = await get('https://api.coingecko.com/api/v3/simple/price?ids=' + encodeURIComponent(id)
+      + '&vs_currencies=usd&include_24hr_change=true');
+      const x = d[id]; if (x?.usd > 0) { mktLive = { price:x.usd, chg24:x.usd_24h_change ?? null, at:Date.now() };
+        const el = $('livepx'); if (el && mktDetail === id) el.innerHTML = liveHtml(); } } catch {}
+  };
+  tick(); mktTimer = setInterval(tick, 30000);
+  try {
+    if (mktMode === 'velas') {
+      const days = mktRange <= 1 ? 1 : mktRange <= 7 ? 7 : mktRange <= 30 ? 30 : 90;
+      const d = await get(`https://api.coingecko.com/api/v3/coins/${encodeURIComponent(id)}/ohlc?vs_currency=usd&days=${days}`);
+      mktChart = { ohlc: normalizeOhlc(d) };
+    } else {
+      const d = await get(`https://api.coingecko.com/api/v3/coins/${encodeURIComponent(id)}/market_chart?vs_currency=usd&days=${mktRange}`);
+      mktChart = normalizeChart(d);
+    }
+  } catch (e) { mktChart = { err: String(e?.message || e).slice(0,40) }; }
+  if (tab === TAB.precios && mktDetail === id) render();
+}
+function liveHtml(){
+  const r = (S.market?.rows || []).find(x => x.id === mktDetail);
+  const px = mktLive?.price ?? r?.price, chg = mktLive?.chg24 ?? r?.chg24;
+  return `<b class="livebig">${fmtPx(px)}</b> ${fmtChg(chg)}
+    <small class="in"><span class="livedot"></span> en vivo${mktLive ? ' · ' + new Date(mktLive.at).toLocaleTimeString('es-ES') : ''}</small>`;
+}
+
+function tradeChart(){
+  if (!mktChart) return '<div class="empty" style="height:280px"><span>Cargando gráfica…</span></div>';
+  if (mktChart.err) return `<p class="m">No se pudo cargar la gráfica (${esc(mktChart.err)}). La API pública tiene límites; espera un momento y reintenta.</p>`;
+  const candles = mktMode === 'velas' && mktChart.ohlc?.length ? mktChart.ohlc : null;
+  const series = candles ? candles.map(c => ({ t:c.t, v:c.c })) : (mktChart.pts || []);
+  if (series.length < 2) return '<p class="m">Sin datos de gráfica para este rango en la fuente.</p>';
+  tradeData = { candles, pts: mktChart.pts || [], vol: mktChart.vol || [] };
+  const vs = candles ? candles.flatMap(c => [c.h, c.l]) : series.map(x => x.v);
+  const mn = Math.min(...vs), mx = Math.max(...vs);
+  const up = series.at(-1).v >= series[0].v;
+  const chgR = series[0].v ? (series.at(-1).v / series[0].v - 1) * 100 : 0;
+  return `<div class="r"><span class="chg ${up ? 'up' : 'dn'}">${S.hide ? '••••' : (up ? '▲ +' : '▼ −') + Math.abs(chgR).toFixed(2).replace('.',',') + ' % en el rango'}</span>
+    <small class="in">máx ${fmtPx(mx)} · mín ${fmtPx(mn)}</small></div>
+  <div class="lw trade" id="tradechart" role="img" aria-label="Gráfica de trading"></div>
+  <div class="chcredit">Gráfica: <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></div>`;
+}
+
+function detailView(){
+  const r = (S.market?.rows || []).find(x => x.id === mktDetail);
+  if (!r) return '<section class="card"><p class="m">Activo no encontrado en la lista cargada.</p></section>';
+  const img = LOGOS[{BTC:'btc',ETH:'eth',USDT:'usdt',USDC:'usdc',BNB:'bnb',SOL:'sol',CRO:'cro',MON:'mon',XAUT:'xaut',AVAX:'avax',AAVE:'aave'}[r.symbol]] || r.image;
+  return `<section class="card">
+  <div class="r"><button data-act="mktback">← Precios</button>
+  <button class="star ${(S.mktFavs||[]).includes(r.id) ? 'on' : ''}" data-mfav="${esc(r.id)}" aria-label="Favorito">${(S.mktFavs||[]).includes(r.id) ? '★' : '☆'}</button></div>
+  <div class="r" style="margin-top:12px"><span class="nm">${img ? `<img class="dlogo" src="${esc(img)}" alt="" referrerpolicy="no-referrer">` : ''}<span><h2 style="font-size:22px">${esc(r.name)}</h2><small>${esc(r.symbol)} · #${r.rank ?? '—'} por capitalización</small></span></span></div>
+  <div id="livepx" style="margin:10px 0 4px">${liveHtml()}</div>
+  <div class="tools" style="margin-top:12px"><div class="seg">${[[1,'24 h'],[7,'7 días'],[30,'30 días'],[90,'90 días'],[365,'1 año']]
+    .map(([d,n]) => `<button data-mrange="${d}" class="${mktRange === d ? 'on' : ''}">${n}</button>`).join('')}</div>
+  <div class="seg">${[['linea','Línea'],['velas','Velas']].map(([k,n]) =>
+    `<button data-mmode="${k}" class="${mktMode === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+  ${tradeChart()}
+  <div class="dgrid">
+    <div><small>Variación 24 h</small><b>${fmtChg(r.chg24)}</b></div>
+    <div><small>Variación 7 días</small><b>${fmtChg(r.chg7)}</b></div>
+    <div><small>Máximo 24 h</small><b>${fmtPx(r.high24)}</b></div>
+    <div><small>Mínimo 24 h</small><b>${fmtPx(r.low24)}</b></div>
+    <div><small>Capitalización</small><b>${fmtBig(r.mcap)}</b></div>
+    <div><small>Volumen 24 h</small><b>${fmtBig(r.volume)}</b></div>
+    <div><small>Máximo histórico</small><b>${fmtPx(r.ath)}</b></div>
+  </div>
+  <small>Fuente: CoinGecko · precio en vivo cada 30 s con la ficha abierta · solo visualización, no es consejo de inversión.</small></section>`;
+}
+const fmtBig = n => !(n > 0) ? '—' : S.hide ? '••••'
+  : (cur() === 'EUR' && eurRate() ? n * eurRate() : n)
+    .toLocaleString('es-ES', { style:'currency', currency:cur(), notation:'compact', maximumFractionDigits:2 });
+const fmtPx = n => !(n > 0) ? '—' : S.hide ? '••••'
+  : (cur() === 'EUR' && eurRate() ? n * eurRate() : n)
+    .toLocaleString('es-ES', { style:'currency', currency:cur(),
+      maximumFractionDigits: n >= 1 ? 2 : n >= 0.01 ? 4 : 8 });
+const fmtChg = n => S.hide ? '<span class="chg m">••••</span>' : n == null || !isFinite(n) ? '<span class="chg m">—</span>'
+  : `<span class="chg ${n >= 0 ? 'up' : 'dn'}">${n >= 0 ? '▲' : '▼'} ${Math.abs(n).toFixed(2).replace('.',',')} %</span>`;
+const spark = r => {
+  const v = r.spark || []; if (v.length < 2) return '';
+  const mn = Math.min(...v), mx = Math.max(...v), rg = mx - mn || 1;
+  const pts3 = v.map((x,i) => (i/(v.length-1)*72).toFixed(1) + ',' + (26 - (x-mn)/rg*22).toFixed(1)).join(' ');
+  return `<svg class="spark" viewBox="0 0 72 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts3}" fill="none" stroke="${v.at(-1) >= v[0] ? '#2ed5a0' : '#ff6b7a'}" stroke-width="1.8"/></svg>`;
+};
+function marketView(){
+  if (mktDetail) return detailView();
+  const rows0 = S.market?.rows || [];
+  let rows = sortMarket(rows0, mktSort);
+  if (mktFavOnly) rows = rows.filter(r => (S.mktFavs || []).includes(r.id));
+  if (mktQ) rows = rows.filter(r => (r.name + ' ' + r.symbol).toLowerCase().includes(mktQ));
+  const head = `<div class="r"><h2>Precios</h2><button data-act="mktretry" ${mktBusy ? 'disabled' : ''}>${mktBusy ? 'Cargando…' : 'Actualizar'}</button></div>
+    <div class="tools"><input id="mq" type="search" placeholder="Buscar entre ${rows0.length} activos…" value="${esc(mktQ)}" aria-label="Buscar activo">
+    <div class="seg">${[['cap','Capitalización'],['precio','Precio'],['24h','24 h'],['7d','7 días'],['volumen','Volumen']]
+      .map(([k,n]) => `<button data-msort="${k}" class="${mktSort === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <button data-act="mktfav" class="${mktFavOnly ? 'on' : ''}" style="${mktFavOnly ? 'outline:2px solid var(--acc)' : ''}">★ Favoritos</button></div>`;
+  if (!rows0.length) return `<section class="card">${head}
+    <p class="m">${mktErr ? esc(mktErr) + ' Pulsa Actualizar para reintentar.' : 'Cargando precios…'}</p></section>`;
+  const body = rows.map(r => `<div class="mkt" data-mopen="${esc(r.id)}" role="button" tabindex="0" aria-label="Abrir ${esc(r.name)}"><span class="rk">${r.rank ?? '—'}</span>
+    ${(LOGOS[{BTC:'btc',ETH:'eth',USDT:'usdt',USDC:'usdc',BNB:'bnb',SOL:'sol',CRO:'cro',MON:'mon',XAUT:'xaut',AVAX:'avax',AAVE:'aave'}[r.symbol]] || r.image) ? `<img src="${LOGOS[{BTC:'btc',ETH:'eth',USDT:'usdt',USDC:'usdc',BNB:'bnb',SOL:'sol',CRO:'cro',MON:'mon',XAUT:'xaut',AVAX:'avax',AAVE:'aave'}[r.symbol]] || esc(r.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">` : '<span></span>'}
+    <span class="nm2"><b>${esc(r.name)}</b><small>${esc(r.symbol.toUpperCase())}</small></span>
+    <span class="pr"><b>${fmtPx(r.price)}</b><small>${fmtChg(r.chg24)}</small></span>
+    <span class="cap">${fmtChg(r.chg24)}</span><span class="cap">${fmtChg(r.chg7)}</span>
+    <span class="cap">${fmtBig(r.mcap)}</span><span class="cap">${fmtBig(r.volume)}</span>
+    <span class="cap sparkc">${spark(r)}</span>
+    <button class="star ${(S.mktFavs || []).includes(r.id) ? 'on' : ''}" data-mfav="${esc(r.id)}" aria-label="Favorito">${(S.mktFavs || []).includes(r.id) ? '★' : '☆'}</button></div>`).join('');
+  return `<section class="card">${head}
+    ${mktErr ? `<p class="m">${esc(mktErr)} Se muestra la última foto válida.</p>` : ''}
+    <div class="mth"><span>#</span><span></span><span>Activo</span><span class="pr">Precio · 24 h</span>
+    <span class="cap">24 h</span><span class="cap">7 días</span><span class="cap">Capitalización</span><span class="cap">Volumen 24 h</span><span class="cap">7 días</span><span></span></div>
+    ${rows.length ? body : '<p class="m">Sin activos que coincidan. Carga más activos o cambia la búsqueda.</p>'}
+    <div class="r" style="margin-top:14px"><small>${rows0.length} activos cargados · toca uno para ver precio en vivo y gráfica</small>
+    <button data-act="mktmore" ${mktBusy ? 'disabled' : ''}>${mktBusy ? 'Cargando…' : 'Cargar más activos'}</button></div>
+    <small>Fuente: CoinGecko · actualizado ${new Date(S.market.at).toLocaleTimeString('es-ES')} · solo visualización, no es consejo de inversión.</small></section>`;
+}
+
+const TARGET_SEG = [['BTC','Bitcoin','#f7931a'],['oro','Oro tokenizado','#f2b93b'],
+  ['acciones','Acciones tokenizadas','#2fc4e8'],['stable','Stablecoins','#2ed5a0'],['meme','Memecoins','#ff5fa2']];
+const stackBar = (segs, label) => {
+  const tot = segs.reduce((n,[v]) => n + Math.max(0, v || 0), 0) || 1;
+  return `<div class="stack" role="img" aria-label="Barra ${label}">` + segs.map(([v,c]) =>
+    `<span style="width:${Math.max(0, v || 0) / tot * 100}%;background:${c}"></span>`).join('') + '</div>';
+};
+function settingsView(diag, historial) {
+  const seg = (k, opts) => `<div class="segctl" role="group">${opts.map(([v,n]) =>
+    `<button type="button" data-setbtn="${k}" data-value="${v}" class="${String(S[k]) === String(v) ? 'on' : ''}" aria-pressed="${String(S[k]) === String(v)}">${n}</button>`).join('')}</div>`;
+  const sel = (k, opts) => `<select data-set="${k}" aria-label="Intervalo de actualización">${opts.map(([v,n]) =>
+    `<option value="${v}" ${String(S[k]) === String(v) ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
+  const sw = (attrs, on, label) => `<label class="switch"><input type="checkbox" ${attrs} ${on ? 'checked' : ''} aria-label="${label}"><span class="tr"></span></label>`;
+  const row = (title, desc, ctl, cls='') => `<div class="row ${cls}"><span class="lab"><b>${title}</b>${desc ? `<small>${desc}</small>` : ''}</span><span class="ctl">${ctl}</span></div>`;
+  const group = (icon, title, desc) => `<div class="group"><span class="gi"><svg viewBox="0 0 24 24"><path d="${icon}"/></svg></span><span><h2>${title}</h2><small>${desc}</small></span></div>`;
+  const blocks = ['hero','objetivo','widgets','stats','distribucion'];
+  return `<div class="set">
+  <div class="set-head"><h1>Ajustes</h1><p>Personaliza Reserve. Todo se guarda en este dispositivo y viaja en tu copia.</p></div>
+  <section class="card">${group('M12 3a9 9 0 109 9M12 3v3M5 5l2 2','Apariencia','Tema y densidad de la interfaz')}
+    ${row('Tema','Auto sigue el aspecto de tu dispositivo', seg('theme', [['auto','Auto'],['light','Claro'],['dark','Oscuro']]))}
+    ${row('Densidad','Compacta muestra más en pantalla', seg('density', [['comoda','Cómoda'],['compacta','Compacta']]))}
+    ${row('Moneda','El euro usa el precio verificado de EURC; objetivo e hitos siguen en dólares', seg('currency', [['USD','USD $'],['EUR','EUR €']]))}
+    ${row('Ocultar importes al abrir','Privacidad: la app arranca con los importes tapados', sw('data-setchk="hideDefault"', S.hideDefault, 'Ocultar importes al abrir'), 'switchrow')}</section>
+  <section class="card">${group('M4 6h16M4 12h16M4 18h16','Principal','Qué se ve en Resumen y cada cuánto se actualiza')}
+    ${blocks.map(id => row(BLOCK_NAMES[id], '', sw(`data-blockhide="${id}"`, !(S.hiddenBlocks||[]).includes(id), 'Mostrar ' + BLOCK_NAMES[id]), 'switchrow')).join('')}
+    ${row('Orden de bloques','Mantén pulsado un bloque en Resumen y arrástralo', '<button type="button" data-act="resetorder">Restablecer</button>')}
+    ${row('Actualización automática','La gráfica se reconstruye desde la blockchain, con precios históricos', sel('refreshSec', [[60,'Cada minuto'],[120,'Cada 2 minutos'],[300,'Cada 5 minutos'],[900,'Cada 15 minutos']]))}</section>
+  <section class="card">${group('M5 21V4h13l-3 4 3 4H5','Objetivo y composición','Tu meta y cómo quieres repartir la reserva')}
+    ${row('Objetivo', '', `<span class="num"><input id="goal" type="${S.hide ? 'password' : 'text'}" inputmode="numeric" value="${S.goal || 15000}" aria-label="Objetivo en dólares"><b>$</b></span>`)}
+    ${row('Hitos','Cantidades separadas por comas', `<span class="num"><input id="ms" type="${S.hide ? 'password' : 'text'}" value="${esc(S.ms.join(', '))}" aria-label="Hitos" style="width:170px"></span>`)}
+    ${[['BTC','Bitcoin','#f7931a'],['oro','Oro tokenizado','#f2b93b'],['acciones','Acciones tokenizadas','#2fc4e8'],['stable','Stablecoins','#2ed5a0'],['meme','Memecoins','#ff5fa2']]
+      .map(([k,n,c]) => `<div class="comp"><span><i style="background:${c}"></i>${n}</span><span class="num"><input data-target="${k}" inputmode="numeric" value="${S.target?.[k] ?? 20}" aria-label="${n} porcentaje"><b>%</b></span></div>`).join('')}
+    ${stackBar(TARGET_SEG.map(([k,,c]) => [S.target?.[k] ?? 20, c]), 'Objetivo')}
+    <small style="padding-top:10px">Se compara con tu distribución real en Distribución. Solo visualización, no es una recomendación.</small></section>
+  <section class="card">${group('M12 8a4 4 0 104 4 4 4 0 00-4-4zM12 2v3M12 19v3M2 12h3M19 12h3','Alertas y datos','Avisos de precio, copias y exportación')}
+    ${Object.keys(S.alerts || {}).length ? Object.entries(S.alerts).map(([k,v]) =>
+      row(esc(k) + ' ≥ ' + money(v), 'Alerta de precio activa', `<button type="button" class="danger" data-delalert="${esc(k)}">Quitar</button>`)).join('')
+      : row('Sin alertas','Se crean desde cada activo en Activos','')}
+    <div class="acts"><button type="button" data-act="share">Compartir resumen</button><button type="button" data-act="install">Instalar app</button>
+    <button type="button" data-act="csv">Exportar CSV</button><button type="button" data-act="bak">Guardar copia</button></div>
+    ${row('Restaurar copia','Recupera wallets y ajustes desde tu copia', '<span class="num"><input id="res" type="file" accept=".json" aria-label="Restaurar copia" style="width:190px"></span>')}
+    <small style="padding-top:8px">Atajos: 1-9 pestañas · R actualizar · H ocultar. Solo direcciones públicas: nunca claves ni frases semilla.</small></section>
+  ${diag}${historial}</div>`;
+}
+let pendingRender = false;
+function editingSettings(){
+  const a = document.activeElement;
+  return tab === TAB.ajustes && a && $('out').contains(a) && /SELECT|INPUT|TEXTAREA/.test(a.tagName);
+}
+function render(force){
+  if (dragging) return;
+  if (!force && editingSettings()) { pendingRender = true; return; }
+  pendingRender = false;
+  theme();
+  const list = S.wallets.filter(w => !wal || w.address === wal).map(w => wal ? { ...w, counting:true } : w);
+  const r = aggregate(list, S.prices), T = r.total, all = aggregate(S.wallets, S.prices);
+  const m = milestones(all.total, S.ms, S.done);
+  if (!all.missing && S.wallets.some(w => w.at)) { S.done = m.done; save(); }
+  const prot = {}, chains = {};
+  for (const a of r.assets) for (const p of a.places) {
+    chains[p.chainId] = (chains[p.chainId] || 0) + p.value;
+    const n = p.via ? (/^Recompensas/.test(p.via) ? 'Staking' : p.via.split(/[,·]/)[0].trim())
+      : a.symbol.startsWith('YT-') ? 'Pendle' : '';
+    if (n) (prot[n] ||= []).push({ ...p, symbol:a.symbol });
+  }
+  const defi = Object.values(prot).flat().reduce((n,p) => n + p.value, 0);
+  const costLabel = a => {
+    const c = referenceCost(a.places.flatMap(p => p.cost ? [p.cost] : []));
+    return c.known && !S.hide ? 'Coste ref. ' + money(c.totalCost) : 'Coste: desconocido';
+  };
+  const fav = id => (S.favs || []).includes(id);
+  const row = a => `<details data-id="${esc(a.id)}" ${open.has(a.id) ? 'open' : ''}>
+    <summary class="t">${ico(a)}<span><b>${esc(a.symbol)}</b> <button class="star ${fav(a.id) ? 'on' : ''}" data-fav="${esc(a.id)}" aria-label="Favorito">${fav(a.id) ? '★' : '☆'}</button><small>${qt(a.qty)}</small></span>
+    <span class="px">${a.value && a.qty ? money(a.value / a.qty) : '—'}</span>
+    <span class="right"><b>${a.value ? money(a.value) : 'Sin valorar'}</b><small>${pc(a.value,T)}</small></span></summary>
+    ${a.places.map(p => `<div class="r sub"><span>${esc(p.via || p.wallet)}${expLink(p.chainId,p.contract) ? ` · <a href="${expLink(p.chainId,p.contract)}" target="_blank" rel="noopener">Explorador ↗</a>` : ''}</span><span>${qt(p.qty)}</span></div>`).join('')}
+    <div class="sub">${a.issuer ? 'Emisor: ' + esc(a.issuer) + ' · ' : ''}${costLabel(a)} · <button data-alert="${esc(a.symbol)}">${S.alerts?.[a.symbol] ? 'Alerta ' + money(S.alerts[a.symbol]) : 'Crear alerta de precio'}</button></div></details>`;
+  const head = '<div class="t th"><span></span><span>Activo</span><span class="px">Precio</span><span class="right">Valor</span></div>';
+  const cat = (c,max) => {
+    let l = r.assets.filter(a => a.cat === c);
+    if (tab === TAB.activos) {
+      if (filter === 'Favoritos') l = l.filter(a => fav(a.id));
+      if (q) l = l.filter(a => (a.symbol + ' ' + a.name + ' ' + a.places.map(p => NET[p.chainId]).join(' ')).toLowerCase().includes(q));
+      const px = a => a.qty ? a.value / a.qty : 0;
+      l = [...l].sort(S.sort === 'nombre' ? (a,b) => a.symbol.localeCompare(b.symbol)
+        : S.sort === 'precio' ? (a,b) => px(b) - px(a) : (a,b) => b.value - a.value);
+    }
+    const v = r.assets.filter(a => a.cat === c).reduce((n,a) => n + a.value, 0);
+    return `<section class="card"><div class="r"><h2><i style="background:${COL[c] || '#777'}"></i>${c}</h2>
+    <span class="right"><b>${money(v)}</b><small>${pc(v,T)}</small></span></div>
+    ${l.length ? head + l.slice(0,max).map(row).join('') : '<p class="m">Sin activos que coincidan.</p>'}</section>`;
+  };
+  let acc = 0;
+  const catVal = Object.fromEntries(r.categories);
+  const seg = [...CATS, 'Pendiente de revisión'].map(c => {
+    const v = catVal[c] || 0, from = acc; acc += T ? v / T * 100 : 0;
+    return `${COL[c] || '#777'} ${from}% ${acc}%`;
+  }).join();
+  const alloc = `<section class="card"><h2>Distribución</h2>
+    <div class="donut" style="background:conic-gradient(${S.hide || !T ? 'var(--track) 0 100%' : seg})">
+    <span>${r.assets.length}<small>activos</small></span></div>
+    ${[...CATS].sort((a,b) => (catVal[b] || 0) - (catVal[a] || 0)).map(c =>
+      `<div class="r line"><span><i style="background:${COL[c]}"></i>${c}</span>
+       <span class="right"><b>${money(catVal[c] || 0)}</b><small>${pc(catVal[c] || 0,T)}</small></span></div>`).join('')}</section>`;
+  const goalAmt = S.goal || 15000;
+  const goal = `<section class="card"><div class="r"><h2>Objetivo</h2><b>${money(goalAmt)}</b></div>
+    ${meter(all.total, goalAmt, '#7b7cff')}<small>${S.hide ? '' : pc(all.total, goalAmt) + ' alcanzado'}</small>
+    ${m.next ? `<div class="r line"><span>Próximo hito</span><b>${money(m.next)}</b></div>
+    ${meter(all.total, m.next, '#2ed5a0')}<small>Faltan ${money(m.next - all.total)}</small>` : ''}</section>`;
+  const wid = widgets(all);
+  const hero = `<section class="hero"><small>Patrimonio neto</small><h1>${usd(T)}</h1>
+    <div class="split"><span>En wallet <b>${money(T - defi)}</b></span><span>En DeFi <b>${money(defi)}</b></span></div>${chart(T)}</section>`;
+  const top = r.assets.find(a => a.value);
+  const stats = '<div class="stats">'
+    + `<div class="card"><small>Ganado en DeFi</small><b class="gain">${money(r.earned + r.pending)}</b></div>`
+    + `<div class="card"><small>Mayor posición</small><b>${top ? ico(top) + esc(top.symbol) + ' ' + pc(top.value,T) : '—'}</b></div></div>`;
+  const bars = (t,l) => `<section class="card"><h2>${t}</h2>${l.sort((a,b) => b[1] - a[1])
+    .map(([n,v,c,ch]) => `<div class="r line"><span class="nm">${ch ? chainLogo(ch,20) : ''}${esc(n)}</span>
+    <span>${money(v)} <small class="in">${pc(v,T)}</small></span></div>${meter(v,T,c || '#7b7cff')}`).join('')}</section>`;
+  const byChain = Object.entries(chains).map(([c,v]) => [NET[c] || c, v, CHAIN[c], c]);
+  const since = Object.values(prot).flat().map(p => p.since).filter(Boolean).sort()[0];
+  const gains = `<section class="card"><small>Ganado con DeFi</small>
+    <h1 style="font-size:clamp(30px,5vw,42px)"><span class="gain">${money(r.earned + r.pending)}</span></h1>
+    <div class="split"><span>Rendimiento acumulado <b>${money(r.earned)}</b></span>
+    <span>Recompensas pendientes <b>${money(r.pending)}</b></span></div>
+    <small>El rendimiento se cuenta desde que esta app empezó a seguir cada vault${since ? ' (' + new Date(since).toLocaleDateString('es-ES') + ')' : ''}; depósitos y retiradas no cuentan como ganancia.</small></section>`;
+  const protocols = Object.entries(prot).map(([k,l]) => {
+    const n = k;
+    return `<section class="card"><div class="r"><h2><span class="pi" style="background:${PROT[n] || '#555'}">${LOGOS[PROT_LOGO[n]] ? `<img src="${LOGOS[PROT_LOGO[n]]}" alt="">` : esc(n[0])}</span>${esc(n)}</h2><b>${money(l.reduce((s,p) => s + p.value, 0))}</b></div>
+    ${l.map(p => `<div class="r line pos">${ico({ symbol:p.symbol, places:[p], id:'x' })}
+      <span class="grow"><b>${esc(p.symbol)}</b><small>${esc(p.via || 'Token de posición')}${p.reward ? ' · pendiente de cobro' : ''}</small></span>
+      <span class="right">${money(p.value)}<small>${qt(p.qty)}${p.earned ? ' · <span class="gain">+' + money(p.earned) + ' ganado</span>' : ''}</small></span></div>`).join('')}</section>`;
+  }).join('') || '<section class="card">No se han detectado posiciones DeFi.</section>';
+  const catsSorted = [...CATS].sort((a,b) => (catVal[b] || 0) - (catVal[a] || 0));
+  const assets = `<div class="tools"><input id="q" type="search" placeholder="Buscar activo…" value="${esc(q)}" aria-label="Buscar activo">
+    <div class="seg">${[['valor','Valor'],['nombre','Nombre'],['precio','Precio']].map(([k,n]) =>
+      `<button data-sort="${k}" class="${S.sort === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>`
+    + '<div class="seg chips">' + ['', ...CATS, 'Favoritos', 'Pendiente de revisión']
+    .map(c => `<button data-f="${c}" class="${c === filter ? 'on' : ''}">${c || 'Todo'}</button>`).join('') + '</div>'
+    + [...catsSorted, 'Pendiente de revisión']
+      .filter(c => !filter || filter === 'Favoritos' ? c !== 'Pendiente de revisión' || r.assets.some(a => a.cat === c) : c === filter)
+      .map(c => cat(c)).join('');
+  const miles = goal + wid + `<div class="tiles">${[...S.ms].sort((a,b) => a - b)
+    .map(n => `<div class="card ${S.done[n] ? 'done' : ''}"><b>${usd(n)}${S.done[n] ? ' ✓' : ''}</b>
+    <small>${S.done[n] ? new Date(S.done[n]).toLocaleDateString('es-ES') : 'Faltan ' + money(Math.max(0, n - all.total))}</small></div>`).join('')}</div>`;
+  const ws = S.wallets.map((w,i) => `<section class="card r"><span><b>${esc(w.label)}</b>
+    <small>${w.address.startsWith('0x') ? 'EVM' : w.address.startsWith('bc1') ? 'Bitcoin' : 'Solana'} · ${w.address.slice(0,6)}…${w.address.slice(-4)} · ${money(aggregate([{ ...w, counting:true }], S.prices).total)}</small></span>
+    <span><button data-copy="${esc(w.address)}">Copiar</button> <button data-t="${i}">${w.counting === false ? 'Excluida' : 'Incluida'}</button>
+    <button data-d="${i}" aria-label="Eliminar">✕</button></span></section>`).join('');
+  const diag = S.diag ? `<section class="card"><h2>Estado de las lecturas</h2>${Object.entries(S.diag)
+    .map(([k,v]) => `<div class="r line"><span>${v.ok ? '<b class="gain">✓</b>' : '<b style="color:#ff6b7a">✕</b>'} ${esc(k)}</span>
+    <small class="in">${v.ok ? new Date(v.at).toLocaleTimeString('es-ES') : esc(v.err)}</small></div>`).join('')}</section>` : '';
+  const pick = S.wallets.length > 1 && ![TAB.hitos,TAB.wallets,TAB.precios,TAB.ajustes].includes(tab) ? '<div class="seg chips">'
+    + [{ address:'', label:'Todas las wallets' }, ...S.wallets]
+      .map(w => `<button data-w="${w.address}" class="${w.address === wal ? 'on' : ''}">${esc(w.label)}</button>`).join('') + '</div>' : '';
+  const blk = (id,html) => html ? `<div class="blk" data-block="${id}" tabindex="0" aria-label="Bloque ${id}. Mantén pulsado y arrastra para ordenar; flechas arriba y abajo también ordenan.">${html}</div>` : '';
+  const blocks = { hero, objetivo:goal, widgets:wid, stats, distribucion:alloc,
+  };
+  for (const c of catsSorted) if (r.assets.some(a => a.cat === c)) blocks['cat:' + c] = cat(c);
+  if (r.assets.some(a => a.cat === 'Pendiente de revisión')) blocks['cat:Pendiente de revisión'] = cat('Pendiente de revisión');
+  const defOrder = ['hero','objetivo','widgets','stats',...catsSorted.map(c => 'cat:' + c),'cat:Pendiente de revisión','distribucion'];
+  const order = applyOrder(S.order, defOrder, Object.keys(blocks).filter(id => !(S.hiddenBlocks || []).includes(id) || id.startsWith('cat:')));
+  const resumen = (S.alertMsg ? `<section class="card banner"><b>🔔 ${S.hide ? 'Alerta de precio alcanzada' : esc(S.alertMsg)}</b> <button data-dismiss="1">Vale</button></section>` : '')
+    + '<div class="blocks" id="blocks">' + order.map(id => blk(id, blocks[id])).join('') + '</div>';
+  const historial = S.snaps.length ? `<section class="card"><h2>Historial de patrimonio</h2>` +
+    [...S.snaps].slice(-12).reverse().map(x => `<div class="r line"><span>${new Date(x.t).toLocaleString('es-ES')}</span><b>${money(x.v)}</b></div>`).join('') +
+    '<small>Solo lecturas completas; nunca fotos parciales.</small></section>' : '';
+  const btcVal = r.assets.find(a => a.id === 'native:BTC')?.value || 0;
+  const actualComp = { BTC:btcVal, oro:catVal['Metales'] || 0,
+    acciones:catVal['Acciones tokenizadas'] || 0, stable:catVal['Stablecoins'] || 0,
+    meme:catVal['Memecoins'] || 0 };
+  const targetCard = `<section class="card"><h2>Composición objetivo</h2>
+    <small>Tu reparto real</small>${stackBar(TARGET_SEG.map(([k,,c]) => [S.hide ? 0 : T ? actualComp[k] / T * 100 : 0, c]), 'Real')}
+    <small>Objetivo</small>${stackBar(TARGET_SEG.map(([k,,c]) => [S.target?.[k] ?? 20, c]), 'Objetivo')}` +
+    TARGET_SEG.map(([k,n,c]) => { const a = T ? actualComp[k] / T * 100 : 0, t = S.target?.[k] ?? 20;
+      return `<div class="r line"><span><i style="background:${c}"></i>${n}</span><span>${S.hide ? '••••' : a.toFixed(1).replace('.',',') + ' %'} <small class="in">/ ${t} %</small></span></div>${meter(a, Math.max(t, a, 1), c)}`; }).join('') +
+    '<small>Objetivo editable en Ajustes. Solo visualización, no es una recomendación.</small></section>';
+  const histView = historyView();
+  $('out').className = S.compact ? 'compact' : '';
+  $('out').innerHTML = pick + [
+    resumen, marketView(),
+    assets, gains + protocols,
+    `<div class="two">${alloc}${targetCard}${bars('Por activo', r.assets.filter(a => a.value).map(a => [a.symbol, a.value, COL[a.cat]]))}</div>`,
+    miles, histView, ws, settingsView(diag, historial),
+  ][tab];
+  if (!loaded && S.wallets.length && [TAB.resumen,TAB.activos,TAB.defi,TAB.distribucion,TAB.hitos].includes(tab))
+    $('out').innerHTML = '<section class="hero sk"></section><div class="wg"><div class="card sk"></div><div class="card sk"></div></div>';
+  if (!S.wallets.length && [TAB.resumen,TAB.activos,TAB.defi,TAB.distribucion,TAB.hitos,TAB.historial].includes(tab))
+    $('out').innerHTML = `<section class="card firstw"><h2>Añade tu primera wallet</h2>
+      <p class="m">Pega una dirección pública y Reserve la lee al momento. Solo lectura: nunca claves ni frases semilla.</p>
+      <label for="eaddr">Dirección pública o nombre ENS</label>
+      <input id="eaddr" placeholder="Dirección pública o ENS" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <label for="elab">Nombre (opcional)</label>
+      <input id="elab" placeholder="Mi wallet" autocomplete="off">
+      <button class="go" data-act="addfirst">Añadir wallet</button>
+      <p id="eerr" role="alert"></p>
+      <small>Soporta la gran mayoría de redes: EVM, Solana y Bitcoin se detectan solos.</small></section>`;
+  $('form').hidden = tab !== TAB.wallets;
+  $('eye').textContent = S.hide ? 'Mostrar' : 'Ocultar'; $('eye').setAttribute('aria-pressed', S.hide); $('eye').title = S.hide ? 'Mostrar saldos' : 'Ocultar saldos';
+  $('nav').innerHTML = TABS.map((n,i) =>
+    `<button data-n="${i}" class="${i === tab ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="${ICON[i]}"/></svg>${n}</button>`).join('');
+  requestAnimationFrame(() => { try { mountCharts(); } catch {} });
+}
+// Añadir wallet: misma lógica desde Resumen (primera vez) y desde Wallets.
+async function addWallet(addrEl, labEl, errEl, btnEl) {
+  let raw = addrEl.value.trim();
+  if (btnEl) btnEl.disabled = true;
+  try {
+    if (/^[a-z0-9-]+(\.[a-z0-9-]+)*\.eth$/i.test(raw)) {
+      try { const d = await get('https://api.ensideas.com/ens/resolve/' + encodeURIComponent(raw.toLowerCase()));
+        if (!d.address) throw 0; labEl.value = labEl.value || raw; raw = d.address;
+      } catch { errEl.textContent = 'No pude resolver ese nombre ENS.'; return; }
+    }
+    const c = checkInput(raw);
+    errEl.textContent = c.error || '';
+    if (c.secret) addrEl.value = '';
+    if (!c.ok) return;
+    if (S.wallets.some(w => w.address === c.address)) { errEl.textContent = 'Esa wallet ya está añadida.'; return; }
+    S.wallets.push({ address:c.address, label:labEl.value.trim() || 'Wallet' });
+    addrEl.value = labEl.value = '';
+    save(); tab = TAB.resumen; render(); refresh();
+  } finally { if (btnEl && btnEl.isConnected) btnEl.disabled = false; }
+}
+$('add').onclick = () => addWallet($('addr'), $('lab'), $('err'), $('add'));
+$('out').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.target.id === 'eaddr' || e.target.id === 'elab')) {
+    e.preventDefault();
+    addWallet($('eaddr'), $('elab'), $('eerr'), $('out').querySelector('[data-act="addfirst"]'));
+  }
+});
+$('out').onclick = e => {
+  // OJO: <html> lleva data-accent/data-density para el tema. Sin acotar la
+  // búsqueda a #out, cualquier toque en Ajustes casaba con [data-accent] del
+  // <html>, re-renderizaba y el control tocado nunca registraba el cambio.
+  const hit = e.target.closest('[data-n],[data-r],[data-t],[data-d],[data-f],[data-w],[data-wa],[data-wd],[data-we],[data-fav],[data-alert],[data-sort],[data-dismiss],[data-hf],[data-hmore],[data-copy],[data-delalert],[data-act],[data-mfav],[data-msort],[data-setbtn],[data-mopen],[data-mrange],[data-mmode],[data-crange]');
+  const { r, t, d, f, w, wa, wd, we, n, fav, alert, sort, dismiss, hf, hmore, copy, delalert, act, mfav, msort, setbtn, value, mopen, mrange, mmode, crange } =
+    (hit && $('out').contains(hit) ? hit.dataset : {}) || {};
+  if (crange != null) { S.chRange = crange; save(); render(true); loadChainHistory(crange); return; }
+  if (n != null) { tab = +n; q = ''; filter = ''; if (tab !== TAB.precios) { mktDetail = null; clearInterval(mktTimer); } render(); scrollTo(0,0); if (tab === TAB.historial && !HIST) loadHistory(); if (tab === TAB.precios) loadMarket(); return; }
+  if (hf != null) { histFilter = hf; render(); return; }
+  if (hmore != null) { loadHistory(true); return; }
+  if (copy != null) { navigator.clipboard?.writeText(copy); e.target.textContent = 'Copiada ✓'; return; }
+  if (setbtn != null) { S[setbtn] = value; if (setbtn === 'density') S.compact = value === 'compacta'; }
+  else if (delalert != null) delete S.alerts[delalert];
+  else if (act === 'addfirst') { addWallet($('eaddr'), $('elab'), $('eerr'), hit); return; }
+  else if (act === 'resetorder') S.order = [];
+  else if (act === 'mktretry') { loadMarket(true); return; }
+  else if (act === 'histretry') { loadChainHistory(S.chRange, true); return; }
+  else if (act === 'mktmore') { loadMarket(false, true); return; }
+  else if (act === 'mktback') { mktDetail = null; clearInterval(mktTimer); }
+  else if (mrange != null) { mktRange = +mrange; loadDetail(mktDetail); return; }
+  else if (mmode != null) { mktMode = mmode; loadDetail(mktDetail); return; }
+  else if (mopen != null && mfav == null) { loadDetail(mopen); return; }
+  else if (act === 'mktfav') mktFavOnly = !mktFavOnly;
+  else if (mfav != null) { S.mktFavs = (S.mktFavs || []).includes(mfav) ? S.mktFavs.filter(x => x !== mfav) : [...(S.mktFavs || []), mfav]; }
+  else if (msort != null) mktSort = msort;
+  else if (act === 'csv') { down('activos.csv', 'activo;categoria;cantidad;valor_usd\n' +
+      aggregate(S.wallets, S.prices).assets.map(a => [a.symbol.replace(/^[=+\-@]|[;\r\n]/g,''), a.cat, a.qty, a.value.toFixed(2)].join(';')).join('\n')); return; }
+  else if (act === 'histcsv') { down('historial.csv', 'fecha;red;tipo;activo;cantidad;hash\n' +
+      (HIST?.items || []).map(m => [m.t ? new Date(m.t).toISOString() : '', NET[m.chainId] || m.chainId,
+        classifyMove(m, S.wallets.find(x => x.label === m.wallet)?.address), m.symbol, m.qty ?? '', m.hash].join(';')).join('\n')); return; }
+  else if (act === 'bak') { down('reserve-copia.json', JSON.stringify(S)); return; }
+  else if (act === 'share') { shareSummary(); return; }
+  else if (act === 'install') { if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; }
+    else alert('En iPhone: Compartir → Añadir a pantalla de inicio. En escritorio: icono de instalar del navegador.'); return; }
+  else if (dismiss != null) S.alertMsg = '';
+  else if (fav != null) { S.favs = (S.favs || []).includes(fav) ? S.favs.filter(x => x !== fav) : [...(S.favs || []), fav]; }
+  else if (sort != null) S.sort = sort;
+  else if (alert != null) {
+    const v = parseFloat(String(prompt('Avísame cuando ' + alert + ' llegue a (USD)', S.alerts?.[alert] || '')).replace(',','.'));
+    if (!(v > 0)) { delete S.alerts[alert]; } else { (S.alerts ||= {})[alert] = v;
+      if (window.Notification?.permission === 'default') Notification.requestPermission(); }
+  }
+  else if (wa != null) S.widgets.push({ sym:wa, goal:1 });
+  else if (wd != null) S.widgets.splice(wd,1);
+  else if (we != null) {
+    const n = parseFloat(String(prompt('Nueva meta (' + S.widgets[we].sym + ')', S.widgets[we].goal)).replace(',','.'));
+    if (!(n > 0)) return; S.widgets[we].goal = n;
+  }
+  else if (w != null) wal = w;
+  else if (f != null) filter = f;
+  else if (t != null) S.wallets[t].counting = S.wallets[t].counting === false;
+  else if (d != null && confirm('¿Eliminar esta wallet?')) S.wallets.splice(d,1);
+  else return;
+  save(); render(true);
+};
+$('out').addEventListener('input', e => { if (!['q','hq','mq'].includes(e.target.id)) return;
+  const id = e.target.id, pos = e.target.selectionStart;
+  if (id === 'q') q = e.target.value.trim().toLowerCase(); else if (id === 'mq') mktQ = e.target.value.trim().toLowerCase(); else histQ = e.target.value.trim().toLowerCase();
+  render(); const el = $(id); if (el) { el.focus(); el.setSelectionRange(pos,pos); } });
+// Ajustes: controles persistentes (tema, acento, densidad, moneda, bloques…)
+$('out').addEventListener('change', async e => {
+  const d = e.target.dataset || {};
+  if (d.set) { S[d.set] = d.set === 'refreshSec' ? +e.target.value : e.target.value;
+    if (d.set === 'density') S.compact = S.density === 'compacta';
+    if (d.set === 'refreshSec') restartTimer(); }
+  else if (d.setchk) { S[d.setchk] = e.target.checked; if (d.setchk === 'hideDefault') S.hide = e.target.checked; }
+  else if (d.blockhide) { S.hiddenBlocks = e.target.checked
+      ? (S.hiddenBlocks || []).filter(x => x !== d.blockhide) : [...(S.hiddenBlocks || []), d.blockhide]; }
+  else if (d.target) { (S.target ||= {})[d.target] = Math.max(0, Math.min(100, +e.target.value || 0)); }
+  else if (e.target.id === 'goal') S.goal = +e.target.value.replace(/\D/g,'') || 15000;
+  else if (e.target.id === 'ms') S.ms = e.target.value.split(/[,;\s]+/).map(Number).filter(n => n > 0);
+  else if (e.target.id === 'res') {
+    try { const x = JSON.parse(await e.target.files[0].text());
+      if (!Array.isArray(x.wallets) || !x.wallets.every(w => checkInput(w.address).ok)) throw 0;
+      S.wallets = x.wallets.map(w => ({ address:w.address, label:String(w.label), counting:w.counting }));
+      for (const k of ['ms','goal','order','favs','alerts','compact','sort','widgets','hiddenBlocks','density','currency','refreshSec','hideDefault','hide','target','theme','mktFavs','chRange'])
+        if (x[k] != null) S[k] = x[k];
+      save(); location.reload(); return;
+    } catch { alert('La copia no es válida.'); return; }
+  } else return;
+  save(); render(true);
+});
+$('out').addEventListener('focusout', () => {
+  setTimeout(() => { if (pendingRender && !editingSettings()) render(true); }, 60);
+});
+$('out').addEventListener('toggle', e => { const i = e.target.dataset.id; if (i) e.target.open ? open.add(i) : open.delete(i); }, true);
+$('out').onpointermove = e => {
+  const c = e.target.closest('.ch'); if (!c || !pts.length) return;
+  const b = c.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 1000;
+  const p = pts.reduce((a,s) => Math.abs(s.px - x) < Math.abs(a.px - x) ? s : a);
+  const tip = $('tip'); if (tip) tip.textContent = new Date(p.t).toLocaleString('es-ES') + (S.hide ? '' : ' · ' + usd(p.v));
+  const xh = $('xh'), xd = $('xd');
+  if (xh) { xh.setAttribute('x1', p.px); xh.setAttribute('x2', p.px); xh.setAttribute('opacity', '.7'); }
+  if (xd) { xd.setAttribute('cx', p.px); xd.setAttribute('cy', p.py); xd.setAttribute('opacity', '1'); }
+};
+$('eye').onclick = () => { S.hide = !S.hide; save(); render(true); };
+$('ref').onclick = () => refresh();
+$('nav').onclick = e => { const n = e.target.closest('button')?.dataset.n; if (n != null) { tab = +n; q = ''; filter = ''; render(); scrollTo(0,0); if (tab === TAB.historial && !HIST) loadHistory(); if (tab === TAB.precios) loadMarket(); } };
+const down = (name, text) => { const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text])); a.download = name; a.click(); };
+async function shareSummary() {
+  const r = aggregate(S.wallets, S.prices);
+  const text = S.hide ? 'Reserve — visualización Web3 solo lectura'
+    : 'Mi patrimonio en Reserve: ' + usd(r.total) + ' · ' + r.assets.length + ' activos · ' +
+      r.categories.map(([c,v]) => c + ' ' + pc(v, r.total)).join(', ');
+  try { if (navigator.share) await navigator.share({ title:'Reserve', text, url:location.href });
+    else { await navigator.clipboard.writeText(text + ' ' + location.href); alert('Resumen copiado ✓'); } } catch {}
+}
+let deferredInstall = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
+let timer = null;
+function restartTimer() { clearInterval(timer); timer = setInterval(refresh, (S.refreshSec || 120) * 1000); }
+addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (e.key >= '1' && e.key <= '9') { tab = +e.key - 1; render(); scrollTo(0,0); if (tab === TAB.historial && !HIST) loadHistory(); if (tab === TAB.precios) loadMarket(); }
+  else if (e.key.toLowerCase() === 'r') refresh();
+  else if (e.key.toLowerCase() === 'h') { S.hide = !S.hide; save(); render(); }
+});
+// Arrastrar el bloque entero, sin icono: pulsación larga (táctil) o arrastre
+// con ratón. No interfiere con botones, enlaces, inputs ni con el scroll:
+// si el dedo se mueve antes de la pulsación larga, es scroll normal.
+$('out').addEventListener('pointerdown', e => {
+  const el = e.target.closest('.blk'), box = $('blocks');
+  if (!el || !box || e.target.closest('button,a,input,select,textarea,label')) return;
+  const sx = e.clientX, sy = e.clientY, mouse = e.pointerType === 'mouse';
+  let active = false, timer = null;
+  const start = () => {
+    active = true; dragging = true; el.classList.add('drag'); el.style.touchAction = 'none';
+    try { navigator.vibrate?.(15); } catch {}
+  };
+  if (!mouse) timer = setTimeout(start, 380);
+  const move = ev => {
+    if (!active) {
+      const d = Math.hypot(ev.clientX - sx, ev.clientY - sy);
+      if (mouse && d > 9) start();
+      else if (!mouse && d > 12) { cleanup(); return; }
+      else return;
+    }
+    ev.preventDefault();
+    const sibs = [...box.children].filter(x => x !== el);
+    const after = sibs.find(x => { const b = x.getBoundingClientRect();
+      return ev.clientY < b.top + b.height / 2 && ev.clientX < b.right; });
+    box.insertBefore(el, after || null);
+  };
+  const cleanup = () => {
+    clearTimeout(timer);
+    removeEventListener('pointermove', move); removeEventListener('pointerup', up);
+    removeEventListener('pointercancel', up);
+  };
+  const up = () => {
+    const was = active; cleanup();
+    if (!was) return;
+    el.classList.remove('drag'); el.style.touchAction = ''; dragging = false;
+    S.order = [...box.children].map(x => x.dataset.block); save(); render();
+  };
+  addEventListener('pointermove', move, { passive:false });
+  addEventListener('pointerup', up); addEventListener('pointercancel', up);
+});
+$('out').addEventListener('keydown', e => {
+  const el = e.target.closest?.('.blk'); if (!el || e.target !== el || !['ArrowUp','ArrowDown'].includes(e.key)) return;
+  e.preventDefault(); const box = $('blocks'); if (!box) return;
+  const sib = e.key === 'ArrowUp' ? el.previousElementSibling : el.nextElementSibling?.nextElementSibling;
+  if (e.key === 'ArrowUp' && sib) box.insertBefore(el, sib);
+  if (e.key === 'ArrowDown' && el.nextElementSibling) box.insertBefore(el, sib || null);
+  S.order = [...box.children].map(x => x.dataset.block); save();
+  box.querySelector(`[data-block="${CSS.escape(el.dataset.block)}"]`)?.focus();
+});
+$('out').addEventListener('contextmenu', e => { if (e.target.closest('.blk')) e.preventDefault(); });
+addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+render(); refresh(); restartTimer();
+// PWA: shell en caché, datos siempre de red. En la app iOS (Capacitor) no hace falta.
+if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.()) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+// Nativo (Capacitor/Xcode): barra de estado y splash coherentes con la marca.
+if (window.Capacitor?.isNativePlatform?.()) {
+  const P = window.Capacitor.Plugins || {};
+  P.StatusBar?.setStyle?.({ style: 'DARK' }).catch?.(() => {});
+  P.SplashScreen?.hide?.().catch?.(() => {});
+}
+</script></body></html>

@@ -124,3 +124,9 @@ con sync completa. Detalle y limitaciones en `docs/ESTADO-Y-VALIDACION.md`.
   primera wallet sin ir a Wallets: dirección pública o ENS, nombre
   opcional, validación con rechazo de claves privadas/frases semilla y
   lectura inmediata. Misma lógica compartida que el formulario de Wallets.
+
+## Reserve v29 — placeholder neutro al añadir wallet
+
+- El formulario de primera wallet en Resumen ya no usa ninguna wallet de
+  ejemplo: el placeholder es «Dirección pública o ENS», igual de neutro
+  que el de Wallets.
