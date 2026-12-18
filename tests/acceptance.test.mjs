@@ -287,8 +287,8 @@ test('v26 gráfica robusta: sanea duplicados/NaN/futuros, velas válidas, fallba
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   assert.ok(html.includes('chartFallback') && html.includes('ensureLw')
-    && html.includes('lightweight-charts.js?v=26') && html.includes('Ver desde la creación'));
-  assert.ok(sw.includes('reserva-shell-v26') && sw.includes('if (r.ok)'));
+    && html.includes('lightweight-charts.js?v=27') && html.includes('Reconstruido desde la blockchain'));
+  assert.ok(sw.includes('reserva-shell-v27') && sw.includes('if (r.ok)'));
 });
 
 test('v26 sintaxis del módulo principal y sin tarjeta Redes soportadas', async () => {
@@ -308,4 +308,55 @@ test('v26 sin acento, sin logos/redes en tarjetas, ajustes móvil', async () => 
   assert.ok(!html.includes("bars('Por red'"));
   assert.ok(!html.includes('<em title="${NET[c]'));
   assert.ok(html.includes('Ajustes móvil compactos'));
+});
+
+import { histGrid, priceAt, qtyTimeline, qtyAt, buildHistSeries } from '../core.js';
+import { readFileSync } from 'node:fs';
+test('v27 gráfica blockchain: la rejilla Máx llega años antes de la creación', () => {
+  const now = Date.UTC(2026, 11, 18, 20, 0, 0);
+  const max = histGrid('max', now), m1 = histGrid('1m', now), h1 = histGrid('1h', now);
+  assert.ok(max[0] < now - 9 * 365 * 86400e3, 'Máx empieza hace ~10 años');
+  assert.equal(max.at(-1), now); assert.equal(m1.length, 31); assert.equal(h1.length, 13);
+  assert.ok(m1[0] < now - 29 * 86400e3);
+});
+test('v27 reconstrucción: saldos por bloque × precio histórico, último = patrimonio', () => {
+  const now = Date.UTC(2026, 11, 18), times = histGrid('1m', now);
+  const holdings = [
+    { key:'eth', symbol:'ETH', valueNow:3000 },
+    { key:'usdc', symbol:'USDC', valueNow:1000 },
+    { key:'yt', symbol:'YT-shMON', valueNow:500 },
+  ];
+  const balances = new Map([
+    ['eth', times.map((_, i) => i < 10 ? 0 : 2)],
+    ['usdc', times.map(() => 1000)],
+    ['yt', times.map(() => 10)],
+  ]);
+  const prices = new Map([
+    ['eth', times.map((t, i) => ({ t, p:1000 + i * 10 }))],
+    ['usdc', times.map(t => ({ t, p:1 }))],
+    // YT sin precio histórico: no se inventa, baja la cobertura.
+  ]);
+  const r = buildHistSeries(times, holdings, balances, prices, 4500, now);
+  assert.equal(r.pts.at(-1).v, 4500, 'último punto = patrimonio real leído');
+  assert.ok(r.pts[0].t < now - 29 * 86400e3, 'hay pasado anterior a la app');
+  assert.ok(r.pts.some(p => p.v === 1000), 'antes del depósito ETH solo había USDC');
+  assert.ok(r.coverage > 0.88 && r.coverage < 0.89, 'cobertura honesta sin YT');
+  assert.deepEqual(r.missing, ['YT-shMON']); assert.equal(r.partial, true);
+});
+test('v27 precio histórico con tolerancia y línea de tiempo Solana/BTC', () => {
+  const px = [{ t:1000, p:10 }, { t:2000, p:20 }];
+  assert.equal(priceAt(px, 1900, 1000), 10);
+  assert.equal(priceAt(px, 5000, 1000), null, 'sin precio cercano no se inventa');
+  const tl = qtyTimeline(5, [{ t:3000, delta:2 }, { t:1000, delta:1 }, { t:2000, delta:-0.5 }]);
+  assert.equal(qtyAt(tl, 500), 2.5); assert.equal(qtyAt(tl, 1500), 3.5);
+  assert.equal(qtyAt(tl, 2500), 3); assert.equal(qtyAt(tl, 9999), 5);
+});
+test('v27 ojo de privacidad: manejador conectado y sin fugas de importes', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes("$('eye').onclick = () => { S.hide = !S.hide; save(); render(true); };"),
+    'el ojo alterna, guarda y re-renderiza');
+  assert.ok(html.includes("const fmtChg = n => S.hide ?"), 'porcentajes de Precios ocultos');
+  assert.ok(html.includes("type=\"${S.hide ? 'password' : 'text'}\""),
+    'objetivo e hitos tapados en Ajustes');
+  assert.ok(html.includes('data-hist="chain"'), 'gráfica blockchain identificable');
 });

@@ -477,7 +477,7 @@ button:hover{background:var(--hov)}
 @media(max-width:620px){.hero{padding:18px 16px 12px}.lw{height:226px}.lw.trade{height:292px}
  .crange button{padding:4px 10px}.hero h1{font-size:clamp(28px,8vw,34px)}}
 
-/* v26 Ajustes móvil compactos y profesionales */
+/* v27 Ajustes móvil compactos y profesionales */
 @media(max-width:620px){
  .set-head h1{font-size:30px}.set-head p{font-size:13px}
  .set .card{padding:16px 14px;border-radius:22px}
@@ -492,11 +492,11 @@ button:hover{background:var(--hov)}
  .set .row:not(.switchrow) .ctl{width:100%}
 }
 </style></head><body>
-<span class="ver">v26</span>
+<span class="ver">v27</span>
 <nav id="nav"></nav>
 <div class="page">
   <div class="r"><span class="brand"><span class="mark"><img src="icon.svg" alt=""></span><span>Reserve<small>Visualización Web3 · solo lectura</small></span></span><span class="pill" id="st" role="status">Pendiente</span>
-  <span><button id="eye">Ocultar</button> <button id="ref" title="Actualizar" aria-label="Actualizar">↻</button></span></div>
+  <span><button id="eye" aria-pressed="false" title="Ocultar saldos">Ocultar</button> <button id="ref" title="Actualizar" aria-label="Actualizar">↻</button></span></div>
   <main id="out"></main>
   <div id="form" hidden class="card"><b>Añadir wallet</b>
     <input id="addr" placeholder="Dirección pública o nombre ENS (EVM, Solana o Bitcoin)" autocomplete="off">
@@ -504,12 +504,12 @@ button:hover{background:var(--hov)}
     <p id="err" role="alert"></p>
   </div>
 </div>
-<script src="lightweight-charts.js?v=26"></script>
+<script src="lightweight-charts.js?v=27"></script>
 <script type="module">
-import { normalizeMarket, sortMarket, normalizeChart, normalizeOhlc, migrateTarget, ZERO, SOL, BTC_CHAIN, DEFAULT_MILESTONES, checkInput, aggregate, milestones, referenceCost, shouldSnapshot, trackYield, applyOrder, chartSeries, recordReading, widgetInfo, classifyMove, dedupeHistory, blockscoutPrice, CHART_RANGES, filterRange, rangeChange, lwData, lwCandles } from './core.js?v=26';
-import { LOGOS } from './logos.js?v=26';
+import { normalizeMarket, sortMarket, normalizeChart, normalizeOhlc, migrateTarget, ZERO, SOL, BTC_CHAIN, DEFAULT_MILESTONES, checkInput, aggregate, milestones, referenceCost, shouldSnapshot, trackYield, applyOrder, chartSeries, recordReading, widgetInfo, classifyMove, dedupeHistory, blockscoutPrice, CHART_RANGES, filterRange, rangeChange, lwData, lwCandles, HIST_SPEC, histGrid, qtyTimeline, qtyAt, buildHistSeries } from './core.js?v=27';
+import { LOGOS } from './logos.js?v=27';
 const $ = id => document.getElementById(id), K = 'reserva-v1';
-let S = { theme:'light', wallets:[], prices:{}, snaps:[], readings:[], done:{}, ms:[...DEFAULT_MILESTONES], hide:false, goal:15000, order:[], favs:[], alerts:{}, compact:false, sort:'valor', hiddenBlocks:[], accent:'dorado', density:'comoda', currency:'USD', refreshSec:120, hideDefault:false, mktFavs:[], market:null, chRange:'max', target:{BTC:20,oro:20,acciones:20,stable:20,meme:20} };
+let S = { theme:'light', wallets:[], prices:{}, snaps:[], readings:[], done:{}, ms:[...DEFAULT_MILESTONES], hide:false, goal:15000, order:[], favs:[], alerts:{}, compact:false, sort:'valor', hiddenBlocks:[], accent:'dorado', density:'comoda', currency:'USD', refreshSec:120, hideDefault:false, mktFavs:[], market:null, chRange:'max', histCache:{}, target:{BTC:20,oro:20,acciones:20,stable:20,meme:20} };
 try { Object.assign(S, JSON.parse(localStorage.getItem(K))); } catch {}
 if (!Array.isArray(S.ms) || !S.ms.length) S.ms = [...DEFAULT_MILESTONES];
 if (S.hideDefault) S.hide = true;
@@ -623,7 +623,7 @@ const READ = {
       const r = await ec(8453, spoke, '0x77778db3' + pad(i)), a = '0x' + r.slice(26,66);
       await price(8453, a);
       out.push({ chainId:8453, contract:a, symbol:KNOWN.find(k => k[2] === a)?.[1] || '?', name:'',
-        decimals:Number(word(r,3)), amount:String(sup), via:'Aave v4' });
+        decimals:Number(word(r,3)), amount:String(sup), via:'Aave v4', reserve:i });
     } catch { fails.push('reserva ' + i); } }));
     out.fails = fails; return out;
   },
@@ -695,7 +695,7 @@ async function morpho(address){
         nm = new TextDecoder().decode(new Uint8Array(raw.slice(130, 130 + len*2).match(/../g).map(x => parseInt(x,16)))); } catch {}
       const sym = q?.symbol || KNOWN.find(k => k[0] === c && k[2] === asset.toLowerCase())?.[1] || '?';
       out.push({ chainId:c, contract:asset, symbol:sym, name:'', decimals, amount,
-        via:'Morpho' + (nm ? ' · ' + nm : ''), earned:y.earned, since:y.since });
+        via:'Morpho' + (nm ? ' · ' + nm : ''), earned:y.earned, since:y.since, vault:va.toLowerCase() });
     } catch { fails.push('vault ' + va.slice(0,6)); } }
   }
   out.fails = fails; out.vaults = vaults; return out;
@@ -791,6 +791,7 @@ async function refresh(){
   $('st').title = bad.map(([k,v]) => k + ': ' + v.err).join('\n');
   $('st').textContent = bad.length ? 'Parcial (' + bad.length + ')'
     : r.missing ? 'Live, ' + r.missing + ' sin precio' : 'Live';
+  loadChainHistory(S.chRange);
 }
 // ---------- Interfaz (cara de billetera) ----------
 const COL = { Criptomonedas:'#7b7cff', Memecoins:'#ff5fa2', 'Acciones tokenizadas':'#2fc4e8', Stablecoins:'#2ed5a0', Metales:'#f2b93b' };
@@ -876,31 +877,377 @@ function smoothPath(pts){
 
 let mainData = [], tradeData = null, lwCharts = [];
 const RANGE_NAME = { '1h':'última hora', '1d':'últimas 24 h', '1s':'última semana',
-  '1m':'último mes', '1a':'último año', max:'desde la creación' };
+  '1m':'último mes', '1a':'último año', max:'histórico desde la blockchain' };
+
+// ---------- Gráfica reconstruida desde la blockchain (v27) ----------
+// Saldos históricos por bloque (archivo RPC, lote JSON-RPC), posiciones DeFi
+// históricas donde hay lectura por bloque (Morpho, Aave v4, staking Monad y
+// Sonic), Solana/Bitcoin por sus transacciones, y precios históricos de
+// DefiLlama. Sin claves. Lo que una fuente no da se declara como cobertura
+// parcial; nunca se rellena con la serie local como si fuera blockchain.
+const LLAMA_SLUG = { 1:'ethereum', 10:'optimism', 25:'cronos', 56:'bsc', 137:'polygon',
+  143:'monad', 146:'sonic', 480:'world-chain', 8453:'base', 42161:'arbitrum',
+  43114:'avax', 4663:'robinhood' };
+const HIST_RPCS = {
+  1:['https://api.zan.top/eth-mainnet','https://eth-mainnet.public.blastapi.io','https://eth.drpc.org','https://mainnet.gateway.tenderly.co'],
+  10:['https://optimism-mainnet.public.blastapi.io','https://optimism.drpc.org','https://optimism.gateway.tenderly.co'],
+  25:['https://cronos.drpc.org','https://evm.cronos.org'],
+  56:['https://bsc.drpc.org','https://1rpc.io/bnb'],
+  137:['https://polygon-mainnet.public.blastapi.io','https://polygon.drpc.org','https://polygon.gateway.tenderly.co'],
+  143:['https://rpc1.monad.xyz','https://rpc.monad.xyz'],
+  146:['https://sonic.drpc.org','https://rpc.soniclabs.com'],
+  480:['https://worldchain.drpc.org','https://worldchain-mainnet.g.alchemy.com/public'],
+  8453:['https://base-mainnet.public.blastapi.io','https://base.drpc.org','https://base.gateway.tenderly.co','https://mainnet.base.org'],
+  42161:['https://arbitrum-mainnet.public.blastapi.io','https://arbitrum.drpc.org','https://arbitrum.gateway.tenderly.co'],
+  43114:['https://avalanche.drpc.org','https://api.avax.network/ext/bc/C/rpc'],
+  4663:['https://rpc.mainnet.chain.robinhood.com'],
+};
+let CHIST = null, histBusyKey = '';
+const histKey = range => sig() + '|' + range;
+const histTtl = range => range === '1h' ? 300e3 : range === '1d' ? 1800e3 : 21600e3;
+function histHoldings(){
+  const out = [], seen = new Set(), notes = [];
+  for (const w of S.wallets.filter(x => x.counting !== false)) {
+    const all = [...(w.tokens || []), ...(w.defi || []),
+      ...Object.values(w.extra || {}).flat()];
+    for (const t of all) {
+      const qty = Number(t.amount) / 10 ** t.decimals;
+      if (!(qty > 0)) continue;
+      const contract = String(t.contract);
+      const priceNow = S.prices[t.chainId + ':' + contract.toLowerCase()];
+      if (t.nftId != null) { notes.push('LP NFT sin historial verificable'); continue; }
+      let kind = 'erc20', extra = '';
+      if (w.address.startsWith('bc1')) kind = 'btc';
+      else if (!w.address.startsWith('0x')) kind = contract === ZERO ? 'sol' : 'spl';
+      else if (t.vault) { kind = 'morpho'; extra = t.vault; }
+      else if (t.reserve != null) { kind = 'aave'; extra = t.reserve; }
+      else if (/Staking, validador|Recompensas Monad/.test(t.via || '') && t.chainId === 143) {
+        kind = /Recompensas/.test(t.via) ? 'monadRw' : 'monadStake';
+        extra = (t.via.match(/(\d+)\s*$/) || [])[1] || '';
+      } else if (/Staking, validador|Recompensas Sonic/.test(t.via || '') && t.chainId === 146) {
+        kind = /Recompensas/.test(t.via) ? 'sonicRw' : 'sonicStake';
+        extra = (t.via.match(/(\d+)\s*$/) || [])[1] || '';
+      } else if (contract === ZERO) kind = 'native';
+      const key = [w.address, t.chainId, contract.toLowerCase(), kind, extra].join('|');
+      const dup = [w.address, t.chainId, contract.toLowerCase(), t.amount, kind].join('|');
+      if (seen.has(dup)) continue; seen.add(dup);
+      if (!(priceNow > 0)) { notes.push('sin precio actual: ' + t.symbol); continue; }
+      const priceKey = kind === 'btc' ? 'coingecko:bitcoin'
+        : kind === 'sol' ? 'solana:So11111111111111111111111111111111111111112'
+        : kind === 'spl' ? 'solana:' + contract
+        : LLAMA_SLUG[t.chainId] ? LLAMA_SLUG[t.chainId] + ':' + contract.toLowerCase() : null;
+      if (!priceKey) { notes.push('sin fuente de precios: ' + t.symbol); continue; }
+      out.push({ key, wallet:w.address, chainId:t.chainId, contract:contract.toLowerCase(),
+        symbol:t.symbol, decimals:t.decimals, qtyNow:qty, valueNow:qty * priceNow,
+        kind, extra, priceKey });
+    }
+  }
+  return { holdings:out, notes:[...new Set(notes)] };
+}
+async function rpcBatch(chainId, calls){
+  // Lote JSON-RPC con fallbacks de archivo; un fallo de un call = null en su
+  // sitio, no tumba el resto. Trocea para respetar límites públicos.
+  const urls = [...(HIST_RPCS[chainId] || []), ...(RPCS[chainId] || [])];
+  const out = new Array(calls.length).fill(null);
+  for (let s = 0; s < calls.length; s += 10) {
+    const chunk = calls.slice(s, s + 10);
+    // Un RPC público puede dar solo parte del lote (archivo limitado): se
+    // completan los huecos probando los demás fallbacks, no se acepta el
+    // primer parcial como si fuera todo.
+    for (const url of urls) {
+      if (chunk.every((_, i) => out[s + i] != null)) break;
+      try {
+        const body = chunk.map((c, i) => ({ jsonrpc:'2.0', id:i, method:c[0], params:c[1] }));
+        const r = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify(body), signal: AbortSignal.timeout(30000) });
+        if (!r.ok) continue;
+        const d = await r.json();
+        if (!Array.isArray(d)) continue;
+        for (const x of d) if (x && x.result != null && out[s + x.id] == null) out[s + x.id] = x.result;
+      } catch {}
+    }
+  }
+  // Último recurso: llamadas sueltas para los huecos (varios RPC públicos
+  // limitan el lote pero sí dan archivo de uno en uno). Tope prudente.
+  const missing = calls.map((c, i) => i).filter(i => out[i] == null).slice(0, 160);
+  let cursor = 0;
+  await Promise.all(Array.from({ length: Math.min(4, missing.length) }, async () => {
+    while (cursor < missing.length) {
+      const i = missing[cursor++];
+      for (const url of urls) {
+        try {
+          const r = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ jsonrpc:'2.0', id:1, method:calls[i][0], params:calls[i][1] }),
+            signal: AbortSignal.timeout(20000) });
+          if (!r.ok) continue;
+          const d = await r.json();
+          if (d?.result != null) { out[i] = d.result; break; }
+        } catch {}
+      }
+    }
+  }));
+  return out;
+}
+async function histHeights(chainId, times){
+  // Bloque por instante sin mil peticiones: se estima con el ritmo reciente
+  // de la red y se corrige con la marca de tiempo real de cada bloque, en
+  // lote. Dos pasadas dejan el bloque a segundos del instante pedido.
+  const [latestHex] = await rpcBatch(chainId, [['eth_blockNumber', []]]);
+  if (!latestHex) return times.map(() => null);
+  const latest = Number(BigInt(latestHex));
+  const [b0, b1] = await rpcBatch(chainId, [
+    ['eth_getBlockByNumber', ['0x' + latest.toString(16), false]],
+    ['eth_getBlockByNumber', ['0x' + Math.max(0, latest - 10000).toString(16), false]]]);
+  if (!b0?.timestamp) return times.map(() => null);
+  const tLatest = Number(BigInt(b0.timestamp)) * 1000;
+  let blockMs = b1?.timestamp ? (tLatest - Number(BigInt(b1.timestamp)) * 1000) / 10000 : 2000;
+  if (!(blockMs > 50 && blockMs < 120000)) blockMs = 2000;
+  let heights = times.map(t => Math.max(0, Math.min(latest,
+    Math.round(latest - (tLatest - t) / blockMs))));
+  for (let pass = 0; pass < 2; pass++) {
+    const blocks = await rpcBatch(chainId,
+      heights.map(h => ['eth_getBlockByNumber', ['0x' + h.toString(16), false]]));
+    let moved = false;
+    heights = heights.map((h, i) => {
+      const ts = blocks[i]?.timestamp ? Number(BigInt(blocks[i].timestamp)) * 1000 : null;
+      if (ts == null) return h;
+      const nh = Math.max(0, Math.min(latest, h + Math.round((times[i] - ts) / blockMs)));
+      if (nh !== h) moved = true;
+      return nh;
+    });
+    if (!moved) break;
+  }
+  return heights;
+}
+const hexNum = (h, dec) => h == null ? null : Number(BigInt(h)) / 10 ** dec;
+async function histEvmBalances(holdings, times, balances, notes){
+  const byChain = {};
+  for (const h of holdings) if (RPCS[h.chainId] || HIST_RPCS[h.chainId])
+    (byChain[h.chainId] ||= []).push(h);
+  await Promise.all(Object.entries(byChain).map(async ([c, hs]) => {
+    const chainId = +c, heights = await histHeights(chainId, times);
+    if (heights.every(h => h == null)) { notes.push('sin archivo RPC en ' + (NET[chainId] || chainId)); return; }
+    const calls = [], meta = [];
+    for (const h of hs) for (let i = 0; i < times.length; i++) {
+      const blk = heights[i] == null ? 'latest' : '0x' + heights[i].toString(16);
+      const me = pad(h.wallet);
+      if (h.kind === 'native') calls.push(['eth_getBalance', [h.wallet, blk]]);
+      else if (h.kind === 'morpho') calls.push(['eth_call', [{ to:h.extra, data:'0x70a08231' + me }, blk]]);
+      else if (h.kind === 'aave') calls.push(['eth_call',
+        [{ to:'0x17905db0e4a3514467539956c084180616ae7b8d', data:'0xf1568a89' + pad(h.extra) + me }, blk]]);
+      else if (h.kind === 'monadStake' || h.kind === 'monadRw') calls.push(['eth_call',
+        [{ to:'0x0000000000000000000000000000000000001000', data:'0x573c1ce0' + pad(h.extra) + me }, blk]]);
+      else if (h.kind === 'sonicStake') calls.push(['eth_call',
+        [{ to:'0xfc00face00000000000000000000000000000000', data:'0xcfd47663' + me + pad(h.extra) }, blk]]);
+      else if (h.kind === 'sonicRw') calls.push(['eth_call',
+        [{ to:'0xfc00face00000000000000000000000000000000', data:'0x6099ecb2' + me + pad(h.extra) }, blk]]);
+      else calls.push(['eth_call', [{ to:h.contract, data:'0x70a08231' + me }, blk]]);
+      meta.push([h, i]);
+    }
+    const res = await rpcBatch(chainId, calls);
+    const morphoCalls = [], morphoMeta = [];
+    res.forEach((r, j) => {
+      const [h, i] = meta[j], arr = balances.get(h.key) || balances.set(h.key, []).get(h.key);
+      if (r == null || r === '0x') { arr[i] = null; return; }
+      try {
+        if (h.kind === 'morpho') {
+          const shares = BigInt(r);
+          if (!shares) { arr[i] = 0; return; }
+          morphoCalls.push(['eth_call', [{ to:h.extra,
+            data:'0x07a2d13a' + shares.toString(16).padStart(64, '0') },
+            heights[i] == null ? 'latest' : '0x' + heights[i].toString(16)]]);
+          morphoMeta.push([h, i]);
+        } else if (h.kind === 'monadStake') arr[i] = Number(word(r,0) + word(r,3) + word(r,4)) / 1e18;
+        else if (h.kind === 'monadRw') arr[i] = Number(word(r,2)) / 1e18;
+        else arr[i] = hexNum(r, h.decimals);
+      } catch { arr[i] = null; }
+    });
+    if (morphoCalls.length) {
+      const res2 = await rpcBatch(chainId, morphoCalls);
+      res2.forEach((r, j) => { const [h, i] = morphoMeta[j];
+        balances.get(h.key)[i] = r && r !== '0x' ? hexNum(r, h.decimals) : null; });
+    }
+    const anyOk = hs.some(h => (balances.get(h.key) || []).some(v => v != null));
+    if (!anyOk) notes.push('sin archivo RPC en ' + (NET[chainId] || chainId));
+  }));
+}
+async function histSolanaBalances(holdings, times, balances, notes){
+  const byWallet = {};
+  for (const h of holdings) if (h.kind === 'sol' || h.kind === 'spl')
+    (byWallet[h.wallet] ||= []).push(h);
+  for (const [wallet, hs] of Object.entries(byWallet)) {
+    try {
+      const sigs = await rpc('https://solana-rpc.publicnode.com',
+        'getSignaturesForAddress', [wallet, { limit:200 }]);
+      if (sigs.length >= 200) notes.push('Solana: historial parcial (últimas 200 transacciones)');
+      const deltas = new Map(hs.map(h => [h.key, []]));
+      for (let s = 0; s < sigs.length; s += 10) {
+        const chunk = sigs.slice(s, s + 10);
+        let txs = [];
+        try {
+          const r = await fetch('https://solana-rpc.publicnode.com', { method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body: JSON.stringify(chunk.map((x, i) => ({ jsonrpc:'2.0', id:i, method:'getTransaction',
+              params:[x.signature, { encoding:'jsonParsed', maxSupportedTransactionVersion:0 }] }))),
+            signal: AbortSignal.timeout(30000) });
+          txs = await r.json();
+        } catch {}
+        for (const x of Array.isArray(txs) ? txs : []) {
+          const tx = x?.result; if (!tx?.meta || !tx.blockTime) continue;
+          const keys = tx.transaction.message.accountKeys.map(k => k.pubkey || k);
+          const idx = keys.indexOf(wallet), t = tx.blockTime * 1000;
+          for (const h of hs) {
+            if (h.kind === 'sol') {
+              if (idx >= 0) deltas.get(h.key).push({ t,
+                delta:(tx.meta.postBalances[idx] - tx.meta.preBalances[idx]) / 1e9 });
+            } else {
+              const pre = (tx.meta.preTokenBalances || []).find(b => b.owner === wallet && b.mint === h.contract);
+              const post = (tx.meta.postTokenBalances || []).find(b => b.owner === wallet && b.mint === h.contract);
+              const d = (Number(post?.uiTokenAmount?.uiAmount || 0) - Number(pre?.uiTokenAmount?.uiAmount || 0));
+              if (d) deltas.get(h.key).push({ t, delta:d });
+            }
+          }
+        }
+      }
+      for (const h of hs) {
+        const tl = qtyTimeline(h.qtyNow, deltas.get(h.key));
+        balances.set(h.key, times.map(t => Math.max(0, qtyAt(tl, t))));
+      }
+    } catch { notes.push('Solana sin historial ahora'); }
+  }
+}
+async function histBtcBalances(holdings, times, balances, notes){
+  for (const h of holdings.filter(x => x.kind === 'btc')) {
+    try {
+      const deltas = []; let last = '';
+      for (let page = 0; page < 4; page++) {
+        const d = await get('https://mempool.space/api/address/' + h.wallet + '/txs'
+          + (last ? '/chain/' + last : ''));
+        if (!Array.isArray(d) || !d.length) break;
+        for (const x of d) {
+          const inn = x.vout.filter(o => o.scriptpubkey_address === h.wallet)
+            .reduce((n, o) => n + o.value, 0);
+          const outv = x.vin.filter(i => i.prevout?.scriptpubkey_address === h.wallet)
+            .reduce((n, i) => n + i.prevout.value, 0);
+          if (x.status?.block_time && inn !== outv)
+            deltas.push({ t:x.status.block_time * 1000, delta:(inn - outv) / 1e8 });
+        }
+        last = d.at(-1).txid;
+        if (d.length < 25) break;
+      }
+      const tl = qtyTimeline(h.qtyNow, deltas);
+      balances.set(h.key, times.map(t => Math.max(0, qtyAt(tl, t))));
+    } catch { notes.push('Bitcoin sin historial ahora'); }
+  }
+}
+async function histPrices(holdings, range, times){
+  const spec = HIST_SPEC[range] || HIST_SPEC.max;
+  const keys = [...new Set(holdings.map(h => h.priceKey))];
+  const prices = new Map();
+  const start = Math.floor(times[0] / 1000);
+  const span = spec.span || spec.points;
+  for (let s = 0; s < keys.length; s += 12) {
+    const chunk = keys.slice(s, s + 12);
+    try {
+      const d = await get('https://coins.llama.fi/chart/' + chunk.join(',')
+        + '?start=' + start + '&span=' + span + '&period=' + spec.period);
+      for (const k of chunk) {
+        const rows = d.coins?.[k]?.prices || [];
+        if (rows.length) prices.set(k, rows.map(r => ({ t:r.timestamp * 1000, p:r.price })));
+      }
+    } catch {}
+  }
+  // Precio por clave de holding (varios holdings pueden compartir activo).
+  const byHolding = new Map();
+  for (const h of holdings) if (prices.has(h.priceKey)) byHolding.set(h.key, prices.get(h.priceKey));
+  return byHolding;
+}
+async function loadChainHistory(range, force = false){
+  range = CHART_RANGES.some(r => r[0] === range) ? range : 'max';
+  const key = histKey(range), cached = (S.histCache ||= {})[key];
+  if (!force && cached && Date.now() - cached.at < histTtl(range)) { CHIST = { key, ...cached }; return; }
+  if (histBusyKey === key || !S.wallets.length || wal) return;
+  histBusyKey = key;
+  CHIST = { key, busy:true, pts:cached?.pts || [], coverage:cached?.coverage,
+    missing:cached?.missing || [], notes:cached?.notes || [], from:cached?.from };
+  render(true);
+  try {
+    const now = Date.now(), times = histGrid(range, now);
+    const { holdings, notes } = histHoldings();
+    const balances = new Map(), total = aggregate(S.wallets, S.prices).total;
+    await Promise.all([
+      histEvmBalances(holdings, times, balances, notes),
+      histSolanaBalances(holdings, times, balances, notes),
+      histBtcBalances(holdings, times, balances, notes),
+    ]);
+    const prices = await histPrices(holdings, range, times);
+    for (const h of holdings) if (!prices.has(h.key))
+      notes.push('sin precio histórico: ' + h.symbol);
+    const built = buildHistSeries(times, holdings, balances, prices, total, now);
+    const entry = { at:Date.now(), pts:built.pts, coverage:built.coverage,
+      missing:built.missing, notes:[...new Set(notes)], from:built.from,
+      partial:built.partial || notes.length > 0 };
+    S.histCache[key] = entry;
+    // Caché prudente: solo la última foto por rango de estas wallets.
+    for (const k of Object.keys(S.histCache)) if (!k.startsWith(sig() + '|')) delete S.histCache[k];
+    save();
+    if (histKey(S.chRange) === key) CHIST = { key, ...entry };
+  } catch (e) {
+    if (histKey(S.chRange) === key)
+      CHIST = { key, err:String(e?.message || e).slice(0, 60), pts:cached?.pts || [] };
+  }
+  histBusyKey = '';
+  render(true);
+}
 function chart(current){
   if (wal) return '<p class="m">La evolución se muestra para el conjunto de tus wallets.</p>';
-  // Serie real por minuto desde la creación + punto vivo; el selector de
-  // tiempo recorta esa serie (sin inventar puntos). Gráfica profesional con
-  // TradingView Lightweight Charts (Apache 2.0, vendorizada).
-  const all = chartSeries([...S.snaps, ...(S.readings || [])].filter(x => x.sig === sig()),
-    current, Date.now(), shouldSnapshot(S.diag || {})).pts;
   const range = CHART_RANGES.some(r => r[0] === S.chRange) ? S.chRange : 'max';
-  const p = filterRange(all, range, Date.now());
   const sel = `<div class="crange" role="tablist" aria-label="Rango de tiempo">${CHART_RANGES
     .map(([k,n]) => `<button data-crange="${k}" class="${range === k ? 'on' : ''}" aria-selected="${range === k}">${n}</button>`).join('')}</div>`;
+  const key = histKey(range);
+  const hist = CHIST?.key === key ? CHIST : (S.histCache?.[key] ? { key, ...S.histCache[key] } : null);
+  let p = hist?.pts ? [...hist.pts] : [];
+  if (p.length && current > 0) { // último punto = patrimonio real leído ahora
+    const now = Date.now(), last = p.at(-1);
+    if (now - last.t < 60000) p[p.length - 1] = { ...last, t:now, v:current, live:true };
+    else p.push({ t:now, v:current, live:true });
+  }
   mainData = p;
-  if (p.length < 2) return `<div class="chwrap"><div class="chbar"><span class="m">Sin lecturas suficientes en este rango todavía.</span>${sel}</div>
-    <div class="empty" style="height:190px"><span>Un punto por minuto con cada actualización, desde la creación${all.length >= 2 && range !== 'max' ? '<br><button data-crange="max" style="margin-top:10px">Ver desde la creación (Máx)</button>' : ''}</span></div></div>`;
+  if (p.length < 2) {
+    // Mientras se reconstruye, la serie local puede verse SOLO etiquetada
+    // como local; jamás disfrazada de blockchain.
+    const local = chartSeries([...S.snaps, ...(S.readings || [])]
+      .filter(x => x.sig === sig()), current, Date.now(),
+      shouldSnapshot(S.diag || {})).pts;
+    const lp = filterRange(local, range, Date.now());
+    if (lp.length >= 2 && !hist?.err) {
+      mainData = lp;
+      return `<div class="chwrap" data-hist="local"><div class="chbar"><span class="m">Reconstruyendo desde la blockchain… mientras, serie local desde la creación.</span>${sel}</div>
+      <div class="chtip" id="tip">Toca o pasa el cursor para ver hora y valor</div>
+      <div class="lw" id="mainchart" role="img" aria-label="Evolución del patrimonio, serie local"></div></div>`;
+    }
+    return `<div class="chwrap" data-hist="loading"><div class="chbar"><span class="m">${hist?.err
+      ? 'No se pudo reconstruir desde la blockchain (' + esc(hist.err) + ').'
+      : 'Reconstruyendo el patrimonio desde la blockchain…'}</span>${sel}</div>
+    <div class="empty" style="height:190px"><span>Saldos históricos por bloque y precios históricos verificables.${hist?.err
+      ? '<br><button data-act="histretry" style="margin-top:10px">Reintentar</button>' : ''}</span></div></div>`;
+  }
   const { change: d, pct } = rangeChange(p), up = d >= 0, c1 = up ? '#0a9d6e' : '#e5484d';
   const vs = p.map(x => x.v), mx = Math.max(...vs), mn = Math.min(...vs);
-  return `<div class="chwrap">
+  const cov = hist?.coverage != null ? Math.round(hist.coverage * 100) : null;
+  const note = 'Reconstruido desde la blockchain (saldos por bloque + precios históricos DefiLlama)'
+    + (cov != null ? ' · cobertura ' + cov + ' % del patrimonio actual' : '')
+    + (hist?.notes?.length ? ' · ' + hist.notes.slice(0, 3).join(' · ') : '')
+    + (hist?.busy ? ' · actualizando…' : '');
+  return `<div class="chwrap" data-hist="chain" data-hist-points="${p.length}" data-hist-from="${p[0].t}" data-hist-coverage="${cov ?? ''}">
   <div class="chbar"><span class="chhead" style="color:${c1}">${S.hide ? '' :
     (up ? '▲ +' : '▼ −') + usd(Math.abs(d)) + ' (' + Math.abs(pct).toFixed(2).replace('.',',') + ' %)'}
     <small class="in">${RANGE_NAME[range]} · ${p.length} puntos</small></span>${sel}</div>
-  <div class="chtip" id="tip">Toca o pasa el cursor para ver hora y valor</div>
-  <div class="lw" id="mainchart" role="img" aria-label="Evolución del patrimonio, ${RANGE_NAME[range]}"></div>
+  <div class="chtip" id="tip">Toca o pasa el cursor para ver fecha y valor</div>
+  <div class="lw" id="mainchart" role="img" aria-label="Evolución del patrimonio desde la blockchain, ${RANGE_NAME[range]}"></div>
   <div class="r m axis"><span>${S.hide ? '' : 'máx <b class="gain">' + usd(mx) + '</b>'}</span>
   <span>${S.hide ? '' : 'mín <b style="color:#e5484d">' + usd(mn) + '</b>'}</span></div>
+  <small class="m">${esc(note)}</small>
   <div class="chcredit">Gráfica: <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></div></div>`;
 }
 function lwBase(el, fmt){
@@ -914,10 +1261,11 @@ function lwBase(el, fmt){
     grid: { vertLines: { color: grid }, horzLines: { color: grid } },
     rightPriceScale: { borderVisible: false, scaleMargins: { top: .18, bottom: .1 } },
     timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false,
-      tickMarkFormatter: t => { const d = new Date(t * 1000);
-        return d.getHours() === 0 && d.getMinutes() === 0
-          ? d.toLocaleDateString('es-ES', { day:'numeric', month:'short' })
-          : d.toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit' }); } },
+      tickMarkFormatter: t => { const d = new Date(t * 1000), age = Date.now() - t * 1000;
+        if (age > 180 * 86400e3) return d.toLocaleDateString('es-ES', { month:'short', year:'numeric' });
+        if (age > 2 * 86400e3) return d.toLocaleDateString('es-ES',
+          { day:'numeric', month:'short', ...(d.getFullYear() !== new Date().getFullYear() ? { year:'2-digit' } : {}) });
+        return d.toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit' }); } },
     crosshair: { mode: LightweightCharts.CrosshairMode.Normal,
       vertLine: { color: mut, width: 1, style: LightweightCharts.LineStyle.Dashed, labelBackgroundColor: ink },
       horzLine: { color: mut, width: 1, style: LightweightCharts.LineStyle.Dashed, labelBackgroundColor: ink } },
@@ -948,7 +1296,7 @@ function ensureLw(){
   if (typeof LightweightCharts !== 'undefined' || lwLoading) return;
   lwLoading = true;
   const sc = document.createElement('script');
-  sc.src = 'lightweight-charts.js?v=26&r=' + Date.now();
+  sc.src = 'lightweight-charts.js?v=27&r=' + Date.now();
   sc.onload = () => { lwLoading = false; mountCharts(); };
   sc.onerror = () => { lwLoading = false; };
   document.head.append(sc);
@@ -1027,7 +1375,7 @@ function widgets(all){
     const a = all.assets.find(x => x.id === 'native:' + w.sym), q = a ? a.qty : 0;
     const px = a && a.qty ? a.value / a.qty : 0;
     const info = widgetInfo(q, w.goal, px), done = info.done;
-    return `<div class="card ${done ? 'done' : ''}"><div class="r"><span class="nm"><img class="wlogo" src="${LOGOS[w.sym.toLowerCase()]}" alt=""><b>${WN[w.sym]}</b></span><span class="right"><small>Meta</small><b>${w.goal.toLocaleString('es-ES',{maximumFractionDigits:8})} ${w.sym}</b></span></div>
+    return `<div class="card ${done ? 'done' : ''}"><div class="r"><span class="nm"><img class="wlogo" src="${LOGOS[w.sym.toLowerCase()]}" alt=""><b>${WN[w.sym]}</b></span><span class="right"><small>Meta</small><b>${S.hide ? '••••' : w.goal.toLocaleString('es-ES',{maximumFractionDigits:8})} ${w.sym}</b></span></div>
     <div class="big">${qt(q)} <small class="in">${w.sym}</small>${info.value != null && !S.hide ? ` <small class="in">· ${usd(info.value)}</small>` : ''}</div>
     ${meter(q, w.goal, w.sym === 'BTC' ? '#f7931a' : '#627eea')}
     <small>${S.hide ? '' : info.pct.toFixed(1).replace('.',',') + ' % completado'}</small>
@@ -1226,7 +1574,7 @@ function tradeChart(){
   const mn = Math.min(...vs), mx = Math.max(...vs);
   const up = series.at(-1).v >= series[0].v;
   const chgR = series[0].v ? (series.at(-1).v / series[0].v - 1) * 100 : 0;
-  return `<div class="r"><span class="chg ${up ? 'up' : 'dn'}">${up ? '▲ +' : '▼ −'}${Math.abs(chgR).toFixed(2).replace('.',',')} % en el rango</span>
+  return `<div class="r"><span class="chg ${up ? 'up' : 'dn'}">${S.hide ? '••••' : (up ? '▲ +' : '▼ −') + Math.abs(chgR).toFixed(2).replace('.',',') + ' % en el rango'}</span>
     <small class="in">máx ${fmtPx(mx)} · mín ${fmtPx(mn)}</small></div>
   <div class="lw trade" id="tradechart" role="img" aria-label="Gráfica de trading"></div>
   <div class="chcredit">Gráfica: <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></div>`;
@@ -1264,7 +1612,7 @@ const fmtPx = n => !(n > 0) ? '—' : S.hide ? '••••'
   : (cur() === 'EUR' && eurRate() ? n * eurRate() : n)
     .toLocaleString('es-ES', { style:'currency', currency:cur(),
       maximumFractionDigits: n >= 1 ? 2 : n >= 0.01 ? 4 : 8 });
-const fmtChg = n => n == null || !isFinite(n) ? '<span class="chg m">—</span>'
+const fmtChg = n => S.hide ? '<span class="chg m">••••</span>' : n == null || !isFinite(n) ? '<span class="chg m">—</span>'
   : `<span class="chg ${n >= 0 ? 'up' : 'dn'}">${n >= 0 ? '▲' : '▼'} ${Math.abs(n).toFixed(2).replace('.',',')} %</span>`;
 const spark = r => {
   const v = r.spark || []; if (v.length < 2) return '';
@@ -1329,10 +1677,10 @@ function settingsView(diag, historial) {
   <section class="card">${group('M4 6h16M4 12h16M4 18h16','Principal','Qué se ve en Resumen y cada cuánto se actualiza')}
     ${blocks.map(id => row(BLOCK_NAMES[id], '', sw(`data-blockhide="${id}"`, !(S.hiddenBlocks||[]).includes(id), 'Mostrar ' + BLOCK_NAMES[id]), 'switchrow')).join('')}
     ${row('Orden de bloques','Mantén pulsado un bloque en Resumen y arrástralo', '<button type="button" data-act="resetorder">Restablecer</button>')}
-    ${row('Actualización automática','La gráfica guarda un punto por minuto desde la creación', sel('refreshSec', [[60,'Cada minuto'],[120,'Cada 2 minutos'],[300,'Cada 5 minutos'],[900,'Cada 15 minutos']]))}</section>
+    ${row('Actualización automática','La gráfica se reconstruye desde la blockchain, con precios históricos', sel('refreshSec', [[60,'Cada minuto'],[120,'Cada 2 minutos'],[300,'Cada 5 minutos'],[900,'Cada 15 minutos']]))}</section>
   <section class="card">${group('M5 21V4h13l-3 4 3 4H5','Objetivo y composición','Tu meta y cómo quieres repartir la reserva')}
-    ${row('Objetivo', '', `<span class="num"><input id="goal" inputmode="numeric" value="${S.goal || 15000}" aria-label="Objetivo en dólares"><b>$</b></span>`)}
-    ${row('Hitos','Cantidades separadas por comas', `<span class="num"><input id="ms" value="${esc(S.ms.join(', '))}" aria-label="Hitos" style="width:170px"></span>`)}
+    ${row('Objetivo', '', `<span class="num"><input id="goal" type="${S.hide ? 'password' : 'text'}" inputmode="numeric" value="${S.goal || 15000}" aria-label="Objetivo en dólares"><b>$</b></span>`)}
+    ${row('Hitos','Cantidades separadas por comas', `<span class="num"><input id="ms" type="${S.hide ? 'password' : 'text'}" value="${esc(S.ms.join(', '))}" aria-label="Hitos" style="width:170px"></span>`)}
     ${[['BTC','Bitcoin','#f7931a'],['oro','Oro tokenizado','#f2b93b'],['acciones','Acciones tokenizadas','#2fc4e8'],['stable','Stablecoins','#2ed5a0'],['meme','Memecoins','#ff5fa2']]
       .map(([k,n,c]) => `<div class="comp"><span><i style="background:${c}"></i>${n}</span><span class="num"><input data-target="${k}" inputmode="numeric" value="${S.target?.[k] ?? 20}" aria-label="${n} porcentaje"><b>%</b></span></div>`).join('')}
     ${stackBar(TARGET_SEG.map(([k,,c]) => [S.target?.[k] ?? 20, c]), 'Objetivo')}
@@ -1465,7 +1813,7 @@ function render(force){
   if (r.assets.some(a => a.cat === 'Pendiente de revisión')) blocks['cat:Pendiente de revisión'] = cat('Pendiente de revisión');
   const defOrder = ['hero','objetivo','widgets','stats',...catsSorted.map(c => 'cat:' + c),'cat:Pendiente de revisión','distribucion'];
   const order = applyOrder(S.order, defOrder, Object.keys(blocks).filter(id => !(S.hiddenBlocks || []).includes(id) || id.startsWith('cat:')));
-  const resumen = (S.alertMsg ? `<section class="card banner"><b>🔔 ${esc(S.alertMsg)}</b> <button data-dismiss="1">Vale</button></section>` : '')
+  const resumen = (S.alertMsg ? `<section class="card banner"><b>🔔 ${S.hide ? 'Alerta de precio alcanzada' : esc(S.alertMsg)}</b> <button data-dismiss="1">Vale</button></section>` : '')
     + '<div class="blocks" id="blocks">' + order.map(id => blk(id, blocks[id])).join('') + '</div>';
   const historial = S.snaps.length ? `<section class="card"><h2>Historial de patrimonio</h2>` +
     [...S.snaps].slice(-12).reverse().map(x => `<div class="r line"><span>${new Date(x.t).toLocaleString('es-ES')}</span><b>${money(x.v)}</b></div>`).join('') +
@@ -1475,7 +1823,7 @@ function render(force){
     acciones:catVal['Acciones tokenizadas'] || 0, stable:catVal['Stablecoins'] || 0,
     meme:catVal['Memecoins'] || 0 };
   const targetCard = `<section class="card"><h2>Composición objetivo</h2>
-    <small>Tu reparto real</small>${stackBar(TARGET_SEG.map(([k,,c]) => [T ? actualComp[k] / T * 100 : 0, c]), 'Real')}
+    <small>Tu reparto real</small>${stackBar(TARGET_SEG.map(([k,,c]) => [S.hide ? 0 : T ? actualComp[k] / T * 100 : 0, c]), 'Real')}
     <small>Objetivo</small>${stackBar(TARGET_SEG.map(([k,,c]) => [S.target?.[k] ?? 20, c]), 'Objetivo')}` +
     TARGET_SEG.map(([k,n,c]) => { const a = T ? actualComp[k] / T * 100 : 0, t = S.target?.[k] ?? 20;
       return `<div class="r line"><span><i style="background:${c}"></i>${n}</span><span>${S.hide ? '••••' : a.toFixed(1).replace('.',',') + ' %'} <small class="in">/ ${t} %</small></span></div>${meter(a, Math.max(t, a, 1), c)}`; }).join('') +
@@ -1493,7 +1841,7 @@ function render(force){
   if (!S.wallets.length && [TAB.resumen,TAB.activos,TAB.defi,TAB.distribucion,TAB.hitos,TAB.historial].includes(tab))
     $('out').innerHTML = '<section class="card"><h2>Añade tu primera wallet</h2><p class="m">Ve a Wallets y pega una dirección pública.</p></section>';
   $('form').hidden = tab !== TAB.wallets;
-  $('eye').textContent = S.hide ? 'Mostrar' : 'Ocultar';
+  $('eye').textContent = S.hide ? 'Mostrar' : 'Ocultar'; $('eye').setAttribute('aria-pressed', S.hide); $('eye').title = S.hide ? 'Mostrar saldos' : 'Ocultar saldos';
   $('nav').innerHTML = TABS.map((n,i) =>
     `<button data-n="${i}" class="${i === tab ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="${ICON[i]}"/></svg>${n}</button>`).join('');
   requestAnimationFrame(() => { try { mountCharts(); } catch {} });
@@ -1520,7 +1868,7 @@ $('out').onclick = e => {
   const hit = e.target.closest('[data-n],[data-r],[data-t],[data-d],[data-f],[data-w],[data-wa],[data-wd],[data-we],[data-fav],[data-alert],[data-sort],[data-dismiss],[data-hf],[data-hmore],[data-copy],[data-delalert],[data-act],[data-mfav],[data-msort],[data-setbtn],[data-mopen],[data-mrange],[data-mmode],[data-crange]');
   const { r, t, d, f, w, wa, wd, we, n, fav, alert, sort, dismiss, hf, hmore, copy, delalert, act, mfav, msort, setbtn, value, mopen, mrange, mmode, crange } =
     (hit && $('out').contains(hit) ? hit.dataset : {}) || {};
-  if (crange != null) { S.chRange = crange; save(); render(true); return; }
+  if (crange != null) { S.chRange = crange; save(); render(true); loadChainHistory(crange); return; }
   if (n != null) { tab = +n; q = ''; filter = ''; if (tab !== TAB.precios) { mktDetail = null; clearInterval(mktTimer); } render(); scrollTo(0,0); if (tab === TAB.historial && !HIST) loadHistory(); if (tab === TAB.precios) loadMarket(); return; }
   if (hf != null) { histFilter = hf; render(); return; }
   if (hmore != null) { loadHistory(true); return; }
@@ -1529,6 +1877,7 @@ $('out').onclick = e => {
   else if (delalert != null) delete S.alerts[delalert];
   else if (act === 'resetorder') S.order = [];
   else if (act === 'mktretry') { loadMarket(true); return; }
+  else if (act === 'histretry') { loadChainHistory(S.chRange, true); return; }
   else if (act === 'mktmore') { loadMarket(false, true); return; }
   else if (act === 'mktback') { mktDetail = null; clearInterval(mktTimer); }
   else if (mrange != null) { mktRange = +mrange; loadDetail(mktDetail); return; }
@@ -1587,7 +1936,7 @@ $('out').addEventListener('change', async e => {
     try { const x = JSON.parse(await e.target.files[0].text());
       if (!Array.isArray(x.wallets) || !x.wallets.every(w => checkInput(w.address).ok)) throw 0;
       S.wallets = x.wallets.map(w => ({ address:w.address, label:String(w.label), counting:w.counting }));
-      for (const k of ['ms','goal','order','favs','alerts','compact','sort','widgets','hiddenBlocks','density','currency','refreshSec','hideDefault','target','theme','mktFavs','chRange'])
+      for (const k of ['ms','goal','order','favs','alerts','compact','sort','widgets','hiddenBlocks','density','currency','refreshSec','hideDefault','hide','target','theme','mktFavs','chRange'])
         if (x[k] != null) S[k] = x[k];
       save(); location.reload(); return;
     } catch { alert('La copia no es válida.'); return; }
@@ -1607,6 +1956,8 @@ $('out').onpointermove = e => {
   if (xh) { xh.setAttribute('x1', p.px); xh.setAttribute('x2', p.px); xh.setAttribute('opacity', '.7'); }
   if (xd) { xd.setAttribute('cx', p.px); xd.setAttribute('cy', p.py); xd.setAttribute('opacity', '1'); }
 };
+$('eye').onclick = () => { S.hide = !S.hide; save(); render(true); };
+$('ref').onclick = () => refresh();
 $('nav').onclick = e => { const n = e.target.closest('button')?.dataset.n; if (n != null) { tab = +n; q = ''; filter = ''; render(); scrollTo(0,0); if (tab === TAB.historial && !HIST) loadHistory(); if (tab === TAB.precios) loadMarket(); } };
 const down = (name, text) => { const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text])); a.download = name; a.click(); };

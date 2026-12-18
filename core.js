@@ -361,3 +361,99 @@ export function lwCandles(list, now = Date.now()) {
   }
   return [...seen.values()].sort((a, b) => a.time - b.time);
 }
+
+// ---------- Gráfica desde la blockchain (v27) ----------
+// La gráfica principal ya no nace con la app: se reconstruye el patrimonio
+// en instantes pasados con saldos históricos on-chain (archivo RPC por
+// bloque, transacciones Solana/Bitcoin) y precios históricos verificables
+// (DefiLlama). Aquí va la matemática pura y testeable; la red vive en la
+// interfaz. Nunca se inventa un punto: saldo o precio sin fuente = hueco
+// declarado en la cobertura, no un cero ni un relleno.
+export const HIST_SPEC = {
+  '1h': { step: 300e3, points: 13, period: '5m' },
+  '1d': { step: 3600e3, points: 25, period: '1h' },
+  '1s': { step: 21600e3, points: 29, period: '6h' },
+  '1m': { step: 86400e3, points: 31, period: '1d' },
+  '1a': { step: 604800e3, points: 53, period: '1w' },
+  // Máx: semanal el último año y mensual hasta 10 años atrás; precios
+  // semanales de DefiLlama para todo el tramo.
+  max: { step: 604800e3, points: 53, period: '1w', span: 530 },
+};
+export function histGrid(range, now = Date.now()) {
+  const spec = HIST_SPEC[range] || HIST_SPEC.max;
+  const times = [];
+  for (let i = spec.points - 1; i >= 0; i--) times.push(now - i * spec.step);
+  if (range === 'max') {
+    for (let m = 13; m <= 120; m++) times.push(now - m * 2592000e3);
+  }
+  return [...new Set(times)].sort((a, b) => a - b);
+}
+// Precio histórico más cercano sin pasarse de tolerancia: el último precio
+// conocido en o antes de t (o el primero posterior si está muy cerca).
+export function priceAt(series, t, tol) {
+  const list = (series || []).filter(p => p && p.t > 0 && p.p > 0).sort((a, b) => a.t - b.t);
+  if (!list.length) return null;
+  let prev = null;
+  for (const p of list) { if (p.t <= t) prev = p; else break; }
+  if (prev && t - prev.t <= tol) return prev.p;
+  const next = list.find(p => p.t > t);
+  if (next && next.t - t <= tol / 2) return next.p;
+  return null;
+}
+// Línea de tiempo de cantidad desde deltas de transacciones: se parte del
+// saldo actual y se camina hacia atrás restando cada movimiento, así la
+// cantidad en cualquier instante pasado sale de la blockchain.
+export function qtyTimeline(currentQty, deltas) {
+  const list = [...(deltas || [])].filter(d => d && d.t > 0 && isFinite(d.delta))
+    .sort((a, b) => b.t - a.t);
+  const changes = []; let q = currentQty;
+  for (const d of list) { changes.push({ t: d.t, before: q - d.delta, after: q }); q -= d.delta; }
+  return { startQty: q, changes: changes.reverse() };
+}
+export function qtyAt(timeline, t) {
+  if (!timeline) return null;
+  let q = timeline.startQty;
+  for (const c of timeline.changes) { if (c.t <= t) q = c.after; else break; }
+  return q;
+}
+// Serie reconstruida: times × holdings. balances: Map clave -> [cantidad|null]
+// alineado con times; prices: Map clave -> [{t,p}]. Un holding sin saldo o
+// sin precio en un instante no aporta ese instante (no se inventa) y baja
+// la cobertura. El último punto es el patrimonio real leído ahora.
+export function buildHistSeries(times, holdings, balances, prices, currentTotal, now = Date.now()) {
+  const list = [...(times || [])].filter(t => t > 0 && t <= now).sort((a, b) => a - b);
+  const step = list.length > 1 ? Math.max(...list.slice(1).map((t, i) => t - list[i])) : 86400e3;
+  const tol = Math.max(step * 1.6, 3600e3);
+  const pts = [], missing = new Set();
+  let coveredNow = 0;
+  for (const h of holdings || []) {
+    const bal = balances?.get(h.key), px = prices?.get(h.key);
+    const lastBal = bal ? [...bal].reverse().find(v => v != null) : null, lastPx = px?.length ? priceAt(px, now, Math.max(tol, 86400e3)) : null;
+    if (lastBal != null && lastPx != null) coveredNow += h.valueNow || 0;
+    else missing.add(h.symbol || h.key);
+  }
+  for (let i = 0; i < list.length; i++) {
+    let v = 0, any = false;
+    for (const h of holdings || []) {
+      const q = balances?.get(h.key)?.[i];
+      if (q == null || !(q >= 0)) continue;
+      if (q === 0) { any = true; continue; }
+      const p = priceAt(prices?.get(h.key), list[i], tol);
+      if (p == null) continue;
+      v += q * p; any = true;
+    }
+    if (any) pts.push({ t: list[i], v, chain: true });
+  }
+  // Fuera el tramo inicial todo a cero solo si después hay patrimonio: la
+  // wallet aún no existía; se conserva un cero de arranque honesto.
+  const firstNonZero = pts.findIndex(p => p.v > 0);
+  const trimmed = firstNonZero > 0 ? pts.slice(firstNonZero - 1) : pts;
+  if (currentTotal > 0) {
+    const last = trimmed.at(-1);
+    if (last && now - last.t < 60000) { last.v = currentTotal; last.t = now; last.live = true; }
+    else trimmed.push({ t: now, v: currentTotal, live: true });
+  }
+  const coverage = currentTotal > 0 ? Math.min(1, coveredNow / currentTotal) : 0;
+  return { pts: trimmed, coverage, missing: [...missing],
+    from: trimmed[0]?.t ?? null, partial: coverage < 0.995 || missing.size > 0 };
+}

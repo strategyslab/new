@@ -100,3 +100,20 @@ con sync completa. Detalle y limitaciones en `docs/ESTADO-Y-VALIDACION.md`.
   compactos. Contratos Cronos corregidos: USDC de Circle en Cronos y VVS.
 - Capturas de presentación con la wallet pública vitalik.eth en
   `workspace/qa-reserve-vitalik/` (solo QA, no es wallet por defecto).
+
+## Reserve v27 — gráfica desde la blockchain y ojo de privacidad
+
+- La gráfica principal se reconstruye desde la blockchain, no desde la
+  creación de la app: saldos históricos por bloque (archivo RPC en lote,
+  con fallbacks), posiciones DeFi históricas donde hay lectura por bloque
+  (Morpho, Aave v4, staking Monad/Sonic), Solana y Bitcoin por sus
+  transacciones, y precios históricos de DefiLlama, sin claves. Rangos
+  1H/1D/1S/1M/1A/Máx (Máx: semanal el último año y mensual hasta 10 años).
+  Lo que una fuente no da se declara como cobertura parcial en la propia
+  gráfica; nunca se inventan puntos ni se disfraza la serie local de
+  blockchain (solo se muestra, etiquetada, mientras se reconstruye).
+  Caché prudente por rango en el dispositivo.
+- Ojo de privacidad arreglado: el botón no tenía manejador. Al ocultar se
+  tapan todos los saldos e importes en todas las pestañas y en la gráfica
+  (línea visible sin valores), persiste entre pestañas y recargas, y al
+  mostrar vuelven.
