@@ -108,10 +108,10 @@ test('widget BTC/ETH: completo y lo que falta en activo y $', () => {
 test('Cronos Earn: LCRO/VVS contabilizan, VRB visible sin precio inventado', () => {
   const r = aggregate(W([], [], { known: [
     { chainId:25, contract:'0x9fae23a2700feecd5b93e43fdbc03c76aa7c08a6', symbol:'LCRO', decimals:18, amount:'5000000000000000000', via:'Earn · Veno (staking CRO)' },
-    { chainId:25, contract:'0x2d03bece6747adc00e1a131bbaa1469c15fd11e03', symbol:'VVS', decimals:18, amount:'70000000000000000000000', via:'VVS Finance' },
+    { chainId:25, contract:'0x2d03bece6747adc00e1a131bba1469c15fd11e03', symbol:'VVS', decimals:18, amount:'70000000000000000000000', via:'VVS Finance' },
     { chainId:25, contract:'0x21179329c1dcfd36ffe0862cca2c7e85538cca07', symbol:'VRB', decimals:18, amount:'480000000000000000000000', via:'Veno · Boost' },
   ]}), { '25:0x9fae23a2700feecd5b93e43fdbc03c76aa7c08a6':0.0451,
-         '25:0x2d03bece6747adc00e1a131bbaa1469c15fd11e03':5.57e-7 });
+         '25:0x2d03bece6747adc00e1a131bba1469c15fd11e03':5.57e-7 });
   const by = Object.fromEntries(r.assets.map(a => [a.symbol, a]));
   assert.ok(Math.abs(by.LCRO.value - 0.2255) < 1e-9); assert.equal(by.LCRO.cat, 'Criptomonedas');
   assert.ok(by.VVS.value > 0.038 && by.VVS.value < 0.04);
@@ -124,11 +124,11 @@ test('Cronos: CRO/LCRO/VVS contabilizan, VRB sin valorar visible', () => {
   const r = aggregate(W([
     { chainId:25, contract:'0x0000000000000000000000000000000000000000', symbol:'CRO', decimals:18, amount:'8673554424973660368' },
     { chainId:25, contract:'0x9fae23a2700feecd5b93e43fdbc03c76aa7c08a6', symbol:'LCRO', decimals:18, amount:'5000000000000000000', via:'Earn · Veno (staking CRO)' },
-    { chainId:25, contract:'0x2d03bece6747adc00e1a131bbaa1469c15fd11e03', symbol:'VVS', decimals:18, amount:'70000000000000000000000', via:'VVS Finance' },
+    { chainId:25, contract:'0x2d03bece6747adc00e1a131bba1469c15fd11e03', symbol:'VVS', decimals:18, amount:'70000000000000000000000', via:'VVS Finance' },
     { chainId:25, contract:'0x21179329c1dcfd36ffe0862cca2c7e85538cca07', symbol:'VRB', decimals:18, amount:'480000000000000000000000', via:'Veno · Boost' },
   ]), { '25:0x0000000000000000000000000000000000000000':0.0352,
         '25:0x9fae23a2700feecd5b93e43fdbc03c76aa7c08a6':0.0457,
-        '25:0x2d03bece6747adc00e1a131bbaa1469c15fd11e03':5.58687e-7 });
+        '25:0x2d03bece6747adc00e1a131bba1469c15fd11e03':5.58687e-7 });
   const v = Object.fromEntries(r.assets.map(a => [a.symbol, a]));
   assert.ok(Math.abs(v.CRO.value - 8.67355442497366*0.0352) < 1e-9);
   assert.ok(Math.abs(v.LCRO.value - 5*0.0457) < 1e-9 && v.LCRO.cat === 'Criptomonedas');
@@ -166,9 +166,11 @@ test('lecturas por minuto: descarta desplome parcial, conserva completa', () => 
   r = recordReading(r, 13, 125000, 's', true);
   assert.deepEqual(r.map(x => x.v), [10,13]);
 });
-test('gráfica: total parcial desplomado no dibuja cliff', () => {
+test('gráfica: el último punto es siempre el patrimonio real mostrado', () => {
   const s = chartSeries([{t:60000,v:10},{t:120000,v:11}], 2, 180000);
-  assert.deepEqual(s.pts.map(p => p.v), [10,11]);
+  assert.deepEqual(s.pts.map(p => p.v), [10,11,2]);
+  const s2 = chartSeries([{t:60000,v:100}], 14.82, 120000);
+  assert.equal(s2.pts.at(-1).v, 14.82);
 });
 
 test('mercado: normaliza CoinGecko sin inventar datos', async () => {
@@ -262,4 +264,48 @@ test('v25 gráfica: rangos recortan sin inventar, ancla real, cambio del rango',
   assert.ok(html.includes('data-crange') && html.includes('lightweight-charts.js')
     && html.includes('family=Inter') && html.includes('--base:#fff') && html.includes('--base:#000')
     && html.includes('TradingView Lightweight Charts'));
+});
+
+test('v26 gráfica robusta: sanea duplicados/NaN/futuros, velas válidas, fallback', async () => {
+  const { lwData, lwCandles } = await import('../core.js');
+  const now = 10 * 86400e3;
+  const d = lwData([
+    {t:now-2000,v:10},{t:now-2000,v:11},{t:now-1000,v:NaN},{t:now+9999999,v:99},
+    {t:now,v:12},{t:0,v:5},{t:now-3000,v:-1},null,{t:now-1500,v:Infinity},
+  ], now);
+  assert.deepEqual(d.map(p => p.value), [11,12]);
+  assert.ok(d[0].time < d[1].time);
+  const many = lwData(Array.from({length:5000},(_,i)=>({t:now-(5000-i)*60000,v:i})), now);
+  assert.ok(many.length <= 2000 && many.at(-1).value === 4999);
+  const c = lwCandles([
+    {t:now-2000,o:10,h:9,l:12,c:11},{t:now-2000,o:10,h:13,l:9,c:12},
+    {t:now-1000,o:0,h:1,l:1,c:1},{t:now+9999999,o:1,h:2,l:1,c:2},
+  ], now);
+  assert.equal(c.length, 1);
+  assert.ok(c[0].high >= Math.max(c[0].open, c[0].close) && c[0].low <= Math.min(c[0].open, c[0].close));
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+  assert.ok(html.includes('chartFallback') && html.includes('ensureLw')
+    && html.includes('lightweight-charts.js?v=26') && html.includes('Ver desde la creación'));
+  assert.ok(sw.includes('reserva-shell-v26') && sw.includes('if (r.ok)'));
+});
+
+test('v26 sintaxis del módulo principal y sin tarjeta Redes soportadas', async () => {
+  const { readFileSync } = await import('node:fs');
+  const vm = await import('node:vm');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const m = html.match(/<script type="module">([\s\S]*)<\/script>/);
+  assert.ok(m);
+  new vm.Script(m[1].replace(/^import.*$/gm, ''));
+  assert.ok(!html.includes('Redes soportadas') && !html.includes('netCard'));
+});
+
+test('v26 sin acento, sin logos/redes en tarjetas, ajustes móvil', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(!html.includes('Color de acento'));
+  assert.ok(!html.includes("bars('Por red'"));
+  assert.ok(!html.includes('<em title="${NET[c]'));
+  assert.ok(html.includes('Ajustes móvil compactos'));
 });

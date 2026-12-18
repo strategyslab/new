@@ -10,7 +10,7 @@ export const DEFAULT_MILESTONES = [1,5,10,25,50,100,250,500,750,1000,2500,3750,5
 // Clasificar SOLO por contrato+red+emisor; nunca por símbolo.
 const V = (cat, issuer, list) => list.trim().split(/\s+/).map(k => [k.toLowerCase(), { cat, issuer }]);
 export const VERIFIED = Object.fromEntries([
-  ...V('Stablecoins','Circle', `${SOL}:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v 1:0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48 8453:0x833589fcd6edb6e08f4c7c32d4f71b54bda02913 42161:0xaf88d065e77c8cc2239327c5edb3a432268e5831 10:0x0b2c639c533813f4aa9d7837caf62653d097ff85 137:0x3c499c542cef5e3811e1192ce70d8cc03d5c3359 56:0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d 143:0x754704bc059f8c67012fed69bc8a327a5aafb603 146:0x29219dd400f2bf60e5a23d13be72b486d4038894 25:0xaf88d065e77c8cc2239327c5edb3a432268e5831`),
+  ...V('Stablecoins','Circle', `${SOL}:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v 1:0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48 8453:0x833589fcd6edb6e08f4c7c32d4f71b54bda02913 42161:0xaf88d065e77c8cc2239327c5edb3a432268e5831 10:0x0b2c639c533813f4aa9d7837caf62653d097ff85 137:0x3c499c542cef5e3811e1192ce70d8cc03d5c3359 56:0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d 143:0x754704bc059f8c67012fed69bc8a327a5aafb603 146:0x29219dd400f2bf60e5a23d13be72b486d4038894 25:0x3d7f2c478aafdb65542bcb44bceec05849999d2d`),
   ...V('Stablecoins','Tether', `1:0xdac17f958d2ee523a2206206994597c13d831ec7 42161:0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9 10:0x94b008aa00579c1307b0ef2c499ad98a8ce58e58 56:0x55d398326f99059ff775485246999027b3197955 137:0xc2132d05d31c914a87c6611c10748aeb04b58e8f`),
   ...V('Stablecoins','Circle EURC', '480:0x1c60ba0a0ed1019e8eb035e6daf4155a5ce2380b'),
   ...V('Stablecoins','Ripio', '480:0x0dc4f92879b7670e5f4e4e6e3c801d229129d90d'),
@@ -31,7 +31,7 @@ export const VERIFIED = Object.fromEntries([
   ...V('Acciones tokenizadas','Coinbase Tokenized Equities', '8453:0xb20000000000000000000016e38fd364d271ba28 8453:0xb200000000000000000000c2e324d24d7eecd1fb'),
   // Cronos: Earn/staking líquido y DeFi verificados on-chain (Blockscout + RPC).
   ...V('Criptomonedas','Veno Finance', '25:0x9fae23a2700feecd5b93e43fdbc03c76aa7c08a6 25:0x21179329c1dcfd36ffE0862cca2c7e85538cca07 25:0xb4be51216f4926ab09ddf4e64bc20f499fd6ca95'),
-  ...V('Criptomonedas','VVS Finance', '25:0x2d03bece6747adc00e1a131bbaa1469c15fd11e03'),
+  ...V('Criptomonedas','VVS Finance', '25:0x2d03bece6747adc00e1a131bba1469c15fd11e03'),
 ]);
 
 // Equivalencia económica verificada (mismo activo, otra red/forma).
@@ -184,7 +184,7 @@ export function chartSeries(snaps, current, now = Date.now(), acceptDrop = false
     if (!prev || x.t >= prev.t) byMin.set(m, { t: x.t, v: x.v });
   }
   const pts = [...byMin.values()].sort((a,b) => a.t - b.t);
-  if (current > 0 && !(pts.length && !acceptDrop && current < pts.at(-1).v * 0.5)) {
+  if (current > 0) { // el último punto es SIEMPRE el patrimonio real leído ahora
     const m = Math.floor(now / 60000) * 60000, last = pts.at(-1);
     if (last && Math.floor(last.t / 60000) * 60000 === m) last.v = current, last.t = now, last.live = true;
     else if (!last || Math.abs(last.v - current) > 1e-9 || now - last.t >= 60000)
@@ -325,4 +325,39 @@ export function rangeChange(pts) {
   if (!pts || pts.length < 2) return { change: 0, pct: 0 };
   const d = pts.at(-1).v - pts[0].v;
   return { change: d, pct: pts[0].v ? d / pts[0].v * 100 : 0 };
+}
+
+// Datos para Lightweight Charts: la librería exige tiempos en segundos,
+// estrictamente ascendentes y sin duplicados, y valores finitos. Una sola
+// lectura corrupta (NaN, duplicada, futura) hacía fallar setData y dejaba
+// la gráfica en blanco. Se sanea aquí, testeable, sin inventar puntos.
+export function lwData(pts, now = Date.now()) {
+  const seen = new Map();
+  for (const x of pts || []) {
+    if (!x) continue;
+    const t = Math.floor(+x.t / 1000), v = +x.v;
+    if (!(t > 0) || !isFinite(v) || v < 0 || t * 1000 > now + 120000) continue;
+    seen.set(t, v);
+  }
+  let out = [...seen.entries()].sort((a, b) => a[0] - b[0])
+    .map(([time, value]) => ({ time, value }));
+  if (out.length > 2000) { // muestreo uniforme conservando primero/último
+    const step = (out.length - 1) / 1999, keep = [];
+    for (let i = 0; i < 2000; i++) keep.push(out[Math.round(i * step)]);
+    out = [...new Map(keep.map(p => [p.time, p])).values()];
+  }
+  return out;
+}
+export function lwCandles(list, now = Date.now()) {
+  const seen = new Map();
+  for (const c of list || []) {
+    if (!c) continue;
+    const time = Math.floor(+c.t / 1000);
+    const [open, high, low, close] = [+c.o, +c.h, +c.l, +c.c];
+    if (!(time > 0) || time * 1000 > now + 120000) continue;
+    if (![open, high, low, close].every(v => isFinite(v) && v > 0)) continue;
+    seen.set(time, { time, open, high: Math.max(high, open, close),
+      low: Math.min(low, open, close), close });
+  }
+  return [...seen.values()].sort((a, b) => a.time - b.time);
 }

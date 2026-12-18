@@ -88,3 +88,15 @@ con sync completa. Detalle y limitaciones en `docs/ESTADO-Y-VALIDACION.md`.
 - Fuente: Inter (SIL Open Font License 1.1) vía Google Fonts.
 - Interfaz: modo claro blanco puro, modo oscuro negro puro, cristal
   transparente personalizable en Ajustes (tema, acento, densidad).
+
+## Reserve v26 — gráfica fiable y limpieza
+
+- Gráfica principal y de detalle con saneado de datos (sin duplicados, NaN ni
+  futuros), aislamiento de errores y dibujo SVG de reserva si la librería no
+  carga; el último punto es siempre el patrimonio real leído.
+- Service worker v26: solo cachea respuestas correctas; scripts con versión.
+- Sin tarjeta «Redes soportadas», sin logos de red en las tarjetas de activos
+  (se agrupan entre redes), sin personalización de colores; Ajustes móvil
+  compactos. Contratos Cronos corregidos: USDC de Circle en Cronos y VVS.
+- Capturas de presentación con la wallet pública vitalik.eth en
+  `workspace/qa-reserve-vitalik/` (solo QA, no es wallet por defecto).
