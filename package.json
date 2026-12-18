@@ -1,0 +1,12 @@
+{
+  "name": "wallet",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Wallet — visualización Web3 multichain de solo lectura: saldos, DeFi, coste, hitos y distribución. Solo direcciones públicas.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": { "node": ">=18" }
+}
