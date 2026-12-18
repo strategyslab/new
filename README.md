@@ -78,3 +78,13 @@ con sync completa. Detalle y limitaciones en `docs/ESTADO-Y-VALIDACION.md`.
 - `lib/core.ts` — núcleo puro de integridad (clasificación, coste, hitos, sync).
 - `lib/server/` — fuentes de datos e indexador Transfer.
 - `tests/`, `e2e/` — Vitest y Playwright.
+
+## Reserve v25 — recursos y licencias
+
+- Gráficas: TradingView Lightweight Charts™ 4.2.3 vendorizada en
+  `lightweight-charts.js` (Apache License 2.0, atribución visible en la app).
+  Gráfica principal con selección de tiempo 1H/1D/1S/1M/1A/Máx sobre la
+  serie real por minuto; detalle de precios en línea/velas con volumen.
+- Fuente: Inter (SIL Open Font License 1.1) vía Google Fonts.
+- Interfaz: modo claro blanco puro, modo oscuro negro puro, cristal
+  transparente personalizable en Ajustes (tema, acento, densidad).

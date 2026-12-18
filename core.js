@@ -306,3 +306,23 @@ export function migrateTarget(t) {
   }
   return out;
 }
+
+// Rangos de la gráfica principal. filterRange no inventa puntos: recorta la
+// serie real al rango y conserva el último punto anterior como ancla solo si
+// ya había lecturas antes del rango (para que la línea arranque en el borde
+// con un valor real, no interpolado).
+export const CHART_RANGES = [['1h','1H',3600e3],['1d','1D',86400e3],['1s','1S',604800e3],
+  ['1m','1M',2592000e3],['1a','1A',31536000e3],['max','Máx',Infinity]];
+export function filterRange(pts, range, now = Date.now()) {
+  const ms = (CHART_RANGES.find(r => r[0] === range) || CHART_RANGES.at(-1))[2];
+  const list = [...(pts || [])].filter(p => p && p.t > 0 && p.v >= 0).sort((a,b) => a.t - b.t);
+  if (!isFinite(ms)) return list;
+  const from = now - ms, inside = list.filter(p => p.t >= from);
+  const before = list.filter(p => p.t < from).at(-1);
+  return before && inside.length ? [{ ...before, t: from, anchor: true }, ...inside] : inside;
+}
+export function rangeChange(pts) {
+  if (!pts || pts.length < 2) return { change: 0, pct: 0 };
+  const d = pts.at(-1).v - pts[0].v;
+  return { change: d, pct: pts[0].v ? d / pts[0].v * 100 : 0 };
+}

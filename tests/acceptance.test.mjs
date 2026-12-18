@@ -243,3 +243,23 @@ test('v21 detalle: normaliza gráfica y velas sin inventar', async () => {
   assert.ok(html.includes('data-mopen') && html.includes('market_chart') && html.includes('/ohlc')
     && html.includes('simple/price') && html.includes('Cargar más activos') && html.includes('per_page='));
 });
+
+test('v25 gráfica: rangos recortan sin inventar, ancla real, cambio del rango', async () => {
+  const { filterRange, rangeChange, CHART_RANGES } = await import('../core.js');
+  assert.deepEqual(CHART_RANGES.map(r => r[1]), ['1H','1D','1S','1M','1A','Máx']);
+  const now = 10 * 86400e3;
+  const pts = [{t:1000,v:5},{t:now-7200e3,v:10},{t:now-1800e3,v:11},{t:now,v:12}];
+  const h = filterRange(pts, '1h', now);
+  assert.deepEqual(h.map(p => p.v), [10,11,12]); // ancla real de antes del rango
+  assert.equal(h[0].t, now - 3600e3);
+  assert.deepEqual(filterRange(pts, 'max', now).map(p => p.v), [5,10,11,12]);
+  assert.deepEqual(filterRange(pts, 'inventado', now).length, 4);
+  assert.equal(rangeChange(h).change, 2);
+  assert.ok(Math.abs(rangeChange(h).pct - 20) < 1e-9);
+  assert.deepEqual(rangeChange([{t:1,v:5}]), { change:0, pct:0 });
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('data-crange') && html.includes('lightweight-charts.js')
+    && html.includes('family=Inter') && html.includes('--base:#fff') && html.includes('--base:#000')
+    && html.includes('TradingView Lightweight Charts'));
+});

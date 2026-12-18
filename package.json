@@ -1,6 +1,6 @@
 {
   "name": "reserve",
-  "version": "24.0.0",
+  "version": "25.0.0",
   "private": true,
   "description": "Reserve — visualización Web3 de solo lectura (web + iOS con Capacitor/Xcode). Solo direcciones públicas.",
   "scripts": {
@@ -15,7 +15,7 @@
     "cap:sync": "npm run build:www && npx cap sync ios",
     "ios:add": "npm run build:www && npx cap add ios",
     "ios:open": "npm run cap:sync && npx cap open ios",
-    "ios:icons": "npx @capacitor/assets generate --ios --iconBackgroundColor '#070816' --iconBackgroundColorDark '#070816' --splashBackgroundColor '#070816' --splashBackgroundColorDark '#070816'"
+    "ios:icons": "npx @capacitor/assets generate --ios --iconBackgroundColor '#000000' --iconBackgroundColorDark '#000000' --splashBackgroundColor '#000000' --splashBackgroundColorDark '#000000'"
   },
   "engines": {
     "node": ">=20"

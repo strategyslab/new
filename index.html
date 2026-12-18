@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#06080f">
+<meta name="theme-color" content="#000000">
 <meta name="description" content="Reserve: visualización Web3 de solo lectura. Patrimonio, DeFi, distribución, hitos e historial de tus billeteras públicas.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon.svg">
 <title>Reserve</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--card:#ffffff0f;--line:#ffffff1a;--ink:#fff;--mut:#c3c7dcad;--acc:#8e8bff;--g1:#ffffff1c;--g2:#ffffff08;--g3:#ffffff0d;--bd:#ffffff1f;--hi:#ffffff38;--sh:#00000040;--base:#070816;--inner:#171a30;--track:#ffffff14;--gl:#ffffff12;--hov:#ffffff12;--on1:#ffffff38;--on2:#ffffff17;--h1a:#fff;--h1b:#c9cbff;--b1:#5b4bff99;--b2:#00b7ff66;--b3:#ff3d9a55;--b4:#00d6a044}
 :root[data-theme=light]{color-scheme:light;--card:#ffffff99;--line:#14162b1a;--ink:#14162b;--mut:#5b6078;--acc:#5a56e8;--g1:#ffffffd0;--g2:#ffffff70;--g3:#ffffff90;--bd:#ffffffd9;--hi:#fff;--sh:#3c3c8226;--base:#eceffb;--inner:#f4f5ff;--track:#14162b14;--gl:#14162b14;--hov:#ffffff90;--on1:#fffffff2;--on2:#ffffffa6;--h1a:#14162b;--h1b:#4f4bd6;--b1:#8b7bff88;--b2:#4cc6ff77;--b3:#ff8ac377;--b4:#6fe8c566}
@@ -406,8 +406,78 @@ nav button{gap:2px;font-size:9.5px;padding:7px 0}
 h1,h2,.brand,.set-head h1{font-family:"Fraunces",Georgia,serif;font-weight:600;letter-spacing:-.015em}
 .hero h1{font-weight:600}
 .brand small{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+
+/* v25 Rediseño: Inter, blanco/negro puros, cristal transparente, gráfica
+   profesional (TradingView Lightweight Charts, Apache 2.0) con selección
+   de tiempo integrada en el panel. */
+:root{color-scheme:dark;--base:#000;--ink:#fff;--mut:#a3a3ad;--acc:#c6a15b;
+ --card:#ffffff08;--g1:#ffffff0d;--g2:#ffffff05;--g3:#ffffff08;--bd:#ffffff1c;--line:#ffffff14;
+ --hi:#ffffff14;--sh:#00000066;--inner:#0a0a0a;--track:#ffffff14;--gl:#ffffff12;--hov:#ffffff0d;
+ --on1:#fff;--on2:#fff;--h1a:#fff;--h1b:#fff;
+ --b1:#c6a15b14;--b2:#ffffff08;--b3:#c6a15b0d;--b4:#ffffff05}
+:root[data-theme=light]{color-scheme:light;--base:#fff;--ink:#09090b;--mut:#5c5c66;--acc:#9a7b3f;
+ --card:#00000004;--g1:#ffffff99;--g2:#ffffff66;--g3:#ffffff80;--bd:#00000016;--line:#00000012;
+ --hi:#fff;--sh:#00000012;--inner:#fafafa;--track:#0000000a;--gl:#00000010;--hov:#00000006;
+ --on1:#09090b;--on2:#09090b;--h1a:#09090b;--h1b:#09090b;
+ --b1:#c6a15b1c;--b2:#00000006;--b3:#c6a15b12;--b4:#00000004}
+:root[data-accent=azul]{--acc:#2f7bff}:root[data-accent=verde]{--acc:#0a9d6e}
+:root[data-accent=rosa]{--acc:#e5488c}:root[data-accent=dorado],:root[data-accent=violeta]{--acc:#c6a15b}
+body{font:400 14px/1.5 "Inter",-apple-system,system-ui,sans-serif;letter-spacing:-.011em;background:var(--base)}
+body::before{inset:0;animation:none;background:
+ radial-gradient(55% 34% at 50% -6%,var(--b1),transparent 70%),
+ radial-gradient(40% 30% at 96% 108%,var(--b3),transparent 70%),var(--base)}
+h1,h2,.brand,.set-head h1{font-family:"Inter",-apple-system,system-ui,sans-serif}
+h1{font-weight:750;letter-spacing:-.032em}
+h2{font-weight:650;letter-spacing:-.018em}
+.brand{font-weight:700;letter-spacing:-.025em}
+.brand small{font-family:"Inter",system-ui,sans-serif;font-weight:500}
+.card,.hero,nav,.seg{background:linear-gradient(160deg,var(--g1),var(--g2) 55%,var(--g3));
+ -webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);
+ border:1px solid var(--bd);border-radius:20px;
+ box-shadow:inset 0 1px 0 var(--hi),0 1px 2px var(--sh),0 16px 40px -18px var(--sh)}
+.hero{border-radius:24px;padding:22px 22px 14px}
+.hero::after{display:none}
+:root[data-theme=light] .hero{background:linear-gradient(160deg,#ffffffcc,#ffffff80);
+ color:var(--ink);border:1px solid var(--bd);box-shadow:inset 0 1px 0 #fff,0 24px 48px -20px #00000026}
+:root[data-theme=light] .hero h1{color:var(--ink)}
+:root[data-theme=light] .hero small,:root[data-theme=light] .hero .split,
+:root[data-theme=light] .hero .m,:root[data-theme=light] .hero .axis{color:var(--mut)}
+:root[data-theme=light] .hero .split b{color:var(--ink)}
+.hero small{font-size:12px;font-weight:550;letter-spacing:.01em;color:var(--mut)}
+.hero h1{font-size:clamp(30px,6vw,40px);margin:3px 0 6px;background:none;color:var(--ink)}
+.split{font-size:12.5px;color:var(--mut)}.split b{color:var(--ink);font-weight:650}
+nav .on,.seg .on,.segctl button.on{background:var(--ink);color:var(--base);box-shadow:none}
+:root[data-theme=light] nav .on,:root[data-theme=light] .seg .on{color:#fff}
+button,input,select{border:1px solid var(--line)}
+button{background:var(--card)}
+button:hover{background:var(--hov)}
+.pill{background:var(--card);border:1px solid var(--line)}
+.donut{box-shadow:none}.donut span{background:var(--base)}
+.set .group .gi{background:var(--ink);color:var(--base);box-shadow:none}
+.switch input:checked+.tr{background:var(--ink)}
+.meter{background:var(--track)}
+.dgrid div{background:var(--card);border:1px solid var(--line)}
+/* Gráfica + selección de tiempo, mismo color que el panel */
+.chwrap{margin-top:6px}
+.crange{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--track);
+ border:1px solid var(--line);width:fit-content;max-width:100%}
+.crange button{border:0;background:none;color:var(--mut);min-height:30px;padding:4px 13px;
+ font-size:12px;font-weight:600;border-radius:999px;box-shadow:none}
+.crange button:hover{background:var(--hov);color:var(--ink)}
+.crange button.on{background:var(--ink);color:var(--base)}
+:root[data-theme=light] .crange button.on{color:#fff}
+.chbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0 2px}
+.lw{width:100%;height:252px;position:relative}
+.lw.trade{height:330px}
+.chcredit{font-size:10px;color:var(--mut);opacity:.75;text-align:right;margin-top:2px}
+.chcredit a{color:inherit}
+.chtip{min-height:17px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.chhead{font-size:13.5px;font-weight:600}
+.axis{font-size:11px;color:var(--mut)}
+@media(max-width:620px){.hero{padding:18px 16px 12px}.lw{height:226px}.lw.trade{height:292px}
+ .crange button{padding:4px 10px}.hero h1{font-size:clamp(28px,8vw,34px)}}
 </style></head><body>
-<span class="ver">v24</span>
+<span class="ver">v25</span>
 <nav id="nav"></nav>
 <div class="page">
   <div class="r"><span class="brand"><span class="mark"><img src="icon.svg" alt=""></span><span>Reserve<small>Visualización Web3 · solo lectura</small></span></span><span class="pill" id="st" role="status">Pendiente</span>
@@ -419,11 +489,12 @@ h1,h2,.brand,.set-head h1{font-family:"Fraunces",Georgia,serif;font-weight:600;l
     <p id="err" role="alert"></p>
   </div>
 </div>
+<script src="lightweight-charts.js"></script>
 <script type="module">
-import { normalizeMarket, sortMarket, normalizeChart, normalizeOhlc, migrateTarget, ZERO, SOL, BTC_CHAIN, DEFAULT_MILESTONES, checkInput, aggregate, milestones, referenceCost, shouldSnapshot, trackYield, applyOrder, chartSeries, recordReading, widgetInfo, classifyMove, dedupeHistory, blockscoutPrice } from './core.js';
+import { normalizeMarket, sortMarket, normalizeChart, normalizeOhlc, migrateTarget, ZERO, SOL, BTC_CHAIN, DEFAULT_MILESTONES, checkInput, aggregate, milestones, referenceCost, shouldSnapshot, trackYield, applyOrder, chartSeries, recordReading, widgetInfo, classifyMove, dedupeHistory, blockscoutPrice, CHART_RANGES, filterRange, rangeChange } from './core.js';
 import { LOGOS } from './logos.js';
 const $ = id => document.getElementById(id), K = 'reserva-v1';
-let S = { theme:'light', wallets:[], prices:{}, snaps:[], readings:[], done:{}, ms:[...DEFAULT_MILESTONES], hide:false, goal:15000, order:[], favs:[], alerts:{}, compact:false, sort:'valor', hiddenBlocks:[], accent:'violeta', density:'comoda', currency:'USD', refreshSec:120, hideDefault:false, mktFavs:[], market:null, target:{BTC:20,oro:20,acciones:20,stable:20,meme:20} };
+let S = { theme:'light', wallets:[], prices:{}, snaps:[], readings:[], done:{}, ms:[...DEFAULT_MILESTONES], hide:false, goal:15000, order:[], favs:[], alerts:{}, compact:false, sort:'valor', hiddenBlocks:[], accent:'dorado', density:'comoda', currency:'USD', refreshSec:120, hideDefault:false, mktFavs:[], market:null, chRange:'max', target:{BTC:20,oro:20,acciones:20,stable:20,meme:20} };
 try { Object.assign(S, JSON.parse(localStorage.getItem(K))); } catch {}
 if (!Array.isArray(S.ms) || !S.ms.length) S.ms = [...DEFAULT_MILESTONES];
 if (S.hideDefault) S.hide = true;
@@ -789,51 +860,118 @@ function smoothPath(pts){
   }
   return d;
 }
+
+let mainData = [], tradeData = null, lwCharts = [];
+const RANGE_NAME = { '1h':'última hora', '1d':'últimas 24 h', '1s':'última semana',
+  '1m':'último mes', '1a':'último año', max:'desde la creación' };
 function chart(current){
   if (wal) return '<p class="m">La evolución se muestra para el conjunto de tus wallets.</p>';
-  // Sin selector de tiempo: desde la creación, un punto por minuto de
-  // lecturas reales + punto vivo. Ejes con valores, rejilla, máx/mín y
-  // crosshair con hora y valor. Sin ceros artificiales ni desplomes falsos.
-  const { pts: p, change: d, pct, since } = chartSeries([...S.snaps, ...(S.readings || [])].filter(x => x.sig === sig()), current, Date.now(), shouldSnapshot(S.diag || {}));
-  pts = [];
-  if (p.length < 2) return '<div class="empty"><svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path d="M0 150C200 120 350 170 520 110S820 90 1000 50" fill="none" stroke="var(--gl)" stroke-width="3" stroke-dasharray="8 10" vector-effect="non-scaling-stroke"/></svg><span>Desde la creación: un punto por minuto con cada actualización</span></div>';
-  const W = 1000, H = 260, PL = 10, PR = 16, PT = 18, PB = 12;
-  const v = p.map(x => x.v), mn = Math.min(...v), mx = Math.max(...v);
-  const padv = (mx - mn) * .18 || mx * .02 || 1, lo = Math.max(0, mn - padv), hi = mx + padv;
-  const t0 = p[0].t, span = p.at(-1).t - t0 || 1, up = d >= 0;
-  const c1 = up ? '#2ed5a0' : '#ff6b7a', c2 = up ? '#00d6ff' : '#ff9a3d';
-  const X = t => PL + (t - t0) / span * (W - PL - PR);
-  const Y = val => PT + (1 - (val - lo) / (hi - lo)) * (H - PT - PB);
-  pts = p.map(x => ({ ...x, x:(x.t - t0) / span, px:X(x.t), py:Y(x.v) }));
-  const line = smoothPath(pts.map(x => [x.px, x.py]));
-  const area = line + ` L${X(p.at(-1).t).toFixed(1)} ${H-PB} L${X(t0).toFixed(1)} ${H-PB} Z`;
-  const iMx = v.indexOf(mx), iMn = v.indexOf(mn);
-  const grid = [0,.5,1].map(f => { const val = lo + (hi-lo)*f, y = Y(val);
-    return `<line x1="${PL}" x2="${W-PR}" y1="${y}" y2="${y}" style="stroke:var(--gl)" stroke-dasharray="2 7" vector-effect="non-scaling-stroke"/>`; }).join('');
-  const realDots = pts.length <= 40 ? pts.map(x => `<circle cx="${x.px}" cy="${x.py}" r="3" fill="var(--bg,#0b0e1a)" stroke="${c1}" stroke-width="1.8"/>`).join('') : '';
-  const when = t => new Date(t).toLocaleString('es-ES', span > 1728e5 ? { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' } : { hour:'2-digit', minute:'2-digit' });
-  const dot = (i,c) => `<circle cx="${pts[i].px}" cy="${pts[i].py}" r="4.5" fill="${c}" stroke="#fff" stroke-width="2"/>`;
-  return `<div class="chhead"><span style="color:${c1}">${S.hide ? '' : (up ? '▲ +' : '▼ −') + usd(Math.abs(d)) + ' (' + Math.abs(pct).toFixed(2).replace('.',',') + ' %)'}</span><small class="in">desde la creación · ${p.length} puntos</small></div>
-  <div class="m chtip" id="tip">Toca la gráfica para ver hora y valor</div>
-  <div class="ch"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Evolución del patrimonio desde la creación">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c1}" stop-opacity=".32"/><stop offset="1" stop-color="${c2}" stop-opacity="0"/></linearGradient>
-  <linearGradient id="gl2" x1="0" y1="0" x2="1" y2="0"><stop stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
-  ${grid}<path d="${area}" fill="url(#g)"/>${realDots}
-  <path d="${line}" fill="none" stroke="url(#gl2)" stroke-width="2.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-  ${S.hide ? '' : dot(iMx,'#2ed5a0') + dot(iMn,'#ff6b7a')}
-  <circle cx="${pts.at(-1).px}" cy="${pts.at(-1).py}" r="6" fill="${c2}" stroke="#fff" stroke-width="2.5"/>
-  <line id="xh" y1="${PT}" y2="${H-PB}" style="stroke:var(--mut)" stroke-dasharray="3 4" opacity="0" vector-effect="non-scaling-stroke"/>
-  <circle id="xd" r="5" fill="#fff" stroke="${c1}" stroke-width="2.5" opacity="0"/></svg></div>
-  <div class="r m axis"><span>${when(since)}</span><span>${when(t0 + span/2)}</span><span>ahora</span></div>
-  ${S.hide ? '' : `<div class="r m axis"><span>máx <b class="gain">${usd(mx)}</b></span><span>mín <b style="color:#ff6b7a">${usd(mn)}</b></span></div>`}`;
+  // Serie real por minuto desde la creación + punto vivo; el selector de
+  // tiempo recorta esa serie (sin inventar puntos). Gráfica profesional con
+  // TradingView Lightweight Charts (Apache 2.0, vendorizada).
+  const all = chartSeries([...S.snaps, ...(S.readings || [])].filter(x => x.sig === sig()),
+    current, Date.now(), shouldSnapshot(S.diag || {})).pts;
+  const range = CHART_RANGES.some(r => r[0] === S.chRange) ? S.chRange : 'max';
+  const p = filterRange(all, range, Date.now());
+  const sel = `<div class="crange" role="tablist" aria-label="Rango de tiempo">${CHART_RANGES
+    .map(([k,n]) => `<button data-crange="${k}" class="${range === k ? 'on' : ''}" aria-selected="${range === k}">${n}</button>`).join('')}</div>`;
+  mainData = p;
+  if (p.length < 2) return `<div class="chwrap"><div class="chbar"><span class="m">Sin lecturas suficientes en este rango todavía.</span>${sel}</div>
+    <div class="empty" style="height:190px"><span>Un punto por minuto con cada actualización, desde la creación</span></div></div>`;
+  const { change: d, pct } = rangeChange(p), up = d >= 0, c1 = up ? '#0a9d6e' : '#e5484d';
+  const vs = p.map(x => x.v), mx = Math.max(...vs), mn = Math.min(...vs);
+  return `<div class="chwrap">
+  <div class="chbar"><span class="chhead" style="color:${c1}">${S.hide ? '' :
+    (up ? '▲ +' : '▼ −') + usd(Math.abs(d)) + ' (' + Math.abs(pct).toFixed(2).replace('.',',') + ' %)'}
+    <small class="in">${RANGE_NAME[range]} · ${p.length} puntos</small></span>${sel}</div>
+  <div class="chtip" id="tip">Toca o pasa el cursor para ver hora y valor</div>
+  <div class="lw" id="mainchart" role="img" aria-label="Evolución del patrimonio, ${RANGE_NAME[range]}"></div>
+  <div class="r m axis"><span>${S.hide ? '' : 'máx <b class="gain">' + usd(mx) + '</b>'}</span>
+  <span>${S.hide ? '' : 'mín <b style="color:#e5484d">' + usd(mn) + '</b>'}</span></div>
+  <div class="chcredit">Gráfica: <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></div></div>`;
 }
+function lwBase(el, fmt){
+  const dark = document.documentElement.dataset.theme !== 'light';
+  const ink = dark ? '#ffffff' : '#09090b', mut = dark ? '#a3a3ad' : '#5c5c66';
+  const grid = dark ? '#ffffff10' : '#0000000d';
+  return LightweightCharts.createChart(el, {
+    autoSize: true,
+    layout: { background: { type: 'solid', color: 'transparent' }, textColor: mut,
+      fontFamily: 'Inter, system-ui, sans-serif', fontSize: 11, attributionLogo: false },
+    grid: { vertLines: { color: grid }, horzLines: { color: grid } },
+    rightPriceScale: { borderVisible: false, scaleMargins: { top: .18, bottom: .1 } },
+    timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false,
+      tickMarkFormatter: t => { const d = new Date(t * 1000);
+        return d.getHours() === 0 && d.getMinutes() === 0
+          ? d.toLocaleDateString('es-ES', { day:'numeric', month:'short' })
+          : d.toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit' }); } },
+    crosshair: { mode: LightweightCharts.CrosshairMode.Normal,
+      vertLine: { color: mut, width: 1, style: LightweightCharts.LineStyle.Dashed, labelBackgroundColor: ink },
+      horzLine: { color: mut, width: 1, style: LightweightCharts.LineStyle.Dashed, labelBackgroundColor: ink } },
+    handleScroll: { mouseWheel: false, pressedMouseMove: false, horzTouchDrag: false, vertTouchDrag: false },
+    handleScale: { mouseWheel: false, pinch: false, axisPressedMouseMove: false },
+    localization: { locale: 'es-ES', priceFormatter: fmt },
+  });
+}
+const lwPts = list => { const seen = new Map();
+  for (const x of list || []) { const t = Math.floor(x.t / 1000);
+    if (t > 0 && x.v >= 0) seen.set(t, x.v); }
+  return [...seen.entries()].sort((a,b) => a[0] - b[0]).map(([time, value]) => ({ time, value })); };
+function mountCharts(){
+  for (const c of lwCharts) { try { c.remove(); } catch {} }
+  lwCharts = [];
+  if (typeof LightweightCharts === 'undefined') return;
+  const el = $('mainchart');
+  if (el && mainData.length >= 2) {
+    const data = lwPts(mainData), up = data.at(-1).value >= data[0].value;
+    const col = up ? '#0a9d6e' : '#e5484d';
+    const ch = lwBase(el, v => S.hide ? '••••' : ylab(v));
+    const s = ch.addAreaSeries({ lineColor: col, lineWidth: 2,
+      topColor: col + '3d', bottomColor: col + '00',
+      priceLineVisible: false, lastValueVisible: !S.hide,
+      crosshairMarkerRadius: 4, crosshairMarkerBorderColor: col,
+      crosshairMarkerBackgroundColor: document.documentElement.dataset.theme === 'light' ? '#fff' : '#000' });
+    s.setData(data); ch.timeScale().fitContent(); lwCharts.push(ch);
+    ch.subscribeCrosshairMove(param => { const tip = $('tip'); if (!tip) return;
+      const v = param.seriesData?.get(s)?.value;
+      tip.textContent = v == null ? 'Toca o pasa el cursor para ver hora y valor'
+        : new Date(param.time * 1000).toLocaleString('es-ES') + (S.hide ? '' : ' · ' + usd(v)); });
+  }
+  const te = $('tradechart');
+  if (te && tradeData) {
+    const ch = lwBase(te, v => fmtPx(v));
+    if (tradeData.candles?.length) {
+      const s = ch.addCandlestickSeries({ upColor: '#0a9d6e', downColor: '#e5484d',
+        wickUpColor: '#0a9d6e', wickDownColor: '#e5484d', borderVisible: false, priceLineVisible: false });
+      const seen = new Map();
+      for (const c of tradeData.candles) seen.set(Math.floor(c.t/1000),
+        { time: Math.floor(c.t/1000), open: c.o, high: c.h, low: c.l, close: c.c });
+      s.setData([...seen.values()].sort((a,b) => a.time - b.time));
+    } else if (tradeData.pts?.length >= 2) {
+      const data = lwPts(tradeData.pts), up = data.at(-1).value >= data[0].value;
+      const col = up ? '#0a9d6e' : '#e5484d';
+      const s = ch.addAreaSeries({ lineColor: col, lineWidth: 2, topColor: col + '33',
+        bottomColor: col + '00', priceLineVisible: false, lastValueVisible: true,
+        crosshairMarkerRadius: 4, crosshairMarkerBorderColor: col });
+      s.setData(data);
+      if (tradeData.vol?.length) {
+        const vs = ch.addHistogramSeries({ priceScaleId: 'vol', priceLineVisible: false,
+          lastValueVisible: false, color: col + '40' });
+        ch.priceScale('vol').applyOptions({ scaleMargins: { top: .82, bottom: 0 } });
+        vs.setData(lwPts(tradeData.vol));
+      }
+    }
+    ch.timeScale().fitContent(); lwCharts.push(ch);
+  }
+}
+
 const WN = { BTC:'Bitcoin', ETH:'Ethereum' };
 const THN = { auto:'Auto', light:'Claro', dark:'Oscuro' };
 function theme(){
   const t = S.theme === 'light' || S.theme === 'dark' ? S.theme
     : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
   document.documentElement.dataset.theme = t;
-  document.documentElement.dataset.accent = S.accent || 'violeta';
+  document.documentElement.dataset.accent = S.accent || 'dorado';
   document.documentElement.dataset.density = S.density || 'comoda';
 }
 function widgets(all){
@@ -1027,47 +1165,24 @@ function liveHtml(){
   return `<b class="livebig">${fmtPx(px)}</b> ${fmtChg(chg)}
     <small class="in"><span class="livedot"></span> en vivo${mktLive ? ' · ' + new Date(mktLive.at).toLocaleTimeString('es-ES') : ''}</small>`;
 }
+
 function tradeChart(){
   if (!mktChart) return '<div class="empty" style="height:280px"><span>Cargando gráfica…</span></div>';
   if (mktChart.err) return `<p class="m">No se pudo cargar la gráfica (${esc(mktChart.err)}). La API pública tiene límites; espera un momento y reintenta.</p>`;
-  const W = 1000, H = 340, PL = 8, PR = 150, PT = 14, PB = 26;
-  let series, candles = null;
-  if (mktMode === 'velas' && mktChart.ohlc?.length) { candles = mktChart.ohlc; series = candles.map(c => ({ t:c.t, v:c.c })); }
-  else series = mktChart.pts || [];
+  const candles = mktMode === 'velas' && mktChart.ohlc?.length ? mktChart.ohlc : null;
+  const series = candles ? candles.map(c => ({ t:c.t, v:c.c })) : (mktChart.pts || []);
   if (series.length < 2) return '<p class="m">Sin datos de gráfica para este rango en la fuente.</p>';
+  tradeData = { candles, pts: mktChart.pts || [], vol: mktChart.vol || [] };
   const vs = candles ? candles.flatMap(c => [c.h, c.l]) : series.map(x => x.v);
-  const mn = Math.min(...vs), mx = Math.max(...vs), padv = (mx - mn) * .08 || mx * .01 || 1;
-  const lo = Math.max(0, mn - padv), hi = mx + padv;
-  const t0 = series[0].t, span = series.at(-1).t - t0 || 1;
-  const X = t => PL + (t - t0) / span * (W - PL - PR);
-  const Y = val => PT + (1 - (val - lo) / (hi - lo)) * (H - PT - PB);
-  const up = series.at(-1).v >= series[0].v, c1 = up ? '#2ed5a0' : '#ff6b7a';
-  const grid = [0,.25,.5,.75,1].map(f => { const val = lo + (hi-lo)*f, y = Y(val);
-    return `<line x1="${PL}" x2="${W-PR+8}" y1="${y}" y2="${y}" style="stroke:var(--gl)" stroke-dasharray="3 6" vector-effect="non-scaling-stroke"/><text x="${W-PR+14}" y="${y+4}" class="ylab">${fmtPx(val)}</text>`; }).join('');
-  let body = '';
-  if (candles) {
-    const bw = Math.max(2, (W - PL - PR) / candles.length * .62);
-    body = candles.map(c => { const x = X(c.t), col = c.c >= c.o ? '#2ed5a0' : '#ff6b7a';
-      return `<line x1="${x}" x2="${x}" y1="${Y(c.h)}" y2="${Y(c.l)}" stroke="${col}" stroke-width="1.4" vector-effect="non-scaling-stroke"/>`
-        + `<rect x="${x-bw/2}" y="${Y(Math.max(c.o,c.c))}" width="${bw}" height="${Math.max(1.6, Math.abs(Y(c.o)-Y(c.c)))}" fill="${col}" rx="1"/>`; }).join('');
-  } else {
-    const pts2 = series.map(x => [X(x.t), Y(x.v)]);
-    const line = smoothPath(pts2);
-    body = `<path d="${line} L${X(series.at(-1).t)} ${H-PB} L${X(t0)} ${H-PB} Z" fill="${c1}" opacity=".14"/>`
-      + `<path d="${line}" fill="none" stroke="${c1}" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`
-      + `<circle cx="${X(series.at(-1).t)}" cy="${Y(series.at(-1).v)}" r="5" fill="${c1}" stroke="#fff" stroke-width="2"/>`;
-  }
-  const vol = mktChart.vol || [];
-  const vmax = Math.max(...vol.map(x => x.v), 0);
-  const volBars = vmax > 0 && !candles ? vol.filter((_,i) => i % Math.ceil(vol.length/90 || 1) === 0)
-    .map(x => `<rect x="${X(x.t)-3}" y="${H-PB-(x.v/vmax)*44}" width="6" height="${(x.v/vmax)*44}" fill="${c1}" opacity=".22"/>`).join('') : '';
-  const when = t => new Date(t).toLocaleString('es-ES', span > 1728e5 ? { day:'numeric', month:'short' } : { hour:'2-digit', minute:'2-digit' });
+  const mn = Math.min(...vs), mx = Math.max(...vs);
+  const up = series.at(-1).v >= series[0].v;
   const chgR = series[0].v ? (series.at(-1).v / series[0].v - 1) * 100 : 0;
   return `<div class="r"><span class="chg ${up ? 'up' : 'dn'}">${up ? '▲ +' : '▼ −'}${Math.abs(chgR).toFixed(2).replace('.',',')} % en el rango</span>
     <small class="in">máx ${fmtPx(mx)} · mín ${fmtPx(mn)}</small></div>
-  <div class="ch trade"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Gráfica de trading">${grid}${volBars}${body}</svg></div>
-  <div class="r m axis"><span>${when(t0)}</span><span>${when(t0 + span/2)}</span><span>${when(t0 + span)}</span></div>`;
+  <div class="lw trade" id="tradechart" role="img" aria-label="Gráfica de trading"></div>
+  <div class="chcredit">Gráfica: <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></div>`;
 }
+
 function detailView(){
   const r = (S.market?.rows || []).find(x => x.id === mktDetail);
   if (!r) return '<section class="card"><p class="m">Activo no encontrado en la lista cargada.</p></section>';
@@ -1159,8 +1274,8 @@ function settingsView(diag, historial) {
   <div class="set-head"><h1>Ajustes</h1><p>Personaliza Reserve. Todo se guarda en este dispositivo y viaja en tu copia.</p></div>
   <section class="card">${group('M12 3a9 9 0 109 9M12 3v3M5 5l2 2','Apariencia','Tema, color y densidad de la interfaz')}
     ${row('Tema','Auto sigue el aspecto de tu dispositivo', seg('theme', [['auto','Auto'],['light','Claro'],['dark','Oscuro']]))}
-    ${row('Color de acento','', `<div class="sw">${[['violeta','#7b7cff'],['azul','#2f9bff'],['verde','#2ed5a0'],['rosa','#ff6ba9']]
-      .map(([v,c]) => `<button type="button" data-accent="${v}" class="${(S.accent||'violeta')===v?'on':''}" aria-pressed="${(S.accent||'violeta')===v}"><i style="background:${c}"></i>${v}</button>`).join('')}</div>`)}
+    ${row('Color de acento','', `<div class="sw">${[['dorado','#c6a15b'],['azul','#2f9bff'],['verde','#2ed5a0'],['rosa','#ff6ba9']]
+      .map(([v,c]) => `<button type="button" data-accent="${v}" class="${(S.accent||'dorado')===v?'on':''}" aria-pressed="${(S.accent||'dorado')===v}"><i style="background:${c}"></i>${v}</button>`).join('')}</div>`)}
     ${row('Densidad','Compacta muestra más en pantalla', seg('density', [['comoda','Cómoda'],['compacta','Compacta']]))}
     ${row('Moneda','El euro usa el precio verificado de EURC; objetivo e hitos siguen en dólares', seg('currency', [['USD','USD $'],['EUR','EUR €']]))}
     ${row('Ocultar importes al abrir','Privacidad: la app arranca con los importes tapados', sw('data-setchk="hideDefault"', S.hideDefault, 'Ocultar importes al abrir'), 'switchrow')}</section>
@@ -1337,6 +1452,7 @@ function render(force){
     $('out').innerHTML = '<section class="card"><h2>Añade tu primera wallet</h2><p class="m">Ve a Wallets y pega una dirección pública.</p></section>';
   $('form').hidden = tab !== TAB.wallets;
   $('eye').textContent = S.hide ? 'Mostrar' : 'Ocultar';
+  mountCharts();
   $('nav').innerHTML = TABS.map((n,i) =>
     `<button data-n="${i}" class="${i === tab ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="${ICON[i]}"/></svg>${n}</button>`).join('');
 }
@@ -1359,9 +1475,10 @@ $('out').onclick = e => {
   // OJO: <html> lleva data-accent/data-density para el tema. Sin acotar la
   // búsqueda a #out, cualquier toque en Ajustes casaba con [data-accent] del
   // <html>, re-renderizaba y el control tocado nunca registraba el cambio.
-  const hit = e.target.closest('[data-n],[data-r],[data-t],[data-d],[data-f],[data-w],[data-wa],[data-wd],[data-we],[data-fav],[data-alert],[data-sort],[data-dismiss],[data-hf],[data-hmore],[data-copy],[data-accent],[data-delalert],[data-act],[data-mfav],[data-msort],[data-setbtn],[data-mopen],[data-mrange],[data-mmode]');
-  const { r, t, d, f, w, wa, wd, we, n, fav, alert, sort, dismiss, hf, hmore, copy, accent, delalert, act, mfav, msort, setbtn, value, mopen, mrange, mmode } =
+  const hit = e.target.closest('[data-n],[data-r],[data-t],[data-d],[data-f],[data-w],[data-wa],[data-wd],[data-we],[data-fav],[data-alert],[data-sort],[data-dismiss],[data-hf],[data-hmore],[data-copy],[data-accent],[data-delalert],[data-act],[data-mfav],[data-msort],[data-setbtn],[data-mopen],[data-mrange],[data-mmode],[data-crange]');
+  const { r, t, d, f, w, wa, wd, we, n, fav, alert, sort, dismiss, hf, hmore, copy, accent, delalert, act, mfav, msort, setbtn, value, mopen, mrange, mmode, crange } =
     (hit && $('out').contains(hit) ? hit.dataset : {}) || {};
+  if (crange != null) { S.chRange = crange; save(); render(true); return; }
   if (n != null) { tab = +n; q = ''; filter = ''; if (tab !== TAB.precios) { mktDetail = null; clearInterval(mktTimer); } render(); scrollTo(0,0); if (tab === TAB.historial && !HIST) loadHistory(); if (tab === TAB.precios) loadMarket(); return; }
   if (hf != null) { histFilter = hf; render(); return; }
   if (hmore != null) { loadHistory(true); return; }
@@ -1429,7 +1546,7 @@ $('out').addEventListener('change', async e => {
     try { const x = JSON.parse(await e.target.files[0].text());
       if (!Array.isArray(x.wallets) || !x.wallets.every(w => checkInput(w.address).ok)) throw 0;
       S.wallets = x.wallets.map(w => ({ address:w.address, label:String(w.label), counting:w.counting }));
-      for (const k of ['ms','goal','order','favs','alerts','compact','sort','widgets','hiddenBlocks','accent','density','currency','refreshSec','hideDefault','target','theme','mktFavs'])
+      for (const k of ['ms','goal','order','favs','alerts','compact','sort','widgets','hiddenBlocks','accent','density','currency','refreshSec','hideDefault','target','theme','mktFavs','chRange'])
         if (x[k] != null) S[k] = x[k];
       save(); location.reload(); return;
     } catch { alert('La copia no es válida.'); return; }
