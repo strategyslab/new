@@ -23,6 +23,9 @@ export const VERIFIED = Object.fromEntries([
   ...V('Metales','Paxos Gold', '1:0x45804880de22913dafe09f4980848ece6ecbaf78'),
   ...V('Acciones tokenizadas','xStocks', '143:0x8ad3c73f833d3f9a523ab01476625f269aeb7cf0 143:0x68fa48b1c2fe52b3d776e1953e0e782b5044ce28 143:0x909369940f22dc1c143ac78753a33f41597138b1'),
   ...V('Acciones tokenizadas','Coinbase Tokenized Equities', '8453:0xb20000000000000000000016e38fd364d271ba28 8453:0xb200000000000000000000c2e324d24d7eecd1fb'),
+  // Cronos: Earn/staking líquido y DeFi verificados on-chain (Blockscout + RPC).
+  ...V('Criptomonedas','Veno Finance', '25:0x9fae23a2700feecd5b93e43fdbc03c76aa7c08a6 25:0x21179329c1dcfd36ffE0862cca2c7e85538cca07 25:0xb4be51216f4926ab09ddf4e64bc20f499fd6ca95'),
+  ...V('Criptomonedas','VVS Finance', '25:0x2d03bece6747adc00e1a131bbaa1469c15fd11e03'),
 ]);
 
 // Equivalencia económica verificada (mismo activo, otra red/forma).
@@ -159,4 +162,24 @@ export function moveItem(list, from, to) {
   if (from < 0 || to < 0 || from >= out.length || to >= out.length) return out;
   out.splice(to, 0, out.splice(from, 1)[0]);
   return out;
+}
+
+// Gráfica desde la creación: serie de snapshots completos ordenada y sin
+// duplicados de tiempo, desde el primero, terminando en el total actual.
+// Sin ceros artificiales ni puntos inventados; variación desde el inicio.
+export function chartSeries(snaps, current, now = Date.now()) {
+  const byT = new Map();
+  for (const x of snaps || []) if (x && x.t > 0 && x.v >= 0) byT.set(x.t, x.v);
+  const pts = [...byT.entries()].sort((a,b) => a[0]-b[0]).map(([t,v]) => ({ t, v }));
+  if (current > 0 && (!pts.length || Math.abs(pts.at(-1).v - current) > 1e-9))
+    pts.push({ t: Math.max(now, (pts.at(-1)?.t || 0) + 1), v: current, live: true });
+  if (!pts.length) return { pts, change: 0, pct: 0, since: null };
+  const d = pts.at(-1).v - pts[0].v;
+  return { pts, change: d, pct: pts[0].v ? d / pts[0].v * 100 : 0, since: pts[0].t };
+}
+// Widget BTC/ETH: completo y lo que falta, en activo y en dólares.
+export function widgetInfo(qty, goal, price) {
+  const left = Math.max(0, goal - qty);
+  return { qty, goal, left, done: left === 0, pct: goal ? Math.min(100, qty / goal * 100) : 0,
+    value: price > 0 ? qty * price : null, leftUsd: price > 0 ? left * price : null };
 }

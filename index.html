@@ -51,7 +51,7 @@ summary:hover,details[open] summary{background:var(--hov)}
 .cl img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 .cl{border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 2px 8px var(--sh)}
 .pi{overflow:hidden;background:#fff}.pi img{width:100%;height:100%;object-fit:cover;display:block}
-.wg .wlogo{width:34px;height:34px;border-radius:50%;object-fit:cover;box-shadow:0 6px 12px var(--sh)}
+.wg .wlogo{width:24px;height:24px;margin-right:6px;border-radius:50%;object-fit:cover;box-shadow:0 6px 12px var(--sh)}
 .ico em{position:absolute;right:-4px;bottom:-3px;width:17px;height:17px;border-radius:50%;border:2px solid var(--inner);overflow:hidden;background:var(--inner)}
 .ico em svg,.cl svg{width:100%;height:100%;display:block}
 .cl{display:inline-flex;vertical-align:middle;margin-right:8px;flex:none}.nm{display:flex;align-items:center;min-width:0}
@@ -66,11 +66,11 @@ summary:hover,details[open] summary{background:var(--hov)}
 .done{border-color:#2ed5a077;background:#2ed5a010;box-shadow:inset 0 1px 0 var(--hi),0 0 26px #2ed5a026}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.stats .ico{width:28px;height:28px;vertical-align:middle;margin-right:7px}.stats .ico em{display:none}
 .stats .card{margin:0;padding:14px 16px;border-radius:22px}.stats b{display:block;font-size:19px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wg{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin-bottom:14px}
-.wg .card{margin:0;display:flex;flex-direction:column;gap:7px;padding:14px;border-radius:22px;min-width:0}
+.wg{display:grid;gap:8px;grid-template-columns:1fr 1fr;margin-bottom:14px}
+.wg .card{margin:0;display:flex;flex-direction:column;gap:4px;padding:11px;border-radius:20px;min-width:0;font-size:12px}.wg small{font-size:11px;overflow-wrap:anywhere}
 .wg svg{width:34px;height:34px;filter:drop-shadow(0 6px 12px var(--sh))}
-.wg h3{margin:0;font-size:14px}.wg .big{font-size:20px;font-weight:800;letter-spacing:-.04em}
-.wg .acts{display:flex;gap:6px;margin-top:auto}.wg button{min-height:36px;padding:4px 12px;font-size:12px}
+.wg h3{margin:0;font-size:13px}.wg .big{font-size:16px;font-weight:800;letter-spacing:-.04em}
+.wg .acts{display:flex;gap:6px;margin-top:auto}.wg button{min-height:32px;padding:3px 9px;font-size:11px}
 .add{align-items:center;justify-content:center;text-align:center}
 .mod{text-align:left;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:4px;min-height:76px}.mod b{font-size:16px}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-size:12px;color:var(--mut);background:var(--card);border:1px solid var(--line);max-width:46vw}
@@ -119,7 +119,7 @@ nav button{font-size:9.5px;padding:7px 0}
 .sub{padding-left:52px}
 }
 </style></head><body>
-<span class="ver">v13</span>
+<span class="ver">v14</span>
 <nav id="nav"></nav>
 <div class="page">
   <div class="r"><span class="pill" id="st" role="status">Pendiente</span>
@@ -141,7 +141,7 @@ nav button{font-size:9.5px;padding:7px 0}
   </div>
 </div>
 <script type="module">
-import { ZERO, SOL, BTC_CHAIN, DEFAULT_MILESTONES, checkInput, aggregate, milestones, referenceCost, shouldSnapshot, trackYield, applyOrder } from './core.js';
+import { ZERO, SOL, BTC_CHAIN, DEFAULT_MILESTONES, checkInput, aggregate, milestones, referenceCost, shouldSnapshot, trackYield, applyOrder, chartSeries, widgetInfo } from './core.js';
 import { LOGOS } from './logos.js';
 const $ = id => document.getElementById(id), K = 'reserva-v1';
 let S = { wallets:[], prices:{}, snaps:[], done:{}, ms:[...DEFAULT_MILESTONES], hide:false, goal:15000, order:[], favs:[], alerts:{}, compact:false, sort:'valor' };
@@ -186,7 +186,9 @@ const KNOWN = [
   [8453,'AAPLc','0xb200000000000000000000c2e324d24d7eecd1fb'],
   [480,'WLD','0x2cfc85d8e48f8eab294be644d9e25c3030863003'],[480,'wARS','0x0dc4f92879b7670e5f4e4e6e3c801d229129d90d'],
   [480,'EURC','0x1c60ba0a0ed1019e8eb035e6daf4155a5ce2380b'],
-  [25,'USDC','0xaf88d065e77c8cc2239327c5edb3a432268e5831'],[143,'cbBTC','0xd18b7ec58cdf4876f6afebd3ed1730e4ce10414b'],[8453,'cbXRP','0xcb585250f852c6c6bf90434ab21a00f02833a4af'],[8453,'cbBTC','0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf'],[8453,'WETH','0x4200000000000000000000000000000000000006'],
+  [25,'USDC','0xaf88d065e77c8cc2239327c5edb3a432268e5831'],[25,'LCRO','0x9fae23a2700feecd5b93e43fdbc03c76aa7c08a6'],
+  [25,'VVS','0x2d03bece6747adc00e1a131bbaa1469c15fd11e03'],[25,'VRB','0x21179329c1dcfd36ffe0862cca2c7e85538cca07'],
+  [25,'VFB','0xb4be51216f4926ab09ddf4e64bc20f499fd6ca95'],[143,'cbBTC','0xd18b7ec58cdf4876f6afebd3ed1730e4ce10414b'],[8453,'cbXRP','0xcb585250f852c6c6bf90434ab21a00f02833a4af'],[8453,'cbBTC','0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf'],[8453,'WETH','0x4200000000000000000000000000000000000006'],
 ];
 const pad = x => BigInt(x).toString(16).padStart(64,'0');
 const ec = (c,to,data) => rpc(RPCS[c], 'eth_call', [{ to, data }, 'latest']);
@@ -227,11 +229,14 @@ const READ = {
         const has = (w.tokens || []).find(t => t.chainId === c && t.contract.toLowerCase() === a);
         if (!n && !has) return null;
         await price(c, a);
-        const via = symbol.startsWith('YT-') ? 'Pendle · YT shMON (18 mar 2027)' : symbol === 'shMON' ? 'Staking · Fastlane' : '';
+        const via = symbol.startsWith('YT-') ? 'Pendle · YT shMON (18 mar 2027)' : symbol === 'shMON' ? 'Staking · Fastlane'
+          : symbol === 'LCRO' ? 'Earn · Veno (staking CRO)' : symbol === 'VRB' || symbol === 'VFB' ? 'Veno · Boost' : symbol === 'VVS' ? 'VVS Finance' : '';
         if (has) { if (via) has.via = via; return null; }
         return { chainId:c, contract:a, symbol, name:symbol,
           decimals:Number(BigInt(await ec(c, a, '0x313ce567'))), amount:String(n), via };
-      } catch (e) { fails.push(symbol + ' ' + (NET[c] || c)); return null; }
+      } catch (e) { fails.push(symbol + ' ' + (NET[c] || c));
+        // Sync honesta: si la lectura falla, se conserva la última foto válida.
+        return (w.extra?.known || []).find(t => t.chainId === c && t.contract.toLowerCase() === a) || null; }
     }))).filter(Boolean);
     out.fails = fails; return out;
   },
@@ -252,6 +257,23 @@ const READ = {
     } catch { fails.push('reserva ' + i); } }
     out.fails = fails; return out;
   },
+  // Cronos: LI.FI no devuelve balances de esta red; descubrimiento completo
+  // de tokens vía Blockscout (CORS abierto), verificado luego por contrato.
+  async cronos(w){
+    const d = await get('https://blockscout.cronos.com/api/v2/addresses/' + w.address + '/token-balances');
+    if (!Array.isArray(d)) throw Error('formato');
+    const out = [];
+    for (const x of d) {
+      const t = x.token || {}, a = (t.address_hash || '').toLowerCase();
+      if (!a || !x.value || x.value === '0' || t.type !== 'ERC-20') continue;
+      if ((w.tokens || []).some(y => y.chainId === 25 && y.contract.toLowerCase() === a)) continue;
+      await price(25, a);
+      out.push({ chainId:25, contract:a, symbol:t.symbol || '?', name:t.name || '',
+        decimals:Number(t.decimals || 18), amount:String(x.value),
+        via: a === '0x9fae23a2700feecd5b93e43fdbc03c76aa7c08a6' ? 'Earn · Veno (staking CRO)' : '' });
+    }
+    return out;
+  },
   async sonic(w){
     const sfc = '0xfc00face00000000000000000000000000000000';
     const last = Math.min(Number(BigInt(await ec(146, sfc, '0xc7be95de'))), 512), out = [], ids = [];
@@ -270,7 +292,7 @@ const READ = {
     return out;
   },
 };
-const LABEL = { monad:'Staking Monad', known:'Tokens conocidos', aave:'Aave v4', sonic:'Staking Sonic' };
+const LABEL = { monad:'Staking Monad', known:'Tokens conocidos', aave:'Aave v4', sonic:'Staking Sonic', cronos:'Cronos (Blockscout)' };
 async function morpho(address){
   const out = [], fails = [], vaults = [], SL = {1:'ethereum',8453:'base',42161:'arbitrum',10:'optimism',137:'polygon',143:'monad'};
   const seen = new Set();
@@ -303,7 +325,7 @@ async function morpho(address){
   }
   out.fails = fails; out.vaults = vaults; return out;
 }
-let busy = false, range = 5;
+let busy = false;
 async function refresh(){
   if (busy || !S.wallets.length) return;
   busy = true; $('st').className = 'pill'; $('st').textContent = 'Actualizando';
@@ -422,9 +444,9 @@ const SYMBOL_LOGO = { USDC:'usdc', USDT:'usdt', EURC:'eurc', WLD:'wld', wARS:'wa
 const CHAIN_LOGO = { 1:'eth', 10:'chain-optimism', 25:'chain-cronos', 56:'chain-bsc', 137:'chain-polygon',
   143:'chain-monad', 146:'chain-sonic',  8453:'chain-base', 42161:'chain-arbitrum',
   43114:'chain-avalanche', [BTC_CHAIN]:'btc', [SOL]:'sol' };
-const PROT = { Morpho:'#2470ff', Aave:'#b6509e', 'Aave v4':'#b6509e', Pendle:'#1bb9a5', Staking:'#836ef9' };
+const PROT = { Morpho:'#2470ff', Aave:'#b6509e', 'Aave v4':'#b6509e', Pendle:'#1bb9a5', Staking:'#836ef9', Earn:'#002d74', Veno:'#002d74', 'VVS Finance':'#1b9aaa' };
 const PROT_LOGO = { Morpho:'morpho', Aave:'aave', 'Aave v4':'aave', Pendle:'pendle' };
-const BRAND = { BNB:'#f0b90b', S:'#fe9a4c', MON:'#836ef9', POL:'#8247e5', CRO:'#002d74', WLD:'#111', XAUt0:'#c99a2e', cbXRP:'#2b3547', XRP:'#2b3547', ANTc:'#c96f4a', ANTx:'#8a5a44', AAPLc:'#333', shMON:'#4b46e5', 'YT-shMON':'#4b46e5', TSLAx:'#cc0000', SPCXx:'#222', wARS:'#74acdf', EURC:'#2775ca' };
+const BRAND = { BNB:'#f0b90b', S:'#fe9a4c', MON:'#836ef9', POL:'#8247e5', CRO:'#002d74', WLD:'#111', XAUt0:'#c99a2e', cbXRP:'#2b3547', XRP:'#2b3547', ANTc:'#c96f4a', ANTx:'#8a5a44', AAPLc:'#333', shMON:'#4b46e5', 'YT-shMON':'#4b46e5', TSLAx:'#cc0000', SPCXx:'#222', wARS:'#74acdf', EURC:'#2775ca', LCRO:'#002d74', VVS:'#1b9aaa', VRB:'#3a4a7a', VFB:'#3a4a7a' };
 const chainLogo = (c,z = 20) => LOGOS[CHAIN_LOGO[c]]
   ? `<span class="cl" style="width:${z}px;height:${z}px"><img src="${LOGOS[CHAIN_LOGO[c]]}" alt=""></span>`
   : `<span class="cl" style="width:${z}px;height:${z}px">${sv(CHAIN[c] || '#555', tx((NET[c] || '?')[0],'#fff',15))}</span>`;
@@ -437,8 +459,10 @@ function ico(a){
   if (!key && a.cat !== 'Pendiente de revisión')
     key = NATIVE_LOGO[a.symbol] || SYMBOL_LOGO[a.symbol] || '';
   const local = key && LOGOS[key];
+  const remoteLogo = { '25:0x9fae23a2700feecd5b93e43fdbc03c76aa7c08a6':'https://assets.coingecko.com/coins/images/28546/small/LCRO_light_%281%29.png',
+    '25:0x2d03bece6747adc00e1a131bbaa1469c15fd11e03':'https://assets.coingecko.com/coins/images/20210/small/8glAYOTM_400x400.jpg' };
   const remote = !local && a.cat !== 'Pendiente de revisión'
-    ? (a.logo || (a.places || []).map(p => S.logos?.[p.chainId + ':' + (p.contract || '').toLowerCase()]).find(Boolean) || '') : '';
+    ? (a.logo || (a.places || []).map(p => remoteLogo[p.chainId + ':' + (p.contract || '').toLowerCase()] || S.logos?.[p.chainId + ':' + (p.contract || '').toLowerCase()]).find(Boolean) || '') : '';
   const img = local ? `<img src="${local}" alt="">`
     : /^https:/.test(remote) ? `<img src="${esc(remote)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : '';
   const badge = LOGOS[CHAIN_LOGO[c]] ? `<img src="${LOGOS[CHAIN_LOGO[c]]}" alt="">`
@@ -448,38 +472,28 @@ function ico(a){
 const CL_FALLBACK = { 480: sv('#111', tx('W','#fff',16)) };
 function chart(current){
   if (wal) return '<p class="m">La evolución se muestra para el conjunto de tus wallets.</p>';
-  const span = [36e5,864e5,6048e5,2592e6,31536e6,0][range];
-  const seg = '<div class="seg">' + ['1H','1D','1S','1M','1A','Máx']
-    .map((n,i) => `<button data-r="${i}" class="${i === range ? 'on' : ''}">${n}</button>`).join('') + '</div>';
-  const allSnaps = S.snaps.filter(s => s.sig === sig());
-  const p = allSnaps.filter(s => !span || s.t > Date.now() - span);
-  // Ancla real: último snapshot anterior al rango, para que 1H/1D redibujen
-  // con datos reales en vez de quedar vacíos entre lecturas completas.
-  if (span && p.length < 2) { const prev = allSnaps.filter(s => s.t <= Date.now() - span).at(-1);
-    if (prev) p.unshift(prev); }
-  // Punto vivo: la gráfica siempre termina en el total actual y se actualiza
-  // con cada lectura, aunque la sync parcial impida guardar snapshot.
-  if (current > 0 && (!p.length || Math.abs(p.at(-1).v - current) > 1e-9 || Date.now() - p.at(-1).t > 60000))
-    p.push({ t:Date.now(), v:current, live:true });
+  // Sin selector de tiempo: solo desde que se creó la reserva en la app
+  // (primer snapshot completo válido) hasta el total actual, contando bien.
+  const { pts: p, change: d, pct, since } = chartSeries(S.snaps.filter(x => x.sig === sig()), current);
   pts = [];
-  if (p.length < 2) return '<div class="empty"><svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path d="M0 150C200 120 350 170 520 110S820 90 1000 50" fill="none" stroke="var(--gl)" stroke-width="3" stroke-dasharray="8 10" vector-effect="non-scaling-stroke"/></svg><span>Primera lectura registrada: la línea crece con cada actualización completa</span></div>' + seg;
-  const v = p.map(s => s.v), mn = Math.min(...v), mx = Math.max(...v);
+  if (p.length < 2) return '<div class="empty"><svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path d="M0 150C200 120 350 170 520 110S820 90 1000 50" fill="none" stroke="var(--gl)" stroke-width="3" stroke-dasharray="8 10" vector-effect="non-scaling-stroke"/></svg><span>Desde la creación: la línea crece con cada actualización completa</span></div>';
+  const v = p.map(x => x.v), mn = Math.min(...v), mx = Math.max(...v);
   const padv = (mx - mn) * .15 || mx * .02 || 1, lo = Math.max(0, mn - padv), hi = mx + padv;
-  const t0 = p[0].t, w = p.at(-1).t - t0 || 1, d = v.at(-1) - v[0], up = d >= 0;
+  const t0 = p[0].t, w = p.at(-1).t - t0 || 1, up = d >= 0;
   const c1 = up ? '#2ed5a0' : '#ff6b7a', c2 = up ? '#00d6ff' : '#ff9a3d';
-  pts = p.map(s => ({ ...s, x:(s.t - t0) / w }));
-  const line = pts.map(s => s.x * 1000 + ',' + (300 - (s.v - lo) / (hi - lo) * 300)).join(' ');
+  pts = p.map(x => ({ ...x, x:(x.t - t0) / w }));
+  const line = pts.map(x => x.x * 1000 + ',' + (300 - (x.v - lo) / (hi - lo) * 300)).join(' ');
   const when = t => new Date(t).toLocaleString('es-ES', w > 1728e5 ? { day:'numeric', month:'short' } : { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
-  return `<div style="color:${c1};font-weight:700">${S.hide ? '' : (up ? '▲ ' : '▼ ') + usd(Math.abs(d)) + ' (' + (v[0] ? Math.abs(d / v[0] * 100).toFixed(2) : '0') + ' %) en el periodo'}</div>
+  return `<div style="color:${c1};font-weight:700">${S.hide ? '' : (up ? '▲ ' : '▼ ') + usd(Math.abs(d)) + ' (' + Math.abs(pct).toFixed(2).replace('.',',') + ' %) desde la creación'}</div>
   <div class="m" id="tip">&nbsp;</div>
-  <div class="ch"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="Evolución del patrimonio">
+  <div class="ch"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="Evolución del patrimonio desde la creación">
   <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c1}" stop-opacity=".25"/><stop offset="1" stop-color="${c2}" stop-opacity="0"/></linearGradient>
   <linearGradient id="gl2" x1="0" y1="0" x2="1" y2="0"><stop stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
   ${[0,150,300].map(y => `<path d="M0 ${y}H1000" style="stroke:var(--gl)" vector-effect="non-scaling-stroke"/>`).join('')}
   <polygon fill="url(#g)" points="0,300 ${line} 1000,300"/>
   <polyline fill="none" stroke="url(#gl2)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${line}"/><circle cx="991" cy="${300 - (v.at(-1) - lo) / (hi - lo) * 300}" r="5" fill="${c2}" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
   ${S.hide ? '' : `<span style="top:0">máx ${usd(mx)}</span><span style="bottom:0">mín ${usd(mn)}</span>`}</div>
-  <div class="r m axis"><span>${when(t0)}</span><span>${when(t0 + w/2)}</span><span>${when(t0 + w)}</span></div>${seg}`;
+  <div class="r m axis"><span>${when(since)}</span><span>${when(t0 + w/2)}</span><span>${when(t0 + w)}</span></div>`;
 }
 const WN = { BTC:'Bitcoin', ETH:'Ethereum' };
 const THN = { auto:'Auto', light:'Claro', dark:'Oscuro' };
@@ -493,12 +507,13 @@ function widgets(all){
   const W = S.widgets ||= [{ sym:'BTC', goal:1 }, { sym:'ETH', goal:1 }];
   const cards = W.map((w,i) => {
     const a = all.assets.find(x => x.id === 'native:' + w.sym), q = a ? a.qty : 0;
-    const px = a && a.qty ? a.value / a.qty : 0, left = Math.max(0, w.goal - q), done = left === 0;
-    return `<div class="card ${done ? 'done' : ''}"><div class="r"><img class="wlogo" src="${LOGOS[w.sym.toLowerCase()]}" alt=""><span class="right"><small>Meta</small><b>${w.goal.toLocaleString('es-ES',{maximumFractionDigits:8})} ${w.sym}</b></span></div>
-    <h3>${WN[w.sym]}${done ? ' ✓ conseguido' : ''}</h3><div class="big">${qt(q)} <small class="in">${w.sym}</small></div>
+    const px = a && a.qty ? a.value / a.qty : 0;
+    const info = widgetInfo(q, w.goal, px), done = info.done;
+    return `<div class="card ${done ? 'done' : ''}"><div class="r"><span class="nm"><img class="wlogo" src="${LOGOS[w.sym.toLowerCase()]}" alt=""><b>${WN[w.sym]}</b></span><span class="right"><small>Meta</small><b>${w.goal.toLocaleString('es-ES',{maximumFractionDigits:8})} ${w.sym}</b></span></div>
+    <div class="big">${qt(q)} <small class="in">${w.sym}</small>${info.value != null && !S.hide ? ` <small class="in">· ${usd(info.value)}</small>` : ''}</div>
     ${meter(q, w.goal, w.sym === 'BTC' ? '#f7931a' : '#627eea')}
-    <div class="r"><small>${S.hide ? '' : pc(q, w.goal) + ' completado'}</small>
-    <small>${done ? '' : 'Faltan ' + qt(left) + ' ' + w.sym + (px && !S.hide ? ' · ' + usd(left * px) : '')}</small></div>
+    <small>${S.hide ? '' : info.pct.toFixed(1).replace('.',',') + ' % completado'}</small>
+    <small>${done ? '✓ conseguido' : S.hide ? '' : 'Faltan ' + qt(info.left) + ' ' + w.sym + (info.leftUsd != null ? ' · ' + usd(info.leftUsd) : '')}</small>
     <div class="acts"><button data-we="${i}">Editar meta</button><button data-wd="${i}" aria-label="Quitar widget">Quitar</button></div></div>`;
   }).join('');
   const free = ['BTC','ETH'].filter(s => !W.some(w => w.sym === s));
@@ -675,7 +690,6 @@ $('out').onclick = e => {
   }
   else if (w != null) wal = w;
   else if (f != null) filter = f;
-  else if (r != null) range = +r;
   else if (t != null) S.wallets[t].counting = S.wallets[t].counting === false;
   else if (d != null && confirm('¿Eliminar esta wallet?')) S.wallets.splice(d,1);
   else return;

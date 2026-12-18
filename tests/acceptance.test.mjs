@@ -90,3 +90,31 @@ test('misma posición por dos fuentes se cuenta una vez; cantidades distintas no
     { '143:0xc22efd9bfe13bda11743c7cd90cf0b34ee471c13': 0.5 });
   assert.equal(r.assets.length, 1); assert.equal(r.assets[0].places.length, 1); assert.equal(r.total, 0.5);
 });
+
+import { chartSeries, widgetInfo } from '../core.js';
+test('gráfica desde la creación: ordena, deduplica, termina en actual, sin ceros', () => {
+  const s = chartSeries([{t:3000,v:12},{t:1000,v:10},{t:1000,v:10},{t:2000,v:11}], 13, 4000);
+  assert.deepEqual(s.pts.map(p => p.v), [10,11,12,13]);
+  assert.equal(s.since, 1000); assert.equal(s.change, 3); assert.equal(s.pct, 30);
+  assert.deepEqual(chartSeries([], 5, 100).pts.map(p => p.v), [5]);
+  assert.equal(chartSeries([{t:1,v:5}], 5, 100).pts.length, 1);
+});
+test('widget BTC/ETH: completo y lo que falta en activo y $', () => {
+  const i = widgetInfo(0.25, 1, 40000);
+  assert.equal(i.left, 0.75); assert.equal(i.pct, 25);
+  assert.equal(i.value, 10000); assert.equal(i.leftUsd, 30000); assert.equal(i.done, false);
+  assert.equal(widgetInfo(2, 1, 0).done, true);
+});
+test('Cronos Earn: LCRO/VVS contabilizan, VRB visible sin precio inventado', () => {
+  const r = aggregate(W([], [], { known: [
+    { chainId:25, contract:'0x9fae23a2700feecd5b93e43fdbc03c76aa7c08a6', symbol:'LCRO', decimals:18, amount:'5000000000000000000', via:'Earn · Veno (staking CRO)' },
+    { chainId:25, contract:'0x2d03bece6747adc00e1a131bbaa1469c15fd11e03', symbol:'VVS', decimals:18, amount:'70000000000000000000000', via:'VVS Finance' },
+    { chainId:25, contract:'0x21179329c1dcfd36ffe0862cca2c7e85538cca07', symbol:'VRB', decimals:18, amount:'480000000000000000000000', via:'Veno · Boost' },
+  ]}), { '25:0x9fae23a2700feecd5b93e43fdbc03c76aa7c08a6':0.0451,
+         '25:0x2d03bece6747adc00e1a131bbaa1469c15fd11e03':5.57e-7 });
+  const by = Object.fromEntries(r.assets.map(a => [a.symbol, a]));
+  assert.ok(Math.abs(by.LCRO.value - 0.2255) < 1e-9); assert.equal(by.LCRO.cat, 'Criptomonedas');
+  assert.ok(by.VVS.value > 0.038 && by.VVS.value < 0.04);
+  assert.equal(by.VRB.value, 0); assert.equal(by.VRB.unpriced, true);
+  assert.ok(Math.abs(r.total - (0.2255 + by.VVS.value)) < 1e-9);
+});
