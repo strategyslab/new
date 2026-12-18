@@ -15,7 +15,13 @@ export const VERIFIED = Object.fromEntries([
   ...V('Stablecoins','Circle EURC', '480:0x1c60ba0a0ed1019e8eb035e6daf4155a5ce2380b'),
   ...V('Stablecoins','Ripio', '480:0x0dc4f92879b7670e5f4e4e6e3c801d229129d90d'),
   ...V('Criptomonedas','Worldcoin', '480:0x2cfc85d8e48f8eab294be644d9e25c3030863003'),
-  ...V('Criptomonedas','Bonk', `${SOL}:DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`),
+  // Memecoins verificadas por contrato+red (plataformas oficiales vía CoinGecko).
+  ...V('Memecoins','Bonk', `${SOL}:DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263 1:0x1151cb3d861920e07a38e03eead12c32178567f6 56:0xa697e272a73744b343528c3bc4702f2565b2f422`),
+  ...V('Memecoins','Pepe', '1:0x6982508145454ce325ddbe47a25d4ec3d2311933 56:0x25d887ce7a35172c62febfd67a1856f20faebb00'),
+  ...V('Memecoins','Shiba Inu', '1:0x95ad61b0a150d79219dcf64e1e6cc01f0b64c4ce'),
+  ...V('Memecoins','Floki', '1:0xcf0c122c6b73ff809c693db761e7baebe62b6a2e 56:0xfb5b838b6cfeedc2873ab27866079ac55363d37e'),
+  ...V('Memecoins','dogwifhat', `${SOL}:EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm`),
+  ...V('Memecoins','Popcat', `${SOL}:7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr`),
   ...V('Criptomonedas','Coinbase', '8453:0xcb585250f852c6c6bf90434ab21a00f02833a4af'),
   ...V('Criptomonedas','Fastlane', '143:0x1b68626dca36c7fe922fd2d55e4f631d962de19c'),
   ...V('Criptomonedas','Pendle', '143:0xc22efd9bfe13bda11743c7cd90cf0b34ee471c13'),
@@ -167,7 +173,7 @@ export function moveItem(list, from, to) {
 // Gráfica desde la creación: serie de snapshots completos ordenada y sin
 // duplicados de tiempo, desde el primero, terminando en el total actual.
 // Sin ceros artificiales ni puntos inventados; variación desde el inicio.
-export function chartSeries(snaps, current, now = Date.now()) {
+export function chartSeries(snaps, current, now = Date.now(), acceptDrop = false) {
   // Serie por minutos desde la creación: un punto por minuto (el último de
   // cada minuto), sin futuros, sin ceros artificiales, terminando en el
   // total actual. Los huecos de lectura quedan como huecos, no se rellenan.
@@ -178,7 +184,7 @@ export function chartSeries(snaps, current, now = Date.now()) {
     if (!prev || x.t >= prev.t) byMin.set(m, { t: x.t, v: x.v });
   }
   const pts = [...byMin.values()].sort((a,b) => a.t - b.t);
-  if (current > 0 && !(pts.length && current < pts.at(-1).v * 0.5)) {
+  if (current > 0 && !(pts.length && !acceptDrop && current < pts.at(-1).v * 0.5)) {
     const m = Math.floor(now / 60000) * 60000, last = pts.at(-1);
     if (last && Math.floor(last.t / 60000) * 60000 === m) last.v = current, last.t = now, last.live = true;
     else if (!last || Math.abs(last.v - current) > 1e-9 || now - last.t >= 60000)
@@ -244,12 +250,14 @@ export function blockscoutPrice(token) {
 export const MARKET_IDS = ['bitcoin','ethereum','tether','binancecoin','solana','ripple',
   'usd-coin','dogecoin','cardano','tron','chainlink','avalanche-2','sui','near','litecoin',
   'uniswap','aave','crypto-com-chain','monad','tether-gold'];
+// v21: Precios pagina el top de CoinGecko (100 por página, cargar más);
+// normalizeMarket acepta cualquier activo que la fuente devuelva con precio.
 const num = v => (typeof v === 'number' && isFinite(v) ? v : null);
 export function normalizeMarket(rows) {
   if (!Array.isArray(rows)) return [];
   const seen = new Set(), out = [];
   for (const r of rows) {
-    if (!r || !MARKET_IDS.includes(r.id) || seen.has(r.id)) continue;
+    if (!r || !r.id || seen.has(r.id)) continue;
     const price = num(r.current_price);
     if (!(price > 0)) continue;
     seen.add(r.id);
@@ -257,7 +265,10 @@ export function normalizeMarket(rows) {
       image: /^https:\/\//.test(r.image || '') ? r.image : '',
       price, rank: num(r.market_cap_rank), mcap: num(r.market_cap), volume: num(r.total_volume),
       chg24: num(r.price_change_percentage_24h_in_currency ?? r.price_change_percentage_24h),
-      chg7: num(r.price_change_percentage_7d_in_currency) });
+      chg7: num(r.price_change_percentage_7d_in_currency),
+      high24: num(r.high_24h), low24: num(r.low_24h),
+      ath: num(r.ath), spark: Array.isArray(r.sparkline_in_7d?.price)
+        ? r.sparkline_in_7d.price.filter(v => v > 0) : [] });
   }
   return out.sort((a,b) => (a.rank ?? 1e9) - (b.rank ?? 1e9));
 }
@@ -265,4 +276,33 @@ export function sortMarket(rows, key) {
   const k = { cap:'mcap', precio:'price', '24h':'chg24', '7d':'chg7', volumen:'volume' }[key] || 'mcap';
   return [...(rows || [])].sort((a,b) => (b[k] ?? -Infinity) - (a[k] ?? -Infinity)
     || (a.rank ?? 1e9) - (b.rank ?? 1e9));
+}
+
+// Detalle de activo: serie de precios (market_chart) y velas OHLC de
+// CoinGecko, normalizadas sin inventar: punto inválido fuera, ordenadas.
+export function normalizeChart(d) {
+  const pts = (Array.isArray(d?.prices) ? d.prices : [])
+    .filter(p => Array.isArray(p) && p[0] > 0 && p[1] > 0)
+    .map(p => ({ t: p[0], v: p[1] })).sort((a,b) => a.t - b.t);
+  const vol = (Array.isArray(d?.total_volumes) ? d.total_volumes : [])
+    .filter(p => Array.isArray(p) && p[0] > 0 && p[1] >= 0)
+    .map(p => ({ t: p[0], v: p[1] })).sort((a,b) => a.t - b.t);
+  return { pts, vol };
+}
+export function normalizeOhlc(rows) {
+  return (Array.isArray(rows) ? rows : [])
+    .filter(r => Array.isArray(r) && r.length >= 5 && r[0] > 0 && r.slice(1,5).every(v => v > 0))
+    .map(r => ({ t:r[0], o:r[1], h:r[2], l:r[3], c:r[4] }))
+    .sort((a,b) => a.t - b.t);
+}
+// Composición objetivo v21: sin Altcoins, con Memecoins. Migra el objetivo
+// guardado (alt -> meme) sin perder lo que el usuario ya ajustó.
+export const TARGET_KEYS = ['BTC','oro','acciones','stable','meme'];
+export function migrateTarget(t) {
+  const out = { BTC:20, oro:20, acciones:20, stable:20, meme:20 };
+  if (t && typeof t === 'object') {
+    for (const k of TARGET_KEYS) if (t[k] != null && isFinite(+t[k])) out[k] = +t[k];
+    if (t.meme == null && t.alt != null && isFinite(+t.alt)) out.meme = +t.alt;
+  }
+  return out;
 }

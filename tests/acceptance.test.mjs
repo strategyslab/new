@@ -184,7 +184,7 @@ test('mercado: normaliza CoinGecko sin inventar datos', async () => {
     { id:'inventado', symbol:'xxx', name:'X', current_price:1 },
     { id:'solana', symbol:'sol', name:'Solana', current_price:0 },
   ]);
-  assert.deepEqual(rows.map(r => r.id), ['bitcoin','ethereum']);
+  assert.deepEqual(rows.map(r => r.id), ['bitcoin','ethereum','inventado']); // v21: todos los paginados
   assert.equal(rows[0].image, '');
   assert.equal(rows[0].chg24, null);
   assert.equal(rows[1].chg7, -2);
@@ -202,4 +202,44 @@ test('v20: Precios tras Resumen y ajustes seleccionables (sin casar con <html da
   // toque en Ajustes re-renderizaba antes del change. Debe acotarse a #out.
   assert.ok(html.includes("$('out').contains(hit)"));
   assert.ok(html.includes('data-setbtn') && html.includes('editingSettings'));
+});
+
+test('v21 memecoins: Bonk/PEPE verificados a Memecoins, clon a revisión', () => {
+  const SOLC = 1151111081099710;
+  const r = aggregate(W([
+    { chainId:SOLC, contract:'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263', symbol:'BONK', decimals:5, amount:'10000000000' },
+    { chainId:1, contract:'0x6982508145454ce325ddbe47a25d4ec3d2311933', symbol:'PEPE', decimals:18, amount:'1000000000000000000000' },
+    { chainId:1, contract:'0x000000000000000000000000000000000000dEaD', symbol:'PEPE', decimals:18, amount:'1000000000000000000000' },
+  ]), { [SOLC+':dezxaz8z7prnr rjz3wXBoRgixCa6xjnB7YaB1pPB263'.replace(' ','')]: 0.000002,
+        '1:0x6982508145454ce325ddbe47a25d4ec3d2311933': 0.000001 });
+  const bonk = r.assets.find(a => a.symbol === 'BONK'), pepe = r.assets.filter(a => a.symbol === 'PEPE');
+  assert.equal(bonk.cat, 'Memecoins');
+  assert.equal(pepe.find(a => a.value > 0).cat, 'Memecoins');
+  assert.equal(pepe.find(a => !a.value).cat, 'Pendiente de revisión');
+  assert.ok(r.categories.some(([c]) => c === 'Memecoins'));
+});
+
+test('v21 composición: sin Altcoins, con Memecoins, migra alt->meme', async () => {
+  const { migrateTarget, TARGET_KEYS } = await import('../core.js');
+  assert.deepEqual(TARGET_KEYS, ['BTC','oro','acciones','stable','meme']);
+  assert.equal(migrateTarget({ BTC:30, alt:15 }).meme, 15);
+  assert.equal(migrateTarget({ meme:5, alt:15 }).meme, 5);
+  assert.equal(migrateTarget(null).meme, 20);
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(!html.includes('Altcoins') && html.includes('Memecoins') && html.includes('stackBar'));
+});
+
+test('v21 detalle: normaliza gráfica y velas sin inventar', async () => {
+  const { normalizeChart, normalizeOhlc } = await import('../core.js');
+  const c = normalizeChart({ prices:[[2000,11],[1000,10],[3000,0],'x'], total_volumes:[[1000,5],[2000,-1]] });
+  assert.deepEqual(c.pts.map(p => p.v), [10,11]);
+  assert.deepEqual(c.vol.map(p => p.v), [5]);
+  const o = normalizeOhlc([[2000,11,12,10,11.5],[1000,10,11,9,10.5],[3000,0,1,1,1]]);
+  assert.deepEqual(o.map(x => x.t), [1000,2000]);
+  assert.deepEqual(normalizeOhlc(null), []);
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('data-mopen') && html.includes('market_chart') && html.includes('/ohlc')
+    && html.includes('simple/price') && html.includes('Cargar más activos') && html.includes('per_page='));
 });
