@@ -170,3 +170,25 @@ test('gráfica: total parcial desplomado no dibuja cliff', () => {
   const s = chartSeries([{t:60000,v:10},{t:120000,v:11}], 2, 180000);
   assert.deepEqual(s.pts.map(p => p.v), [10,11]);
 });
+
+test('mercado: normaliza CoinGecko sin inventar datos', async () => {
+  const { MARKET_IDS, normalizeMarket, sortMarket } = await import('../core.js');
+  assert.ok(MARKET_IDS.includes('bitcoin') && MARKET_IDS.includes('monad') && MARKET_IDS.includes('tether-gold'));
+  const rows = normalizeMarket([
+    { id:'ethereum', symbol:'eth', name:'Ethereum', image:'https://x/eth.png', current_price:1500,
+      market_cap_rank:2, market_cap:180e9, total_volume:11e9,
+      price_change_percentage_24h_in_currency:1.5, price_change_percentage_7d_in_currency:-2 },
+    { id:'bitcoin', symbol:'btc', name:'Bitcoin', image:'http://inseguro.png', current_price:45000,
+      market_cap_rank:1, market_cap:900e9, total_volume:28e9 },
+    { id:'bitcoin', symbol:'btc', name:'Duplicado', current_price:1 },
+    { id:'inventado', symbol:'xxx', name:'X', current_price:1 },
+    { id:'solana', symbol:'sol', name:'Solana', current_price:0 },
+  ]);
+  assert.deepEqual(rows.map(r => r.id), ['bitcoin','ethereum']);
+  assert.equal(rows[0].image, '');
+  assert.equal(rows[0].chg24, null);
+  assert.equal(rows[1].chg7, -2);
+  assert.equal(sortMarket(rows, 'precio')[0].id, 'bitcoin');
+  assert.equal(sortMarket(rows, '24h')[0].id, 'ethereum');
+  assert.deepEqual(normalizeMarket(null), []);
+});

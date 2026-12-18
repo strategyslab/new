@@ -237,3 +237,32 @@ export function blockscoutPrice(token) {
   const p = Number(token?.exchange_rate);
   return p > 0 ? p : null;
 }
+
+// ---------- Precios / Mercado (CoinGecko) ----------
+// Activos más conocidos e importantes, por id de CoinGecko. Solo se
+// normaliza lo que la fuente da: dato ausente = null, nunca inventado.
+export const MARKET_IDS = ['bitcoin','ethereum','tether','binancecoin','solana','ripple',
+  'usd-coin','dogecoin','cardano','tron','chainlink','avalanche-2','sui','near','litecoin',
+  'uniswap','aave','crypto-com-chain','monad','tether-gold'];
+const num = v => (typeof v === 'number' && isFinite(v) ? v : null);
+export function normalizeMarket(rows) {
+  if (!Array.isArray(rows)) return [];
+  const seen = new Set(), out = [];
+  for (const r of rows) {
+    if (!r || !MARKET_IDS.includes(r.id) || seen.has(r.id)) continue;
+    const price = num(r.current_price);
+    if (!(price > 0)) continue;
+    seen.add(r.id);
+    out.push({ id:r.id, symbol:String(r.symbol || '').toUpperCase(), name:String(r.name || r.id),
+      image: /^https:\/\//.test(r.image || '') ? r.image : '',
+      price, rank: num(r.market_cap_rank), mcap: num(r.market_cap), volume: num(r.total_volume),
+      chg24: num(r.price_change_percentage_24h_in_currency ?? r.price_change_percentage_24h),
+      chg7: num(r.price_change_percentage_7d_in_currency) });
+  }
+  return out.sort((a,b) => (a.rank ?? 1e9) - (b.rank ?? 1e9));
+}
+export function sortMarket(rows, key) {
+  const k = { cap:'mcap', precio:'price', '24h':'chg24', '7d':'chg7', volumen:'volume' }[key] || 'mcap';
+  return [...(rows || [])].sort((a,b) => (b[k] ?? -Infinity) - (a[k] ?? -Infinity)
+    || (a.rank ?? 1e9) - (b.rank ?? 1e9));
+}
