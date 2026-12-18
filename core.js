@@ -1,0 +1,144 @@
+// Núcleo puro de integridad (reconstruido desde cero con la cara de billetera
+// y las reglas de datos del Panel Reserva Estratégica por debajo).
+export const ZERO = '0x0000000000000000000000000000000000000000';
+export const NATIVE_PSEUDO = '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee';
+export const SOL = 1151111081099710;
+export const BTC_CHAIN = 20000000000001;
+export const DEFAULT_MILESTONES = [1,5,10,25,50,100,250,500,750,1000,2500,3750,5000,7500,10000,11250,12500,15000];
+
+// Registro verificado: clave "chainId:contrato" -> categoría + emisor.
+// Clasificar SOLO por contrato+red+emisor; nunca por símbolo.
+const V = (cat, issuer, list) => list.trim().split(/\s+/).map(k => [k.toLowerCase(), { cat, issuer }]);
+export const VERIFIED = Object.fromEntries([
+  ...V('Stablecoins','Circle', `${SOL}:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v 1:0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48 8453:0x833589fcd6edb6e08f4c7c32d4f71b54bda02913 42161:0xaf88d065e77c8cc2239327c5edb3a432268e5831 10:0x0b2c639c533813f4aa9d7837caf62653d097ff85 137:0x3c499c542cef5e3811e1192ce70d8cc03d5c3359 56:0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d 143:0x754704bc059f8c67012fed69bc8a327a5aafb603 146:0x29219dd400f2bf60e5a23d13be72b486d4038894 25:0xaf88d065e77c8cc2239327c5edb3a432268e5831`),
+  ...V('Stablecoins','Tether', `1:0xdac17f958d2ee523a2206206994597c13d831ec7 42161:0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9 10:0x94b008aa00579c1307b0ef2c499ad98a8ce58e58 56:0x55d398326f99059ff775485246999027b3197955 137:0xc2132d05d31c914a87c6611c10748aeb04b58e8f`),
+  ...V('Stablecoins','Circle EURC', '480:0x1c60ba0a0ed1019e8eb035e6daf4155a5ce2380b'),
+  ...V('Stablecoins','Ripio', '480:0x0dc4f92879b7670e5f4e4e6e3c801d229129d90d'),
+  ...V('Criptomonedas','Worldcoin', '480:0x2cfc85d8e48f8eab294be644d9e25c3030863003'),
+  ...V('Criptomonedas','Bonk', `${SOL}:DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`),
+  ...V('Criptomonedas','Coinbase', '8453:0xcb585250f852c6c6bf90434ab21a00f02833a4af'),
+  ...V('Criptomonedas','Fastlane', '143:0x1b68626dca36c7fe922fd2d55e4f631d962de19c'),
+  ...V('Criptomonedas','Pendle', '143:0xc22efd9bfe13bda11743c7cd90cf0b34ee471c13'),
+  ...V('Metales','Tether Gold', '143:0x01bff41798a0bcf287b996046ca68b395dbc1071 1:0x68749665ff8d2d112fa859aa293f07a622782f38'),
+  ...V('Metales','Paxos Gold', '1:0x45804880de22913dafe09f4980848ece6ecbaf78'),
+  ...V('Acciones tokenizadas','xStocks', '143:0x8ad3c73f833d3f9a523ab01476625f269aeb7cf0 143:0x68fa48b1c2fe52b3d776e1953e0e782b5044ce28 143:0x909369940f22dc1c143ac78753a33f41597138b1'),
+  ...V('Acciones tokenizadas','Coinbase Tokenized Equities', '8453:0xb20000000000000000000016e38fd364d271ba28 8453:0xb200000000000000000000c2e324d24d7eecd1fb'),
+]);
+
+// Equivalencia económica verificada (mismo activo, otra red/forma).
+export const SAME = {
+  '8453:0x311935cd80b76769bf2ecc9d8ab7635b2139cf82': 'SOL',
+  '143:0xee8c0e9f1bffb4eb878d8f15f368a02a35481242': 'ETH',
+  '8453:0x4200000000000000000000000000000000000006': 'ETH',
+  '1:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2': 'ETH',
+  '8453:0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf': 'BTC',
+  '143:0xd18b7ec58cdf4876f6afebd3ed1730e4ce10414b': 'BTC',
+};
+
+export function checkInput(s) {
+  s = String(s ?? '').trim();
+  const words = s.split(/\s+/).filter(Boolean).length;
+  if (/^(0x)?[0-9a-fA-F]{64}$/.test(s) || /^[1-9A-HJ-NP-Za-km-z]{80,90}$/.test(s) ||
+      /^[5KL][1-9A-HJ-NP-Za-km-z]{50,51}$/.test(s) || /^[xyzt]prv[1-9A-HJ-NP-Za-km-z]{100,}/.test(s) ||
+      [12,15,18,21,24].includes(words))
+    return { ok:false, secret:true, error:'Esto parece una clave privada o frase semilla. No la compartas nunca. No se ha guardado.' };
+  if (/^0x[0-9a-fA-F]{40}$/.test(s)) return { ok:true, address:s.toLowerCase(), kind:'evm' };
+  if (/^bc1[ac-hj-np-z02-9]{11,71}$/i.test(s)) return { ok:true, address:s.toLowerCase(), kind:'btc' };
+  if (/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s)) return { ok:true, address:s, kind:'sol' };
+  return { ok:false, error:'Introduce una dirección pública EVM, Solana o Bitcoin (bc1…).' };
+}
+
+// Identidad estable de posición: LP por NFT, resto por red+contrato+vía.
+export function positionId(t) {
+  if (t.nftId != null) return `lp:${t.chainId}:${String(t.contract).toLowerCase()}:${t.nftId}`;
+  return `${t.chainId}:${String(t.contract).toLowerCase()}:${t.via || ''}`;
+}
+
+// wallets: [{label,counting,tokens:[],defi:[],extra:{fuente:[]}}]
+// prices: {"chainId:contrato": precioUSD}
+export function aggregate(wallets, prices = {}) {
+  const map = new Map(); let missing = 0;
+  const seenPos = new Set();
+  for (const w of wallets.filter(w => w.counting !== false)) {
+    const all = [...(w.tokens || []), ...(w.defi || []), ...Object.values(w.extra || {}).flat()];
+    for (const t of all) {
+      const pid = w.label + '|' + positionId(t);
+      if (t.nftId != null) { if (seenPos.has(pid)) continue; seenPos.add(pid); }
+      const contract = String(t.contract).toLowerCase();
+      const key = t.chainId + ':' + contract;
+      const native = contract === ZERO;
+      const same = SAME[key];
+      const verified = VERIFIED[key];
+      const qty = Number(t.amount) / 10 ** t.decimals;
+      if (!(qty > 0)) continue;
+      // shMON y Pendle YT: tarjetas propias, nunca fusionadas con MON.
+      const ownCard = contract === '0x1b68626dca36c7fe922fd2d55e4f631d962de19c' || /YT/i.test(t.symbol || '');
+      const id = ownCard ? key : same ? 'native:' + same : native ? 'native:' + t.symbol
+        : verified ? verified.issuer + ':' + t.symbol : key;
+      const known = native || !!same || !!verified;
+      const price = prices[key];
+      const priced = known && price > 0;
+      const a = map.get(id) || {
+        id, symbol: same || t.symbol, name: t.name || '', logo: t.logo || '',
+        cat: native || same ? 'Criptomonedas' : verified ? verified.cat : 'Pendiente de revisión',
+        issuer: verified?.issuer || '', qty: 0, value: 0, unpriced: false, places: [],
+        cost: t.cost ?? null,
+      };
+      a.qty += qty;
+      a.places.push({ wallet: w.label, chainId: t.chainId, via: t.via || '', qty,
+        value: priced ? qty * price : 0, reward: !!t.reward, since: t.since,
+        earned: t.earned && priced ? Number(t.earned) / 10 ** t.decimals * price : 0,
+        cost: t.cost ?? null });
+      if (priced) a.value += qty * price;
+      else if (known) { a.unpriced = true; missing++; }
+      map.set(id, a);
+    }
+  }
+  const assets = [...map.values()].sort((a, b) => b.value - a.value);
+  const places = assets.flatMap(a => a.places);
+  const total = assets.reduce((s, a) => s + a.value, 0);
+  const cats = {};
+  for (const a of assets) if (a.value) cats[a.cat] = (cats[a.cat] || 0) + a.value;
+  return {
+    assets, total, missing,
+    earned: places.reduce((n, p) => n + p.earned, 0),
+    pending: places.reduce((n, p) => n + (p.reward ? p.value : 0), 0),
+    categories: Object.entries(cats).sort((a, b) => b[1] - a[1]),
+  };
+}
+
+export function milestones(total, list = DEFAULT_MILESTONES, done = {}, now = new Date().toISOString()) {
+  const sorted = [...list].sort((a, b) => a - b);
+  const d = { ...done };
+  for (const m of sorted) if (total >= m && !d[m]) d[m] = now;
+  const next = sorted.find(m => m > total);
+  return { done: d, next, progress: next ? total / next : 1 };
+}
+
+// Coste de referencia: media ponderada por depósito; desconocido si falta algún precio.
+export function referenceCost(deposits) {
+  let qty = 0, cost = 0;
+  for (const d of deposits || []) {
+    if (!(d.qty > 0) || !(d.priceUsd > 0)) return { known: false, label: 'desconocido' };
+    qty += d.qty; cost += d.qty * d.priceUsd;
+  }
+  if (!qty) return { known: false, label: 'desconocido' };
+  return { known: true, qty, totalCost: cost, avgPrice: cost / qty };
+}
+
+// Snapshot solo con sincronización completa y live.
+export function shouldSnapshot(diag) {
+  const entries = Object.values(diag || {});
+  return entries.length > 0 && entries.every(v => v.ok);
+}
+
+// Rendimiento de vault: solo crece si las shares no cambian.
+export function trackYield(prev, shares, assets, now) {
+  const a = BigInt(assets);
+  if (!prev) return { sh: shares, as: String(a), earned: '0', since: now };
+  if (prev.sh === shares) {
+    const d = a - BigInt(prev.as);
+    return { ...prev, as: String(a), earned: String(BigInt(prev.earned) + (d > 0n ? d : 0n)) };
+  }
+  return { ...prev, sh: shares, as: String(a) };
+}

@@ -1,3 +1,20 @@
+# Reserva (como billetera)
+
+Versión reconstruida con la cara y las funciones de `strategyslab/billetera`
+(Resumen, Activos, DeFi, Distribución, Hitos, Wallets; widgets BTC/ETH; tema
+auto/claro/oscuro; ojo de privacidad; CSV y copia JSON) y las reglas de datos
+del Panel Reserva Estratégica por debajo: clasificación por contrato+red+emisor
+verificados (WLD, wARS, AAPLc, shMON, Pendle YT), Aave v4 por spokes, Morpho
+on-chain, staking Monad/Sonic, Cronos y World Chain, hitos con 25 $ y 750 $,
+coste desde depósito o «desconocido», snapshots solo con sync completa.
+
+- `index.html` + `core.js`: app estática sin build. Servir la raíz.
+- `tests/acceptance.test.mjs`: `node --test tests/acceptance.test.mjs` (9/9).
+- Los archivos Next.js de la v2 quedan en el repo (push-files no borra
+  remotos) pero `vercel.json` sirve la raíz estática; no estorban.
+
+---
+
 # Wallet
 
 Visualización Web3 **solo lectura**, gratuita y profesional: patrimonio,
