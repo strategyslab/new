@@ -8,7 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Reserve">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon-192.png?v=31" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=31" sizes="180x180">
 <title>Reserve</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
@@ -515,10 +516,10 @@ button:hover{background:var(--hov)}
     <p id="err" role="alert"></p>
   </div>
 </div>
-<script src="lightweight-charts.js?v=30"></script>
+<script src="lightweight-charts.js?v=31"></script>
 <script type="module">
-import { keccak256, hexBytes, decodePositionInfo, lpAmounts, normalizeMarket, sortMarket, normalizeChart, normalizeOhlc, migrateTarget, ZERO, SOL, BTC_CHAIN, DEFAULT_MILESTONES, checkInput, aggregate, milestones, referenceCost, shouldSnapshot, trackYield, applyOrder, chartSeries, recordReading, widgetInfo, classifyMove, dedupeHistory, blockscoutPrice, CHART_RANGES, filterRange, rangeChange, lwData, lwCandles, HIST_SPEC, histGrid, qtyTimeline, qtyAt, buildHistSeries } from './core.js?v=30';
-import { LOGOS } from './logos.js?v=30';
+import { keccak256, hexBytes, decodePositionInfo, lpAmounts, normalizeMarket, sortMarket, normalizeChart, normalizeOhlc, migrateTarget, ZERO, SOL, BTC_CHAIN, DEFAULT_MILESTONES, checkInput, aggregate, milestones, referenceCost, shouldSnapshot, trackYield, applyOrder, chartSeries, recordReading, widgetInfo, classifyMove, dedupeHistory, blockscoutPrice, CHART_RANGES, filterRange, rangeChange, lwData, lwCandles, HIST_SPEC, histGrid, qtyTimeline, qtyAt, buildHistSeries } from './core.js?v=31';
+import { LOGOS } from './logos.js?v=31';
 const $ = id => document.getElementById(id), K = 'reserva-v1';
 let S = { theme:'light', wallets:[], prices:{}, snaps:[], readings:[], done:{}, ms:[...DEFAULT_MILESTONES], hide:false, goal:15000, order:[], favs:[], alerts:{}, compact:false, sort:'valor', hiddenBlocks:[], accent:'dorado', density:'comoda', currency:'USD', refreshSec:120, hideDefault:false, mktFavs:[], market:null, chRange:'max', histCache:{}, target:{BTC:20,oro:20,acciones:20,stable:20,meme:20} };
 try { Object.assign(S, JSON.parse(localStorage.getItem(K))); } catch {}
@@ -1502,7 +1503,7 @@ function ensureLw(){
   if (typeof LightweightCharts !== 'undefined' || lwLoading) return;
   lwLoading = true;
   const sc = document.createElement('script');
-  sc.src = 'lightweight-charts.js?v=30&r=' + Date.now();
+  sc.src = 'lightweight-charts.js?v=31&r=' + Date.now();
   sc.onload = () => { lwLoading = false; mountCharts(); };
   sc.onerror = () => { lwLoading = false; };
   document.head.append(sc);

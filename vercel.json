@@ -1,1 +1,1 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","framework":null,"buildCommand":null,"outputDirectory":".","regions":["iad1"]}
+{"$schema": "https://openapi.vercel.sh/vercel.json", "framework": null, "buildCommand": null, "outputDirectory": ".", "regions": ["iad1"], "rewrites": [{"source": "/apple-touch-icon.png", "destination": "/api/icon?size=180"}, {"source": "/apple-touch-icon-precomposed.png", "destination": "/api/icon?size=180"}, {"source": "/icon-192.png", "destination": "/api/icon?size=192"}, {"source": "/icon-512.png", "destination": "/api/icon?size=512"}]}

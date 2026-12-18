@@ -287,8 +287,8 @@ test('v26 gráfica robusta: sanea duplicados/NaN/futuros, velas válidas, fallba
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   assert.ok(html.includes('chartFallback') && html.includes('ensureLw')
-    && html.includes('lightweight-charts.js?v=30') && html.includes('Reconstruido desde la blockchain'));
-  assert.ok(sw.includes('reserva-shell-v30') && sw.includes('if (r.ok)'));
+    && html.includes('lightweight-charts.js?v=31') && html.includes('Reconstruido desde la blockchain'));
+  assert.ok(sw.includes('reserva-shell-v31') && sw.includes('if (r.ok)'));
 });
 
 test('v26 sintaxis del módulo principal y sin tarjeta Redes soportadas', async () => {
@@ -416,4 +416,29 @@ test('v30 arranque sin pantalla en blanco y descubrimiento amplio', () => {
     'descubrimiento LI.FI + Multicall3');
   assert.ok(html.includes('Uniswap v4 LP #') && html.includes('Curvance cWMON'),
     'LP y Curvance leídos on-chain');
+});
+
+test('v31 icono pantalla de inicio PNG real con pata dorada (iOS no acepta SVG)', async () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('rel="apple-touch-icon" href="apple-touch-icon.png?v=31" sizes="180x180"'));
+  assert.ok(!html.includes('apple-touch-icon" href="icon.svg"'));
+  const man = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
+  assert.deepEqual(man.icons.slice(0,2).map(i => i.sizes), ['192x192','512x512']);
+  assert.ok(man.icons.slice(0,2).every(i => i.type === 'image/png'));
+  const vercel = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+  assert.ok(vercel.rewrites.some(r => r.source === '/apple-touch-icon.png'));
+  const { createRequire } = await import('node:module');
+  const handler = createRequire(import.meta.url)('../api/icon.js');
+  for (const size of [180,192,512]) {
+    let body, headers = {}, code;
+    handler({ query: { size: String(size) } }, {
+      setHeader: (k,v) => { headers[k] = v; },
+      status: (c) => { code = c; return { end: (b) => { body = b; } }; },
+    });
+    assert.equal(code, 200);
+    assert.equal(headers['Content-Type'], 'image/png');
+    assert.equal(body.slice(1,4).toString(), 'PNG');
+    assert.equal(body.readUInt32BE(16), size, 'ancho PNG ' + size);
+    assert.equal(body.readUInt32BE(20), size, 'alto PNG ' + size);
+  }
 });
