@@ -85,7 +85,7 @@ export function aggregate(wallets, prices = {}) {
         cost: t.cost ?? null,
       };
       a.qty += qty;
-      a.places.push({ wallet: w.label, chainId: t.chainId, via: t.via || '', qty,
+      a.places.push({ wallet: w.label, chainId: t.chainId, contract, via: t.via || '', qty,
         value: priced ? qty * price : 0, reward: !!t.reward, since: t.since,
         earned: t.earned && priced ? Number(t.earned) / 10 ** t.decimals * price : 0,
         cost: t.cost ?? null });

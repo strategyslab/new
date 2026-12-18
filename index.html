@@ -29,22 +29,34 @@ nav{position:fixed;inset:auto 12px calc(10px + env(safe-area-inset-bottom)) 12px
 nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;border-radius:24px;background:none;color:var(--mut);font-size:10px;padding:8px 0;min-height:44px}
 nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;pointer-events:none}
 nav .on,.seg .on{background:linear-gradient(180deg,var(--on1),var(--on2));color:var(--ink);box-shadow:inset 0 1px 0 var(--hi),0 4px 14px var(--sh)}
-.page{max-width:1180px;margin:auto;padding:18px 14px 110px}
+.page{max-width:1180px;margin:auto;padding:18px 14px calc(118px + env(safe-area-inset-bottom))}
 @media(min-width:900px){nav{inset:14px auto 14px 14px;width:208px;flex-direction:column;justify-content:flex-start;gap:4px;padding:18px 10px}nav button{flex:none;flex-direction:row;gap:12px;font-size:14px;padding:10px 14px;border-radius:18px}.page{margin-left:236px;padding:24px 32px}.dash{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}}
-.seg{display:flex;gap:4px;overflow-x:auto;padding:4px;border-radius:999px;margin:0}.seg button{border:0;background:none;color:var(--mut);white-space:nowrap;flex:none;min-height:38px;padding:6px 14px}.hero .seg button{flex:1}.chips{width:fit-content;max-width:100%;margin-bottom:12px}
+.seg{display:flex;gap:4px;overflow-x:auto;padding:4px;border-radius:999px;margin:0}.seg button{border:0;background:none;color:var(--mut);white-space:nowrap;flex:none;min-height:38px;padding:6px 14px}.hero .seg button{flex:1}.chips{width:fit-content;max-width:100%;margin-bottom:12px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.chips::-webkit-scrollbar{display:none}
 .ch{position:relative;touch-action:pan-y}.ch svg{display:block;width:100%;height:230px}.ch span{position:absolute;right:0;font-size:11px;color:var(--mut)}
 .axis{font-size:11px;margin:6px 0}.empty{position:relative;height:230px;display:grid;place-items:center;text-align:center;color:var(--mut)}.empty svg{position:absolute;inset:0;width:100%;height:100%}.empty span{position:relative;z-index:1;padding:0 16px}
 .t{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center}.t .px{display:none}
 @media(min-width:620px){.t{grid-template-columns:40px minmax(0,1fr) 130px 130px}.t .px{display:block;text-align:right}}
 .th{color:var(--mut);font-size:12px;padding:10px 0 2px}
-summary{list-style:none;cursor:pointer;border-top:1px solid var(--line);border-radius:16px;padding:11px 8px;margin:0 -8px;transition:background .2s}
+summary{list-style:none;cursor:pointer;border-top:1px solid var(--line);border-radius:18px;padding:12px 10px;margin:0 -10px;transition:background .2s}
+summary::-webkit-details-marker{display:none}
+details:first-of-type summary{border-top:0}
 summary:hover,details[open] summary{background:var(--hov)}
-.sub{font-size:12px;color:var(--mut);padding:6px 0 8px 52px}.line{padding:10px 0 4px}
+.sub{font-size:12px;color:var(--mut);padding:6px 2px 8px 60px;gap:16px}
+.sub span:last-child{white-space:nowrap}.line{padding:10px 0 4px}
 .ico{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;color:#fff;box-shadow:inset 0 1px 0 #ffffff55,0 4px 12px var(--sh);flex:none}
-.ico img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
-.ico em{position:absolute;right:-4px;bottom:-3px;width:16px;height:16px;border-radius:50%;border:2px solid var(--inner);overflow:hidden;background:var(--inner)}
+.ico>img,.ico>svg{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff}
+.ico>svg{background:none}
+.ico em img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+.cl img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.cl{border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 2px 8px var(--sh)}
+.pi{overflow:hidden;background:#fff}.pi img{width:100%;height:100%;object-fit:cover;display:block}
+.wg .wlogo{width:46px;height:46px;border-radius:50%;object-fit:cover;box-shadow:0 6px 12px var(--sh)}
+.ico em{position:absolute;right:-4px;bottom:-3px;width:17px;height:17px;border-radius:50%;border:2px solid var(--inner);overflow:hidden;background:var(--inner)}
 .ico em svg,.cl svg{width:100%;height:100%;display:block}
-.cl{display:inline-flex;vertical-align:middle;margin-right:8px;flex:none}.nm{display:flex;align-items:center}
+.cl{display:inline-flex;vertical-align:middle;margin-right:8px;flex:none}.nm{display:flex;align-items:center;min-width:0}
+.r>*{min-width:0}
+.t b,.pos b{overflow-wrap:anywhere}
 .pi{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;margin-right:8px;color:#fff;font-size:12px;font-weight:700;vertical-align:middle}
 .meter{height:8px;background:var(--track);border-radius:9px;overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;margin:0;border-radius:9px;box-shadow:inset 0 1px 0 #ffffff80}
 .donut{width:160px;height:160px;border-radius:50%;margin:14px auto;display:grid;place-items:center;box-shadow:0 0 40px #7b7cff44}
@@ -52,7 +64,7 @@ summary:hover,details[open] summary{background:var(--hov)}
 .two,.tiles{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start}
 .tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
 .done{border-color:#2ed5a077;background:#2ed5a010;box-shadow:inset 0 1px 0 var(--hi),0 0 26px #2ed5a026}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-bottom:14px}
 .stats .card{margin:0;padding:14px 16px;border-radius:22px}.stats b{display:block;font-size:19px;margin-top:2px;white-space:nowrap}
 .wg{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin-bottom:14px}
 .wg .card{margin:0;display:flex;flex-direction:column;gap:10px}
@@ -63,15 +75,31 @@ summary:hover,details[open] summary{background:var(--hov)}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-size:12px;color:var(--mut);background:var(--card);border:1px solid var(--line);max-width:46vw}
 .pill::before{content:"";width:8px;height:8px;border-radius:50%;background:#f2b93b;flex:none}
 .pill.good::before{background:#2ed5a0;box-shadow:0 0 8px #2ed5a0}.pill.bad::before{background:#ff6b7a}
-.ver{position:fixed;right:10px;bottom:4px;font-size:10px;color:var(--mut);opacity:.7;z-index:4;pointer-events:none}
+.ver{position:fixed;right:12px;bottom:8px;font-size:10px;color:var(--mut);opacity:.7;z-index:4;pointer-events:none}
 .page>.r{flex-wrap:wrap;margin-bottom:14px}
 .gain{color:#2ed5a0}.pos{justify-content:flex-start;gap:12px}.pos .ico{width:34px;height:34px}.pos .right{margin-left:auto}.grow{flex:1;min-width:0}
 .sk{min-height:220px;animation:sk 1.4s ease-in-out infinite;background:linear-gradient(100deg,var(--g3) 30%,var(--g1) 50%,var(--g3) 70%);background-size:200% 100%}
 @keyframes sk{to{background-position:-200% 0}}
 [hidden]{display:none}
-@media(max-width:620px){.page>.r{display:grid;grid-template-columns:1fr auto auto auto;gap:6px}.page>.r button{min-height:38px;padding:6px 10px;font-size:12px}.page>.r span:last-child{display:contents}.pill{max-width:none;padding:6px 10px;font-size:11px}.hero .seg button{padding:6px 0;min-width:0;font-size:13px}.hero{padding:18px}.hero .seg{overflow:visible}}
+@media(max-width:620px){
+.page{padding:12px 10px calc(112px + env(safe-area-inset-bottom))}
+.page>.r{display:flex;flex-wrap:nowrap;gap:6px}
+.page>.r button{min-height:38px;padding:6px 11px;font-size:12px;white-space:nowrap}
+.page>.r span:last-child{display:flex;gap:6px;margin-left:auto}
+.pill{max-width:none;padding:7px 11px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{padding:16px;border-radius:24px}.hero{padding:18px;border-radius:24px}
+.hero .seg{overflow:visible}.hero .seg button{padding:6px 0;min-width:0;font-size:13px}
+h1{font-size:clamp(34px,10vw,44px)}
+.split{gap:8px 18px}
+.stats{grid-template-columns:1fr 1fr}.stats b{font-size:17px}
+.tiles{grid-template-columns:1fr 1fr}
+.donut{width:148px;height:148px}.donut span{width:112px;height:112px}
+nav button{font-size:9.5px;padding:7px 0}
+.ver{display:none}
+.sub{padding-left:52px}
+}
 </style></head><body>
-<span class="ver">v9 · como billetera, datos del panel</span>
+<span class="ver">v10 · como billetera, datos del panel</span>
 <nav id="nav"></nav>
 <div class="page">
   <div class="r"><span class="pill" id="st" role="status">Pendiente</span>
@@ -90,6 +118,7 @@ summary:hover,details[open] summary{background:var(--hov)}
 </div>
 <script type="module">
 import { ZERO, SOL, BTC_CHAIN, DEFAULT_MILESTONES, checkInput, aggregate, milestones, referenceCost, shouldSnapshot, trackYield } from './core.js';
+import { LOGOS } from './logos.js';
 const $ = id => document.getElementById(id), K = 'reserva-v1';
 let S = { wallets:[], prices:{}, snaps:[], done:{}, ms:[...DEFAULT_MILESTONES], hide:false, goal:15000 };
 try { Object.assign(S, JSON.parse(localStorage.getItem(K))); } catch {}
@@ -315,26 +344,53 @@ let tab = 0, filter = '', wal = '', pts = [];
 const open = new Set();
 const sv = (bg,inner) => `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="${bg}"/>${inner}</svg>`;
 const tx = (t,f = '#fff',z = 14) => `<text x="16" y="${z > 13 ? 21 : 20}" text-anchor="middle" font-size="${z}" font-weight="800" fill="${f}" font-family="system-ui,sans-serif">${t}</text>`;
-const LG = {
-  BTC: sv('#f7931a', tx('₿','#fff',21)),
-  ETH: sv('#627eea', '<path fill="#fff" d="M16 5l-6.5 10.9 6.5 3.9 6.5-3.9z"/><path fill="#fff" fill-opacity=".7" d="M16 21.2l-6.5-3.9L16 27l6.5-9.7z"/>'),
-  USDC: sv('#2775ca', '<circle cx="16" cy="16" r="9.5" fill="none" stroke="#fff" stroke-width="1.6"/>' + tx('$','#fff',14)),
-  SOL: sv('#12121c', '<path fill="#14f195" d="M9 20.5h12.5l1.5-2H10.5zM9 14.5h12.5l1.5-2H10.5zM10.5 9.5H23l-1.5 2H9z"/>'),
+// Logos reales incrustados (logos.js). Solo para activos verificados/nativos:
+// un clon sin verificar nunca hereda el logo por símbolo, cae a iniciales.
+const CONTRACT_LOGO = {
+  '480:0x2cfc85d8e48f8eab294be644d9e25c3030863003':'wld',
+  '480:0x0dc4f92879b7670e5f4e4e6e3c801d229129d90d':'wars',
+  '480:0x1c60ba0a0ed1019e8eb035e6daf4155a5ce2380b':'eurc',
+  '143:0x01bff41798a0bcf287b996046ca68b395dbc1071':'xaut',
+  '1:0x68749665ff8d2d112fa859aa293f07a622782f38':'xaut',
+  '143:0x909369940f22dc1c143ac78753a33f41597138b1':'antx',
+  '8453:0xb20000000000000000000016e38fd364d271ba28':'antc',
+  '8453:0xb200000000000000000000c2e324d24d7eecd1fb':'aapl',
+  '143:0x1b68626dca36c7fe922fd2d55e4f631d962de19c':'shmon',
+  '143:0xc22efd9bfe13bda11743c7cd90cf0b34ee471c13':'pendle',
+  '8453:0xcb585250f852c6c6bf90434ab21a00f02833a4af':'cbxrp',
+  '8453:0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf':'btc',
+  '143:0xd18b7ec58cdf4876f6afebd3ed1730e4ce10414b':'btc',
+  '8453:0x311935cd80b76769bf2ecc9d8ab7635b2139cf82':'sol',
 };
-const BRAND = { BNB:'#f0b90b', S:'#fe9a4c', MON:'#836ef9', POL:'#8247e5', CRO:'#002d74', WLD:'#111', XAUt0:'#c99a2e', cbXRP:'#2b3547', XRP:'#2b3547', ANTc:'#c96f4a', ANTx:'#8a5a44', AAPLc:'#333', shMON:'#4b46e5', 'YT-shMON':'#4b46e5', TSLAx:'#cc0000', SPCXx:'#222', wARS:'#74acdf', EURC:'#2775ca' };
+const NATIVE_LOGO = { BTC:'btc', ETH:'eth', SOL:'sol', MON:'mon', POL:'pol', S:'s', CRO:'cro', BNB:'bnb', AVAX:'avax' };
+const SYMBOL_LOGO = { USDC:'usdc', USDT:'usdt', EURC:'eurc', WLD:'wld', wARS:'wars', XAUt0:'xaut', cbXRP:'cbxrp' };
+const CHAIN_LOGO = { 1:'eth', 10:'chain-optimism', 25:'chain-cronos', 56:'chain-bsc', 137:'chain-polygon',
+  143:'chain-monad', 146:'chain-sonic',  8453:'chain-base', 42161:'chain-arbitrum',
+  43114:'chain-avalanche', [BTC_CHAIN]:'btc', [SOL]:'sol' };
 const PROT = { Morpho:'#2470ff', Aave:'#b6509e', 'Aave v4':'#b6509e', Pendle:'#1bb9a5', Staking:'#836ef9' };
-const CL = { 1:LG.ETH, 8453:sv('#0052ff','<path fill="#fff" d="M16 25.5a9.5 9.5 0 1 0-9.4-10.8h12.9v2.8H6.6A9.5 9.5 0 0 0 16 25.5z"/>'),
-  143:sv('#836ef9','<path fill="#fff" d="M16 6.5l9.5 9.5-9.5 9.5L6.5 16z"/><circle cx="16" cy="16" r="3.6" fill="#836ef9"/>'),
-  146:sv('#16192b',tx('S','#fe9a4c',17)), 137:sv('#8247e5','<path fill="none" stroke="#fff" stroke-width="2.2" d="M16 7.5l7.4 4.25v8.5L16 24.5l-7.4-4.25v-8.5z"/>'),
-  25:sv('#002d74',tx('C','#fff',16)), 480:sv('#111',tx('W','#fff',15)),
-  56:sv('#f0b90b','<path fill="#1a1a1a" d="M16 7.5l2.4 2.4-2.4 2.4-2.4-2.4zM16 19.7l2.4 2.4-2.4 2.4-2.4-2.4zM7.5 16l2.4-2.4 2.4 2.4-2.4 2.4zM19.7 16l2.4-2.4 2.4 2.4-2.4 2.4zM16 13.6l2.4 2.4-2.4 2.4-2.4-2.4z"/>'),
-  42161:sv('#1b2a41',tx('A','#28a0f0',17)), 10:sv('#ff0420',tx('OP','#fff',12)),
-  43114:sv('#e84142','<path fill="#fff" d="M16 8l8.5 15h-17z"/>'), [BTC_CHAIN]:LG.BTC, [SOL]:LG.SOL };
-const chainLogo = (c,z = 20) => `<span class="cl" style="width:${z}px;height:${z}px">${CL[c] || sv(CHAIN[c] || '#555', tx((NET[c] || '?')[0],'#fff',15))}</span>`;
+const PROT_LOGO = { Morpho:'morpho', Aave:'aave', 'Aave v4':'aave', Pendle:'pendle' };
+const BRAND = { BNB:'#f0b90b', S:'#fe9a4c', MON:'#836ef9', POL:'#8247e5', CRO:'#002d74', WLD:'#111', XAUt0:'#c99a2e', cbXRP:'#2b3547', XRP:'#2b3547', ANTc:'#c96f4a', ANTx:'#8a5a44', AAPLc:'#333', shMON:'#4b46e5', 'YT-shMON':'#4b46e5', TSLAx:'#cc0000', SPCXx:'#222', wARS:'#74acdf', EURC:'#2775ca' };
+const chainLogo = (c,z = 20) => LOGOS[CHAIN_LOGO[c]]
+  ? `<span class="cl" style="width:${z}px;height:${z}px"><img src="${LOGOS[CHAIN_LOGO[c]]}" alt=""></span>`
+  : `<span class="cl" style="width:${z}px;height:${z}px">${sv(CHAIN[c] || '#555', tx((NET[c] || '?')[0],'#fff',15))}</span>`;
+const initials = sym => ({ WLD:'WL', EURC:'€', wARS:'AR', 'YT-shMON':'YT', shMON:'sh', cbXRP:'XR', XAUt0:'Au' })[sym]
+  || sym.replace(/^(cb|w)(?=[A-Z])/, '').slice(0,2).toUpperCase();
 function ico(a){
-  const url = a.logo || S.logos?.[a.id] || '', c = a.places?.[0]?.chainId, logo = LG[a.symbol];
-  return `<span class="ico" style="background:${logo ? 'transparent' : BRAND[a.symbol] || '#3a3f55'}">${logo || esc(a.symbol.replace(/^(YT-|cb|w)/i,'').slice(0,2).toUpperCase())}${!logo && /^https:/.test(url) ? `<img src="${esc(url)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<em title="${NET[c] || ''}">${CL[c] || sv(CHAIN[c] || '#555','')}</em></span>`;
+  const c = a.places?.[0]?.chainId;
+  let key = '';
+  for (const p of a.places || []) { key = CONTRACT_LOGO[p.chainId + ':' + (p.contract || '').toLowerCase()] || ''; if (key) break; }
+  if (!key && a.cat !== 'Pendiente de revisión')
+    key = NATIVE_LOGO[a.symbol] || SYMBOL_LOGO[a.symbol] || '';
+  const local = key && LOGOS[key];
+  const remote = !local && a.cat !== 'Pendiente de revisión'
+    ? (a.logo || (a.places || []).map(p => S.logos?.[p.chainId + ':' + (p.contract || '').toLowerCase()]).find(Boolean) || '') : '';
+  const img = local ? `<img src="${local}" alt="">`
+    : /^https:/.test(remote) ? `<img src="${esc(remote)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : '';
+  const badge = LOGOS[CHAIN_LOGO[c]] ? `<img src="${LOGOS[CHAIN_LOGO[c]]}" alt="">`
+    : (CL_FALLBACK[c] || sv(CHAIN[c] || '#555',''));
+  return `<span class="ico" style="background:${BRAND[a.symbol] || '#3a3f55'}">${esc(initials(a.symbol))}${img}<em title="${NET[c] || ''}">${badge}</em></span>`;
 }
+const CL_FALLBACK = { 480: sv('#111', tx('W','#fff',16)) };
 function chart(){
   if (wal) return '<p class="m">La evolución se muestra para el conjunto de tus wallets.</p>';
   const span = [36e5,864e5,6048e5,2592e6,31536e6,0][range];
@@ -349,7 +405,7 @@ function chart(){
   const c1 = up ? '#2ed5a0' : '#ff6b7a', c2 = up ? '#00d6ff' : '#ff9a3d';
   pts = p.map(s => ({ ...s, x:(s.t - t0) / w }));
   const line = pts.map(s => s.x * 1000 + ',' + (300 - (s.v - lo) / (hi - lo) * 300)).join(' ');
-  const when = t => new Date(t).toLocaleString('es-ES', w > 864e5 ? { day:'numeric', month:'short' } : { hour:'2-digit', minute:'2-digit' });
+  const when = t => new Date(t).toLocaleString('es-ES', w > 1728e5 ? { day:'numeric', month:'short' } : { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
   return `<div style="color:${c1};font-weight:700">${S.hide ? '' : (up ? '▲ ' : '▼ ') + usd(Math.abs(d)) + ' (' + (v[0] ? Math.abs(d / v[0] * 100).toFixed(2) : '0') + ' %) en el periodo'}</div>
   <div class="m" id="tip">&nbsp;</div>
   <div class="ch"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="Evolución del patrimonio">
@@ -357,8 +413,8 @@ function chart(){
   <linearGradient id="gl2" x1="0" y1="0" x2="1" y2="0"><stop stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
   ${[0,150,300].map(y => `<path d="M0 ${y}H1000" style="stroke:var(--gl)" vector-effect="non-scaling-stroke"/>`).join('')}
   <polygon fill="url(#g)" points="0,300 ${line} 1000,300"/>
-  <polyline fill="none" stroke="url(#gl2)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${line}"/></svg>
-  ${S.hide ? '' : `<span style="top:0">${usd(hi)}</span><span style="bottom:0">${usd(lo)}</span>`}</div>
+  <polyline fill="none" stroke="url(#gl2)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${line}"/><circle cx="991" cy="${300 - (v.at(-1) - lo) / (hi - lo) * 300}" r="5" fill="${c2}" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+  ${S.hide ? '' : `<span style="top:0">máx ${usd(mx)}</span><span style="bottom:0">mín ${usd(mn)}</span>`}</div>
   <div class="r m axis"><span>${when(t0)}</span><span>${when(t0 + w/2)}</span><span>${when(t0 + w)}</span></div>${seg}`;
 }
 const WN = { BTC:'Bitcoin', ETH:'Ethereum' };
@@ -374,7 +430,7 @@ function widgets(all){
   const cards = W.map((w,i) => {
     const a = all.assets.find(x => x.id === 'native:' + w.sym), q = a ? a.qty : 0;
     const px = a && a.qty ? a.value / a.qty : 0, left = Math.max(0, w.goal - q), done = left === 0;
-    return `<div class="card ${done ? 'done' : ''}"><div class="r">${LG[w.sym]}<span class="right"><small>Meta</small><b>${w.goal.toLocaleString('es-ES',{maximumFractionDigits:8})} ${w.sym}</b></span></div>
+    return `<div class="card ${done ? 'done' : ''}"><div class="r"><img class="wlogo" src="${LOGOS[w.sym.toLowerCase()]}" alt=""><span class="right"><small>Meta</small><b>${w.goal.toLocaleString('es-ES',{maximumFractionDigits:8})} ${w.sym}</b></span></div>
     <h3>${WN[w.sym]}${done ? ' ✓ conseguido' : ''}</h3><div class="big">${qt(q)} <small class="in">${w.sym}</small></div>
     ${meter(q, w.goal, w.sym === 'BTC' ? '#f7931a' : '#627eea')}
     <div class="r"><small>${S.hide ? '' : pc(q, w.goal) + ' completado'}</small>
@@ -452,7 +508,7 @@ function render(){
     <small>El rendimiento se cuenta desde que esta app empezó a seguir cada vault${since ? ' (' + new Date(since).toLocaleDateString('es-ES') + ')' : ''}; depósitos y retiradas no cuentan como ganancia.</small></section>`;
   const protocols = Object.entries(prot).map(([k,l]) => {
     const [n,c] = k.split('|');
-    return `<section class="card"><div class="r"><h2><span class="pi" style="background:${PROT[n] || '#555'}">${esc(n[0])}</span>${esc(n)}
+    return `<section class="card"><div class="r"><h2><span class="pi" style="background:${PROT[n] || '#555'}">${LOGOS[PROT_LOGO[n] || (n === 'Staking' ? CHAIN_LOGO[c] : '')] ? `<img src="${LOGOS[PROT_LOGO[n] || CHAIN_LOGO[c]]}" alt="">` : esc(n[0])}</span>${esc(n)}
     <small class="in">${chainLogo(c,16)} ${NET[c] || c}</small></h2><b>${money(l.reduce((s,p) => s + p.value, 0))}</b></div>
     ${l.map(p => `<div class="r line pos">${ico({ symbol:p.symbol, places:[p], id:'x' })}
       <span class="grow"><b>${esc(p.symbol)}</b><small>${esc(p.via || 'Token de posición')}${p.reward ? ' · pendiente de cobro' : ''}</small></span>
