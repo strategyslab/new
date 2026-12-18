@@ -1,6 +1,6 @@
 {
   "name": "reserve",
-  "version": "22.0.0",
+  "version": "24.0.0",
   "private": true,
   "description": "Reserve — visualización Web3 de solo lectura (web + iOS con Capacitor/Xcode). Solo direcciones públicas.",
   "scripts": {
