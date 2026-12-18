@@ -27,7 +27,7 @@ export const VERIFIED = Object.fromEntries([
   ...V('Criptomonedas','Pendle', '143:0xc22efd9bfe13bda11743c7cd90cf0b34ee471c13'),
   ...V('Metales','Tether Gold', '143:0x01bff41798a0bcf287b996046ca68b395dbc1071 1:0x68749665ff8d2d112fa859aa293f07a622782f38'),
   ...V('Metales','Paxos Gold', '1:0x45804880de22913dafe09f4980848ece6ecbaf78'),
-  ...V('Acciones tokenizadas','xStocks', '143:0x8ad3c73f833d3f9a523ab01476625f269aeb7cf0 143:0x68fa48b1c2fe52b3d776e1953e0e782b5044ce28 143:0x909369940f22dc1c143ac78753a33f41597138b1'),
+  ...V('Acciones tokenizadas','xStocks', '143:0x8ad3c73f833d3f9a523ab01476625f269aeb7cf0 143:0x68fa48b1c2fe52b3d776e1953e0e782b5044ce28 143:0x909369940f22dc1c143ac78753a33f41597138b1 143:0xc845b2894dbddd03858fd2d643b4ef725fe0849d 143:0xa8ddb5cd96b5222afe198316e9a57caa642850d5 1:0xc845b2894dbddd03858fd2d643b4ef725fe0849d'),
   ...V('Acciones tokenizadas','Coinbase Tokenized Equities', '8453:0xb20000000000000000000016e38fd364d271ba28 8453:0xb200000000000000000000c2e324d24d7eecd1fb'),
   // Cronos: Earn/staking líquido y DeFi verificados on-chain (Blockscout + RPC).
   ...V('Criptomonedas','Veno Finance', '25:0x9fae23a2700feecd5b93e43fdbc03c76aa7c08a6 25:0x21179329c1dcfd36ffE0862cca2c7e85538cca07 25:0xb4be51216f4926ab09ddf4e64bc20f499fd6ca95'),
@@ -42,6 +42,8 @@ export const SAME = {
   '1:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2': 'ETH',
   '8453:0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf': 'BTC',
   '143:0xd18b7ec58cdf4876f6afebd3ed1730e4ce10414b': 'BTC',
+  '143:0x3bd359c1119da7da1d913d1c4d2b7c461115433a': 'MON',
+  '143:0xea17e5a9efebf1477db45082d67010e2245217f1': 'SOL',
 };
 
 export function checkInput(s) {
@@ -90,7 +92,10 @@ export function aggregate(wallets, prices = {}) {
         : verified ? verified.issuer + ':' + t.symbol : key;
       const known = native || !!same || !!verified;
       const price = prices[key];
-      const priced = known && price > 0;
+      // Precio verificable por contrato+red y token listado en la fuente
+      // (LI.FI/Blockscout): cuenta aunque su categoría siga en revisión.
+      // Un clon no listado no suma aunque alguien le ponga precio.
+      const priced = price > 0 && (known || t.listed);
       const a = map.get(id) || {
         id, symbol: same || t.symbol, name: t.name || '', logo: t.logo || '',
         cat: native || same ? 'Criptomonedas' : verified ? verified.cat : 'Pendiente de revisión',
@@ -103,7 +108,7 @@ export function aggregate(wallets, prices = {}) {
         earned: t.earned && priced ? Number(t.earned) / 10 ** t.decimals * price : 0,
         cost: t.cost ?? null });
       if (priced) a.value += qty * price;
-      else if (known) { a.unpriced = true; missing++; }
+      else { a.unpriced = true; if (known || t.listed) missing++; }
       map.set(id, a);
     }
   }
@@ -456,4 +461,60 @@ export function buildHistSeries(times, holdings, balances, prices, currentTotal,
   const coverage = currentTotal > 0 ? Math.min(1, coveredNow / currentTotal) : 0;
   return { pts: trimmed, coverage, missing: [...missing],
     from: trimmed[0]?.t ?? null, partial: coverage < 0.995 || missing.size > 0 };
+}
+
+
+// ---------- Keccak-256 puro (para poolId de Uniswap v4 sin dependencias) ----------
+const KECCAK_RC = [0x0000000000000001n,0x0000000000008082n,0x800000000000808an,0x8000000080008000n,
+  0x000000000000808bn,0x0000000080000001n,0x8000000080008081n,0x8000000000008009n,
+  0x000000000000008an,0x0000000000000088n,0x0000000080008009n,0x000000008000000an,
+  0x000000008000808bn,0x800000000000008bn,0x8000000000008089n,0x8000000000008003n,
+  0x8000000000008002n,0x8000000000000080n,0x000000000000800an,0x800000008000000an,
+  0x8000000080008081n,0x8000000000008080n,0x0000000080000001n,0x8000000080008008n];
+const KECCAK_ROT = [0,1,62,28,27,36,44,6,55,20,3,10,43,25,39,41,45,15,21,8,18,2,61,56,14];
+const MASK64 = (1n << 64n) - 1n;
+const rotl64 = (x, n) => n === 0 ? x : ((x << BigInt(n)) | (x >> BigInt(64 - n))) & MASK64;
+export function keccak256(bytes) {
+  const rate = 136, st = new Array(25).fill(0n);
+  const msg = [...bytes, 0x01];
+  while (msg.length % rate !== rate - 1) msg.push(0);
+  msg.push(0x80);
+  for (let off = 0; off < msg.length; off += rate) {
+    for (let i = 0; i < rate / 8; i++) {
+      let lane = 0n;
+      for (let j = 7; j >= 0; j--) lane = (lane << 8n) | BigInt(msg[off + i * 8 + j]);
+      st[i] ^= lane;
+    }
+    for (let round = 0; round < 24; round++) {
+      const c = [], d = [], b = new Array(25);
+      for (let x = 0; x < 5; x++) c[x] = st[x] ^ st[x + 5] ^ st[x + 10] ^ st[x + 15] ^ st[x + 20];
+      for (let x = 0; x < 5; x++) d[x] = c[(x + 4) % 5] ^ rotl64(c[(x + 1) % 5], 1);
+      for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++) st[x + 5 * y] ^= d[x];
+      for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++)
+        b[y + 5 * ((2 * x + 3 * y) % 5)] = rotl64(st[x + 5 * y], KECCAK_ROT[x + 5 * y]);
+      for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++)
+        st[x + 5 * y] = b[x + 5 * y] ^ (~b[((x + 1) % 5) + 5 * y] & b[((x + 2) % 5) + 5 * y]) & MASK64;
+      st[0] ^= KECCAK_RC[round];
+    }
+  }
+  const out = [];
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 8; j++) out.push(Number((st[i] >> BigInt(j * 8)) & 0xffn));
+  return out.map(x => x.toString(16).padStart(2, '0')).join('');
+}
+export const hexBytes = h => (String(h).replace(/^0x/, '').match(/../g) || []).map(x => parseInt(x, 16));
+
+// Uniswap v4: PositionInfo empaquetado (tickLower bits 8-31, tickUpper 32-55)
+// y cantidades de una posición según liquidez, rango y precio actual del pool.
+// Devuelve cantidades en unidades crudas (float); comisiones no reclamadas fuera.
+export function decodePositionInfo(wordHex) {
+  const x = BigInt(wordHex), s24 = v => Number(v >> 23n ? v - (1n << 24n) : v);
+  return { tickLower: s24((x >> 8n) & 0xffffffn), tickUpper: s24((x >> 32n) & 0xffffffn) };
+}
+export function lpAmounts(liquidity, tickLower, tickUpper, sqrtPriceX96) {
+  const L = Number(liquidity), sp = Number(BigInt(sqrtPriceX96)) / 2 ** 96;
+  if (!(L > 0) || !(sp > 0)) return [0, 0];
+  const sa = Math.pow(1.0001, tickLower / 2), sb = Math.pow(1.0001, tickUpper / 2);
+  if (sp <= sa) return [L * (1 / sa - 1 / sb), 0];
+  if (sp >= sb) return [0, L * (sb - sa)];
+  return [L * (1 / sp - 1 / sb), L * (sp - sa)];
 }

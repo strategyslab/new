@@ -287,8 +287,8 @@ test('v26 gráfica robusta: sanea duplicados/NaN/futuros, velas válidas, fallba
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   assert.ok(html.includes('chartFallback') && html.includes('ensureLw')
-    && html.includes('lightweight-charts.js?v=29') && html.includes('Reconstruido desde la blockchain'));
-  assert.ok(sw.includes('reserva-shell-v29') && sw.includes('if (r.ok)'));
+    && html.includes('lightweight-charts.js?v=30') && html.includes('Reconstruido desde la blockchain'));
+  assert.ok(sw.includes('reserva-shell-v30') && sw.includes('if (r.ok)'));
 });
 
 test('v26 sintaxis del módulo principal y sin tarjeta Redes soportadas', async () => {
@@ -376,4 +376,44 @@ test('v29 sin vitalik.eth como ejemplo al añadir wallet', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(!html.includes('vitalik.eth'), 'index.html no debe mencionar vitalik.eth');
   assert.ok(html.includes('placeholder="Dirección pública o ENS"'));
+});
+
+test('v30 reconocimiento: token genérico con precio por contrato cuenta, sin precio no se inventa', () => {
+  const r = aggregate(W([
+    { chainId:143, contract:'0x00000000000000000000000000000000000000aa', symbol:'XYZ', decimals:18, listed:true, amount:'2000000000000000000' },
+    { chainId:143, contract:'0x00000000000000000000000000000000000000bb', symbol:'SIN', decimals:18, amount:'1000000000000000000' },
+    { chainId:143, contract:'0xa8ddb5cd96b5222afe198316e9a57caa642850d5', symbol:'wNVDAx', decimals:18, amount:'200000000000000' },
+    { chainId:143, contract:'0x3bd359c1119da7da1d913d1c4d2b7c461115433a', symbol:'WMON', decimals:18, amount:'10000000000000000000' },
+  ]), { '143:0x00000000000000000000000000000000000000aa':3,
+          '143:0xa8ddb5cd96b5222afe198316e9a57caa642850d5':140,
+          '143:0x3bd359c1119da7da1d913d1c4d2b7c461115433a':0.01,
+          '143:0x0000000000000000000000000000000000000000':0.01 });
+  const xyz = r.assets.find(a => a.symbol === 'XYZ');
+  assert.equal(xyz.value, 6, 'genérico con precio suma al patrimonio');
+  assert.equal(xyz.cat, 'Pendiente de revisión');
+  assert.equal(r.assets.find(a => a.symbol === 'SIN').value, 0);
+  assert.equal(r.assets.find(a => a.symbol === 'SIN').unpriced, true);
+  assert.equal(r.assets.find(a => a.symbol === 'wNVDAx').cat, 'Acciones tokenizadas');
+  assert.ok(r.assets.find(a => a.id === 'native:MON'), 'WMON acumulado con MON');
+  assert.ok(Math.abs(r.total - 6.128) < 1e-9, 'total cuadra wallet+DeFi');
+});
+test('v30 Uniswap v4: keccak, ticks y cantidades LP on-chain', async () => {
+  const { keccak256, decodePositionInfo, lpAmounts } = await import('../core.js');
+  assert.equal(keccak256([]), 'c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470');
+  assert.deepEqual(decodePositionInfo('0x7b63abc1a1cdfe09fc301dcccff2225e0cd042b290a3642f0ffb1008fb003800'),
+    { tickLower:-327624, tickUpper:-323576 });
+  const [a0, a1] = lpAmounts(16286086947773n, -327624, -323576, 0x1944b1dd74908cfc1efn);
+  assert.ok(a0 > 9e16 && a0 < 1.1e17, 'MON del LP');
+  assert.ok(a1 > 270000 && a1 < 290000, 'USDC del LP (6 decimales)');
+});
+test('v30 arranque sin pantalla en blanco y descubrimiento amplio', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('hasCache'), 'con datos guardados no hay esqueleto');
+  assert.ok(html.includes('Pintado parcial'), 'pinta sin esperar a la fuente lenta');
+  assert.ok(html.includes('Vigilante'), 'watchdog con reintento honesto');
+  assert.ok(html.includes('tSignal'), 'timeout compatible con Safari');
+  assert.ok(html.includes('Descubrimiento de tokens') && html.includes('multicall'),
+    'descubrimiento LI.FI + Multicall3');
+  assert.ok(html.includes('Uniswap v4 LP #') && html.includes('Curvance cWMON'),
+    'LP y Curvance leídos on-chain');
 });
