@@ -192,3 +192,14 @@ test('mercado: normaliza CoinGecko sin inventar datos', async () => {
   assert.equal(sortMarket(rows, '24h')[0].id, 'ethereum');
   assert.deepEqual(normalizeMarket(null), []);
 });
+
+test('v20: Precios tras Resumen y ajustes seleccionables (sin casar con <html data-accent>)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const tabs = html.match(/const TABS = \[([^\]]+)\]/)[1];
+  assert.ok(tabs.indexOf('Resumen') < tabs.indexOf('Precios') && tabs.indexOf('Precios') < tabs.indexOf('Activos'));
+  // El bug: closest('[data-accent]') subía hasta <html data-accent> y cada
+  // toque en Ajustes re-renderizaba antes del change. Debe acotarse a #out.
+  assert.ok(html.includes("$('out').contains(hit)"));
+  assert.ok(html.includes('data-setbtn') && html.includes('editingSettings'));
+});

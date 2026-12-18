@@ -207,8 +207,54 @@ nav button{transition:color .2s ease,background .2s ease}
 .mth .cap{display:none}@media(min-width:760px){.mth .cap{display:block;text-align:right}}
 .mth .pr{text-align:right}
 @media(min-width:760px) and (max-width:1199px){.mkt,.mth{grid-template-columns:28px 38px minmax(100px,1fr) 112px 72px 72px 112px 34px}.mkt .cap:nth-child(8),.mth .cap:nth-child(8){display:none}}
+
+/* v20 Ajustes profesionales + controles seleccionables */
+.set{gap:16px}
+.set-head{grid-column:1/-1;padding:4px 2px 0}
+.set-head h1{font-size:clamp(28px,5vw,38px);margin:0}
+.set-head p{color:var(--mut);margin:4px 0 0}
+.set .card{padding:8px 18px 14px}
+.set .group{display:flex;align-items:center;gap:11px;padding:14px 0 6px}
+.set .group .gi{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(135deg,var(--acc),#00b7ff);box-shadow:0 8px 18px var(--sh)}
+.set .group .gi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.set .group h2{margin:0;font-size:16px}
+.set .group small{margin-top:1px}
+.set .row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid var(--line)}
+.set .row:first-of-type{border-top:0}
+.set .row .lab{min-width:0}
+.set .row .lab b{display:block;font-size:14px;font-weight:700}
+.set .row .lab small{margin-top:2px;line-height:1.35}
+.set .ctl{flex:none;display:flex;justify-content:flex-end}
+.segctl{display:flex;gap:3px;padding:3px;border-radius:999px;background:var(--track);border:1px solid var(--line)}
+.segctl button{border:0;background:none;color:var(--mut);min-height:36px;padding:6px 13px;font-size:13px;font-weight:700;white-space:nowrap}
+.segctl button.on{background:linear-gradient(180deg,var(--on1),var(--on2));color:var(--ink);box-shadow:inset 0 1px 0 var(--hi),0 4px 12px var(--sh)}
+.set select{width:auto;min-width:172px;border-radius:999px;padding:9px 38px 9px 15px;font-weight:700;background:var(--card);cursor:pointer}
+.switch{position:relative;display:inline-flex;flex:none;width:62px;height:42px;align-items:center;justify-content:center;cursor:pointer}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;cursor:pointer}
+.switch .tr{display:block;flex:none;width:50px;height:30px;border-radius:999px;background:var(--track);border:1px solid var(--line);transition:background .2s;position:relative;pointer-events:none}
+.switch .tr::after{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 3px 8px #0005;transition:transform .2s}
+.switch input:checked+.tr{background:linear-gradient(135deg,var(--acc),#00b7ff)}
+.switch input:checked+.tr::after{transform:translateX(20px)}
+.switch input:focus-visible+.tr{outline:2px solid var(--acc);outline-offset:2px}
+.sw{gap:8px}.sw button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:16px;font-weight:700;text-transform:capitalize}
+.sw i{width:14px;height:14px;margin-right:7px;vertical-align:-2px}
+.set .num{display:flex;align-items:center;gap:7px}
+.set .num input{width:118px;margin:0;text-align:right;font-weight:700;border-radius:14px}
+.set .comp{grid-template-columns:minmax(0,1fr) auto;padding:10px 0;border-top:1px solid var(--line)}
+.set .comp input{width:84px}
+.set .acts{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0 4px}
+.set .acts button{font-weight:700}
+.set .danger{color:#ff8b96}
+@media(max-width:620px){
+ .set .row{align-items:flex-start;flex-direction:column;gap:9px}
+ .set .row.switchrow{flex-direction:row;align-items:center}
+ .set .ctl{width:100%;justify-content:stretch}
+ .segctl{width:100%}.segctl button{flex:1;padding:6px 4px}
+ .set select{width:100%}
+ .sw{width:100%}.sw button{flex:1 1 40%}
+}
 </style></head><body>
-<span class="ver">v19</span>
+<span class="ver">v20</span>
 <nav id="nav"></nav>
 <div class="page">
   <div class="r"><span class="brand"><span class="mark"><img src="icon.svg" alt=""></span><span>Reserve<small>Visualización Web3 · solo lectura</small></span></span><span class="pill" id="st" role="status">Pendiente</span>
@@ -505,8 +551,9 @@ async function refresh(){
 // ---------- Interfaz (cara de billetera) ----------
 const COL = { Criptomonedas:'#7b7cff', 'Acciones tokenizadas':'#2fc4e8', Stablecoins:'#2ed5a0', Metales:'#f2b93b' };
 const CATS = Object.keys(COL);
-const TABS = ['Resumen','Activos','DeFi','Distribución','Hitos','Historial','Wallets','Precios','Ajustes'];
-const ICON = ['M3 12l9-8 9 8M5 10v10h14V10','M4 6h16M4 12h16M4 18h16','M12 3l9 5-9 5-9-5zM3 13l9 5 9-5','M12 3v9h9A9 9 0 1112 3z','M5 21V4h13l-3 4 3 4H5','M12 8v5l3 2M3 12a9 9 0 109-9','M3 7h16v12H3zM15 13h2','M4 19V9M10 19V5M16 19v-8M22 19H2','M12 8a4 4 0 104 4 4 4 0 00-4-4zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'];
+const TABS = ['Resumen','Precios','Activos','DeFi','Distribución','Hitos','Historial','Wallets','Ajustes'];
+const TAB = { resumen:0, precios:1, activos:2, defi:3, distribucion:4, hitos:5, historial:6, wallets:7, ajustes:8 };
+const ICON = ['M3 12l9-8 9 8M5 10v10h14V10','M4 19V9M10 19V5M16 19v-8M22 19H2','M4 6h16M4 12h16M4 18h16','M12 3l9 5-9 5-9-5zM3 13l9 5 9-5','M12 3v9h9A9 9 0 1112 3z','M5 21V4h13l-3 4 3 4H5','M12 8v5l3 2M3 12a9 9 0 109-9','M3 7h16v12H3zM15 13h2','M12 8a4 4 0 104 4 4 4 0 00-4-4zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'];
 let tab = 0, filter = '', wal = '', pts = [], q = '', dragging = false;
 let HIST = null, histBusy = false, histFilter = '', histQ = '';
 let mktBusy = false, mktErr = '', mktQ = '', mktSort = 'cap', mktFavOnly = false;
@@ -743,7 +790,7 @@ const BLOCK_NAMES = { hero:'Patrimonio y gráfica', objetivo:'Objetivo', widgets
 async function loadMarket(force){
   if (mktBusy) return;
   if (!force && S.market?.rows?.length && Date.now() - S.market.at < 300000) return;
-  mktBusy = true; mktErr = ''; if (tab === 7) render();
+  mktBusy = true; mktErr = ''; if (tab === TAB.precios) render();
   try {
     const d = await get('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids='
       + MARKET_IDS.join() + '&price_change_percentage=24h,7d');
@@ -751,7 +798,7 @@ async function loadMarket(force){
     if (!rows.length) throw Error('sin datos');
     S.market = { at: Date.now(), rows }; save();
   } catch (e) { mktErr = 'No se pudieron cargar los precios ahora (' + String(e?.message || e).slice(0,40) + ').'; }
-  mktBusy = false; if (tab === 7) render();
+  mktBusy = false; if (tab === TAB.precios) render();
 }
 const fmtBig = n => !(n > 0) ? '—' : S.hide ? '••••'
   : (cur() === 'EUR' && eurRate() ? n * eurRate() : n)
@@ -790,44 +837,52 @@ function marketView(){
 }
 
 function settingsView(diag, historial) {
-  const sel = (k, opts) => `<select data-set="${k}">${opts.map(([v,n]) =>
+  const seg = (k, opts) => `<div class="segctl" role="group">${opts.map(([v,n]) =>
+    `<button type="button" data-setbtn="${k}" data-value="${v}" class="${String(S[k]) === String(v) ? 'on' : ''}" aria-pressed="${String(S[k]) === String(v)}">${n}</button>`).join('')}</div>`;
+  const sel = (k, opts) => `<select data-set="${k}" aria-label="Intervalo de actualización">${opts.map(([v,n]) =>
     `<option value="${v}" ${String(S[k]) === String(v) ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
-  const chk = (k, label) => `<div class="chk"><span>${label}</span><input type="checkbox" data-setchk="${k}" ${S[k] ? 'checked' : ''}></div>`;
+  const sw = (attrs, on, label) => `<label class="switch"><input type="checkbox" ${attrs} ${on ? 'checked' : ''} aria-label="${label}"><span class="tr"></span></label>`;
+  const row = (title, desc, ctl, cls='') => `<div class="row ${cls}"><span class="lab"><b>${title}</b>${desc ? `<small>${desc}</small>` : ''}</span><span class="ctl">${ctl}</span></div>`;
+  const group = (icon, title, desc) => `<div class="group"><span class="gi"><svg viewBox="0 0 24 24"><path d="${icon}"/></svg></span><span><h2>${title}</h2><small>${desc}</small></span></div>`;
   const blocks = ['hero','objetivo','widgets','stats','distribucion','porred','redes'];
   return `<div class="set">
-  <section class="card"><h2>Apariencia</h2>
-    <label>Tema</label>${sel('theme', [['auto','Auto'],['light','Claro'],['dark','Oscuro']])}
-    <label>Color de acento</label><div class="sw">${[['violeta','#7b7cff'],['azul','#2f9bff'],['verde','#2ed5a0'],['rosa','#ff6ba9']]
-      .map(([v,c]) => `<button data-accent="${v}" class="${(S.accent||'violeta')===v?'on':''}"><i style="background:${c}"></i>${v}</button>`).join('')}</div>
-    <label>Densidad</label>${sel('density', [['comoda','Cómoda'],['compacta','Compacta']])}
-    <label>Moneda de visualización</label>${sel('currency', [['USD','Dólares (USD)'],['EUR','Euros (EUR)']])}
-    <small>El euro usa el precio verificado de EURC; si no hay precio, se muestra en dólares. Objetivo e hitos siguen en dólares.</small>
-    ${chk('hideDefault','Ocultar importes al abrir (privacidad)')}</section>
-  <section class="card"><h2>Principal</h2>
-    <small>Qué bloques se ven en Resumen. El orden se cambia manteniendo pulsado un bloque y arrastrándolo.</small>
-    ${blocks.map(id => `<div class="chk"><span>${BLOCK_NAMES[id]}</span><input type="checkbox" data-blockhide="${id}" ${!(S.hiddenBlocks||[]).includes(id) ? 'checked' : ''}></div>`).join('')}
-    <p><button data-act="resetorder">Restablecer orden de bloques</button></p>
-    <label>Actualización automática</label>${sel('refreshSec', [[60,'Cada minuto'],[120,'Cada 2 minutos'],[300,'Cada 5 minutos'],[900,'Cada 15 minutos']])}
-    <small>La gráfica guarda un punto por minuto desde la creación.</small></section>
-  <section class="card"><h2>Objetivo y composición</h2>
-    <label>Objetivo en dólares<input id="goal" inputmode="numeric" value="${S.goal || 15000}"></label>
-    <label>Hitos separados por comas<input id="ms" value="${esc(S.ms.join(', '))}"></label>
-    <label>Composición objetivo (%)</label>
+  <div class="set-head"><h1>Ajustes</h1><p>Personaliza Reserve. Todo se guarda en este dispositivo y viaja en tu copia.</p></div>
+  <section class="card">${group('M12 3a9 9 0 109 9M12 3v3M5 5l2 2','Apariencia','Tema, color y densidad de la interfaz')}
+    ${row('Tema','Auto sigue el aspecto de tu dispositivo', seg('theme', [['auto','Auto'],['light','Claro'],['dark','Oscuro']]))}
+    ${row('Color de acento','', `<div class="sw">${[['violeta','#7b7cff'],['azul','#2f9bff'],['verde','#2ed5a0'],['rosa','#ff6ba9']]
+      .map(([v,c]) => `<button type="button" data-accent="${v}" class="${(S.accent||'violeta')===v?'on':''}" aria-pressed="${(S.accent||'violeta')===v}"><i style="background:${c}"></i>${v}</button>`).join('')}</div>`)}
+    ${row('Densidad','Compacta muestra más en pantalla', seg('density', [['comoda','Cómoda'],['compacta','Compacta']]))}
+    ${row('Moneda','El euro usa el precio verificado de EURC; objetivo e hitos siguen en dólares', seg('currency', [['USD','USD $'],['EUR','EUR €']]))}
+    ${row('Ocultar importes al abrir','Privacidad: la app arranca con los importes tapados', sw('data-setchk="hideDefault"', S.hideDefault, 'Ocultar importes al abrir'), 'switchrow')}</section>
+  <section class="card">${group('M4 6h16M4 12h16M4 18h16','Principal','Qué se ve en Resumen y cada cuánto se actualiza')}
+    ${blocks.map(id => row(BLOCK_NAMES[id], '', sw(`data-blockhide="${id}"`, !(S.hiddenBlocks||[]).includes(id), 'Mostrar ' + BLOCK_NAMES[id]), 'switchrow')).join('')}
+    ${row('Orden de bloques','Mantén pulsado un bloque en Resumen y arrástralo', '<button type="button" data-act="resetorder">Restablecer</button>')}
+    ${row('Actualización automática','La gráfica guarda un punto por minuto desde la creación', sel('refreshSec', [[60,'Cada minuto'],[120,'Cada 2 minutos'],[300,'Cada 5 minutos'],[900,'Cada 15 minutos']]))}</section>
+  <section class="card">${group('M5 21V4h13l-3 4 3 4H5','Objetivo y composición','Tu meta y cómo quieres repartir la reserva')}
+    ${row('Objetivo', '', `<span class="num"><input id="goal" inputmode="numeric" value="${S.goal || 15000}" aria-label="Objetivo en dólares"><b>$</b></span>`)}
+    ${row('Hitos','Cantidades separadas por comas', `<span class="num"><input id="ms" value="${esc(S.ms.join(', '))}" aria-label="Hitos" style="width:170px"></span>`)}
     ${[['BTC','Bitcoin'],['oro','Oro tokenizado'],['alt','Altcoins'],['acciones','Acciones tokenizadas'],['stable','Stablecoins']]
-      .map(([k,n]) => `<div class="comp"><span>${n}</span><input data-target="${k}" inputmode="numeric" value="${S.target?.[k] ?? 20}"></div>`).join('')}
-    <small>Se compara con tu distribución real en la pestaña Distribución. No es una recomendación.</small></section>
-  <section class="card"><h2>Alertas y datos</h2>
+      .map(([k,n]) => `<div class="comp"><span>${n}</span><span class="num"><input data-target="${k}" inputmode="numeric" value="${S.target?.[k] ?? 20}" aria-label="${n} porcentaje"><b>%</b></span></div>`).join('')}
+    <small style="padding-top:10px">Se compara con tu distribución real en Distribución. Solo visualización, no es una recomendación.</small></section>
+  <section class="card">${group('M12 8a4 4 0 104 4 4 4 0 00-4-4zM12 2v3M12 19v3M2 12h3M19 12h3','Alertas y datos','Avisos de precio, copias y exportación')}
     ${Object.keys(S.alerts || {}).length ? Object.entries(S.alerts).map(([k,v]) =>
-      `<div class="chk"><span>${esc(k)} ≥ ${money(v)}</span><button data-delalert="${esc(k)}">Quitar</button></div>`).join('')
-      : '<p class="m">Sin alertas. Se crean desde cada activo en Activos.</p>'}
-    <p><button data-act="share">Compartir resumen</button> <button data-act="install">Instalar app</button></p>
-    <p><button data-act="csv">Exportar activos (CSV)</button> <button data-act="bak">Guardar copia</button></p>
-    <label>Restaurar copia<input id="res" type="file" accept=".json"></label>
-    <p class="m">Atajos: 1-9 pestañas, R actualizar, H ocultar. Solo direcciones públicas: nunca claves ni frases semilla.</p></section>
+      row(esc(k) + ' ≥ ' + money(v), 'Alerta de precio activa', `<button type="button" class="danger" data-delalert="${esc(k)}">Quitar</button>`)).join('')
+      : row('Sin alertas','Se crean desde cada activo en Activos','')}
+    <div class="acts"><button type="button" data-act="share">Compartir resumen</button><button type="button" data-act="install">Instalar app</button>
+    <button type="button" data-act="csv">Exportar CSV</button><button type="button" data-act="bak">Guardar copia</button></div>
+    ${row('Restaurar copia','Recupera wallets y ajustes desde tu copia', '<span class="num"><input id="res" type="file" accept=".json" aria-label="Restaurar copia" style="width:190px"></span>')}
+    <small style="padding-top:8px">Atajos: 1-9 pestañas · R actualizar · H ocultar. Solo direcciones públicas: nunca claves ni frases semilla.</small></section>
   ${diag}${historial}</div>`;
 }
-function render(){
+let pendingRender = false;
+function editingSettings(){
+  const a = document.activeElement;
+  return tab === TAB.ajustes && a && $('out').contains(a) && /SELECT|INPUT|TEXTAREA/.test(a.tagName);
+}
+function render(force){
   if (dragging) return;
+  if (!force && editingSettings()) { pendingRender = true; return; }
+  pendingRender = false;
   theme();
   const list = S.wallets.filter(w => !wal || w.address === wal).map(w => wal ? { ...w, counting:true } : w);
   const r = aggregate(list, S.prices), T = r.total, all = aggregate(S.wallets, S.prices);
@@ -855,7 +910,7 @@ function render(){
   const head = '<div class="t th"><span></span><span>Activo</span><span class="px">Precio</span><span class="right">Valor</span></div>';
   const cat = (c,max) => {
     let l = r.assets.filter(a => a.cat === c);
-    if (tab === 1) {
+    if (tab === TAB.activos) {
       if (filter === 'Favoritos') l = l.filter(a => fav(a.id));
       if (q) l = l.filter(a => (a.symbol + ' ' + a.name + ' ' + a.places.map(p => NET[p.chainId]).join(' ')).toLowerCase().includes(q));
       const px = a => a.qty ? a.value / a.qty : 0;
@@ -932,7 +987,7 @@ function render(){
   const diag = S.diag ? `<section class="card"><h2>Estado de las lecturas</h2>${Object.entries(S.diag)
     .map(([k,v]) => `<div class="r line"><span>${v.ok ? '<b class="gain">✓</b>' : '<b style="color:#ff6b7a">✕</b>'} ${esc(k)}</span>
     <small class="in">${v.ok ? new Date(v.at).toLocaleTimeString('es-ES') : esc(v.err)}</small></div>`).join('')}</section>` : '';
-  const pick = S.wallets.length > 1 && tab !== 4 && tab !== 6 && tab !== 7 && tab !== 8 ? '<div class="seg chips">'
+  const pick = S.wallets.length > 1 && ![TAB.hitos,TAB.wallets,TAB.precios,TAB.ajustes].includes(tab) ? '<div class="seg chips">'
     + [{ address:'', label:'Todas las wallets' }, ...S.wallets]
       .map(w => `<button data-w="${w.address}" class="${w.address === wal ? 'on' : ''}">${esc(w.label)}</button>`).join('') + '</div>' : '';
   const blk = (id,html) => html ? `<div class="blk" data-block="${id}" tabindex="0" aria-label="Bloque ${id}. Mantén pulsado y arrastra para ordenar; flechas arriba y abajo también ordenan.">${html}</div>` : '';
@@ -959,16 +1014,16 @@ function render(){
   const histView = historyView();
   $('out').className = S.compact ? 'compact' : '';
   $('out').innerHTML = pick + [
-    resumen,
+    resumen, marketView(),
     assets, gains + protocols,
     `<div class="two">${alloc}${targetCard}${bars('Por red', [...byChain])}${bars('Por activo', r.assets.filter(a => a.value).map(a => [a.symbol, a.value, COL[a.cat]]))}${netCard}</div>`,
-    miles, histView, ws, marketView(), settingsView(diag, historial),
+    miles, histView, ws, settingsView(diag, historial),
   ][tab];
-  if (S.wallets.length && !S.wallets.some(w => w.at) && tab < 6 && tab !== 5 && tab !== 7)
+  if (S.wallets.length && !S.wallets.some(w => w.at) && [TAB.resumen,TAB.activos,TAB.defi,TAB.distribucion,TAB.hitos].includes(tab))
     $('out').innerHTML = '<section class="hero sk"></section><div class="wg"><div class="card sk"></div><div class="card sk"></div></div>';
-  if (!S.wallets.length && tab < 6)
+  if (!S.wallets.length && [TAB.resumen,TAB.activos,TAB.defi,TAB.distribucion,TAB.hitos,TAB.historial].includes(tab))
     $('out').innerHTML = '<section class="card"><h2>Añade tu primera wallet</h2><p class="m">Ve a Wallets y pega una dirección pública.</p></section>';
-  $('form').hidden = tab !== 6;
+  $('form').hidden = tab !== TAB.wallets;
   $('eye').textContent = S.hide ? 'Mostrar' : 'Ocultar';
   $('nav').innerHTML = TABS.map((n,i) =>
     `<button data-n="${i}" class="${i === tab ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="${ICON[i]}"/></svg>${n}</button>`).join('');
@@ -989,12 +1044,18 @@ $('add').onclick = async () => {
   save(); render(); refresh();
 };
 $('out').onclick = e => {
-  const { r, t, d, f, w, wa, wd, we, n, fav, alert, sort, dismiss, hf, hmore, copy, accent, delalert, act, mfav, msort } = e.target.closest('[data-n],[data-r],[data-t],[data-d],[data-f],[data-w],[data-wa],[data-wd],[data-we],[data-fav],[data-alert],[data-sort],[data-dismiss],[data-hf],[data-hmore],[data-copy],[data-accent],[data-delalert],[data-act],[data-mfav],[data-msort]')?.dataset || {};
-  if (n != null) { tab = +n; q = ''; filter = ''; render(); scrollTo(0,0); if (tab === 5 && !HIST) loadHistory(); if (tab === 7) loadMarket(); return; }
+  // OJO: <html> lleva data-accent/data-density para el tema. Sin acotar la
+  // búsqueda a #out, cualquier toque en Ajustes casaba con [data-accent] del
+  // <html>, re-renderizaba y el control tocado nunca registraba el cambio.
+  const hit = e.target.closest('[data-n],[data-r],[data-t],[data-d],[data-f],[data-w],[data-wa],[data-wd],[data-we],[data-fav],[data-alert],[data-sort],[data-dismiss],[data-hf],[data-hmore],[data-copy],[data-accent],[data-delalert],[data-act],[data-mfav],[data-msort],[data-setbtn]');
+  const { r, t, d, f, w, wa, wd, we, n, fav, alert, sort, dismiss, hf, hmore, copy, accent, delalert, act, mfav, msort, setbtn, value } =
+    (hit && $('out').contains(hit) ? hit.dataset : {}) || {};
+  if (n != null) { tab = +n; q = ''; filter = ''; render(); scrollTo(0,0); if (tab === TAB.historial && !HIST) loadHistory(); if (tab === TAB.precios) loadMarket(); return; }
   if (hf != null) { histFilter = hf; render(); return; }
   if (hmore != null) { loadHistory(true); return; }
   if (copy != null) { navigator.clipboard?.writeText(copy); e.target.textContent = 'Copiada ✓'; return; }
-  if (accent != null) S.accent = accent;
+  if (setbtn != null) { S[setbtn] = value; if (setbtn === 'density') S.compact = value === 'compacta'; }
+  else if (accent != null) S.accent = accent;
   else if (delalert != null) delete S.alerts[delalert];
   else if (act === 'resetorder') S.order = [];
   else if (act === 'mktretry') { loadMarket(true); return; }
@@ -1029,7 +1090,7 @@ $('out').onclick = e => {
   else if (t != null) S.wallets[t].counting = S.wallets[t].counting === false;
   else if (d != null && confirm('¿Eliminar esta wallet?')) S.wallets.splice(d,1);
   else return;
-  save(); render();
+  save(); render(true);
 };
 $('out').addEventListener('input', e => { if (!['q','hq','mq'].includes(e.target.id)) return;
   const id = e.target.id, pos = e.target.selectionStart;
@@ -1056,7 +1117,10 @@ $('out').addEventListener('change', async e => {
       save(); location.reload(); return;
     } catch { alert('La copia no es válida.'); return; }
   } else return;
-  save(); render();
+  save(); render(true);
+});
+$('out').addEventListener('focusout', () => {
+  setTimeout(() => { if (pendingRender && !editingSettings()) render(true); }, 60);
 });
 $('out').addEventListener('toggle', e => { const i = e.target.dataset.id; if (i) e.target.open ? open.add(i) : open.delete(i); }, true);
 $('out').onpointermove = e => {
@@ -1065,7 +1129,7 @@ $('out').onpointermove = e => {
   const p = pts.reduce((a,s) => Math.abs(s.x - x) < Math.abs(a.x - x) ? s : a);
   $('tip').textContent = new Date(p.t).toLocaleString('es-ES') + (S.hide ? '' : ' · ' + usd(p.v));
 };
-$('nav').onclick = e => { const n = e.target.closest('button')?.dataset.n; if (n != null) { tab = +n; q = ''; filter = ''; render(); scrollTo(0,0); if (tab === 5 && !HIST) loadHistory(); if (tab === 7) loadMarket(); } };
+$('nav').onclick = e => { const n = e.target.closest('button')?.dataset.n; if (n != null) { tab = +n; q = ''; filter = ''; render(); scrollTo(0,0); if (tab === TAB.historial && !HIST) loadHistory(); if (tab === TAB.precios) loadMarket(); } };
 const down = (name, text) => { const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text])); a.download = name; a.click(); };
 async function shareSummary() {
@@ -1081,8 +1145,8 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInsta
 let timer = null;
 function restartTimer() { clearInterval(timer); timer = setInterval(refresh, (S.refreshSec || 120) * 1000); }
 addEventListener('keydown', e => {
-  if (/INPUT|TEXTAREA/.test(e.target.tagName)) return;
-  if (e.key >= '1' && e.key <= '9') { tab = +e.key - 1; render(); scrollTo(0,0); }
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (e.key >= '1' && e.key <= '9') { tab = +e.key - 1; render(); scrollTo(0,0); if (tab === TAB.historial && !HIST) loadHistory(); if (tab === TAB.precios) loadMarket(); }
   else if (e.key.toLowerCase() === 'r') refresh();
   else if (e.key.toLowerCase() === 'h') { S.hide = !S.hide; save(); render(); }
 });
