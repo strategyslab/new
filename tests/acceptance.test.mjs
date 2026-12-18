@@ -288,7 +288,7 @@ test('v26 gráfica robusta: sanea duplicados/NaN/futuros, velas válidas, fallba
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   assert.ok(html.includes('chartFallback') && html.includes('ensureLw')
     && html.includes('lightweight-charts.js?v=31') && html.includes('Reconstruido desde la blockchain'));
-  assert.ok(sw.includes('reserva-shell-v33') && sw.includes('if (r.ok)'));
+  assert.ok(sw.includes('reserva-shell-v34') && sw.includes('if (r.ok)'));
 });
 
 test('v26 sintaxis del módulo principal y sin tarjeta Redes soportadas', async () => {
@@ -420,7 +420,7 @@ test('v30 arranque sin pantalla en blanco y descubrimiento amplio', () => {
 
 test('v31 icono pantalla de inicio PNG real con pata dorada (iOS no acepta SVG)', async () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('rel="apple-touch-icon" href="apple-touch-icon.png?v=33" sizes="180x180"'));
+  assert.ok(html.includes('rel="apple-touch-icon" href="apple-touch-icon.png?v=34" sizes="180x180"'));
   assert.ok(!html.includes('apple-touch-icon" href="icon.svg"'));
   const man = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
   assert.deepEqual(man.icons.slice(0,2).map(i => i.sizes), ['192x192','512x512']);
@@ -512,4 +512,32 @@ test('v33 gráfica infinita: Infinity/NaN fuera, último punto = patrimonio real
     { chainId:8453, contract:'0x4444444444444444444444444444444444444444', symbol:'XYZ', decimals:18, amount:'1000000000000000000000000000000', listed:true, verificationStatus:'verified' },
   ]), { '8453:0x4444444444444444444444444444444444444444': Infinity });
   assert.ok(isFinite(r.total) && r.total === 0, 'precio infinito no infla patrimonio');
+});
+
+test('v34 Resumen contabiliza wallet + protocolos y actualiza al momento', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  // Precio nativo ETH en todas las redes ETH (antes wallet ETH contaba 0).
+  for (const c of [1,10,480,8453,42161]) assert.ok(html.includes(c + ":'ethereum'"), 'ETH nativo ' + c);
+  assert.ok(!html.includes("480:'worldcoin-wld'"), 'World nativo es ETH, no WLD');
+  // Refresco encolado, precios concurrentes y vuelta a la pestaña.
+  assert.ok(html.includes('pendingRefresh = true'), 'refresco durante lectura se encola');
+  assert.ok(html.includes('const nativePrices = step('), 'precios nativos en paralelo');
+  assert.ok(html.includes('priceSoon()'), 'precios por contrato al momento');
+  assert.ok(html.includes("addEventListener('pageshow'"), 'al volver actualiza');
+  assert.ok(html.includes('r.walletTotal') && html.includes('r.defiTotal'), 'hero desde aggregate');
+  // Totales: wallet + DeFi = patrimonio = categorías, sin comerse posiciones.
+  const r = aggregate([{ label:'Reserve', address:'0xabc',
+    tokens:[{ chainId:8453, contract:ZERO_T, symbol:'ETH', decimals:18, amount:'1000000000000000000' },
+      { chainId:8453, contract:'0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', symbol:'USDC', decimals:6, amount:'10000000', listed:true, verificationStatus:'verified' }],
+    defi:[{ chainId:8453, contract:'0x4200000000000000000000000000000000000006', symbol:'WETH', decimals:18, amount:'500000000000000000', via:'Morpho · WETH Balanced', vault:'0xfefec33668e22677c4762d0853d56245a800ff08' }],
+    extra:{ aave:[{ chainId:8453, contract:'0xb20000000000000000000016e38fd364d271ba28', symbol:'ANTc', decimals:18, amount:'4000000000000000', via:'Aave v4', reserve:15 }],
+      discover:[{ chainId:8453, contract:'0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', symbol:'USDC', decimals:6, amount:'10001000', listed:true, verificationStatus:'verified' }] } }],
+    { ['8453:' + ZERO_T]:3000, '8453:0x833589fcd6edb6e08f4c7c32d4f71b54bda02913':1,
+      '8453:0x4200000000000000000000000000000000000006':3000,
+      '8453:0xb20000000000000000000016e38fd364d271ba28':100 });
+  assert.ok(Math.abs(r.walletTotal - 3010.001) < 1e-9, 'wallet ' + r.walletTotal);
+  assert.ok(Math.abs(r.defiTotal - 1500.4) < 1e-9, 'defi ' + r.defiTotal);
+  assert.ok(Math.abs(r.walletTotal + r.defiTotal - r.total) < 1e-9, 'wallet+DeFi=patrimonio');
+  assert.ok(Math.abs(r.categories.reduce((n,[,v]) => n + v, 0) - r.total) < 1e-9, 'categorías=patrimonio');
+  assert.ok(r.assets.flatMap(a => a.places).filter(p => p.defi).length === 2, 'dos posiciones DeFi');
 });

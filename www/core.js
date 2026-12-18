@@ -126,13 +126,24 @@ export function dedupePositions(wallets) {
   const byId = new Map();
   for (const w of wallets || []) {
     if (w.counting === false) continue;
-    const all = [...(w.tokens || []), ...(w.defi || []), ...Object.values(w.extra || {}).flat()];
-    for (const t of all) {
+    // Origen explícito: Resumen separa En wallet / En DeFi por la posición
+    // real, no solo por el texto `via` (una posición de protocolo sin via
+    // caía en wallet y el desglose no cuadraba con Activos+DeFi).
+    const defiExtra = new Set(['monad','sonic','aave','vaults','uniswap']);
+    const all = [
+      ...(w.tokens || []).map(t => [t, false]),
+      ...(w.defi || []).map(t => [t, true]),
+      ...Object.entries(w.extra || {}).flatMap(([k, list]) =>
+        (list || []).map(t => [t, defiExtra.has(k)])),
+    ];
+    for (const [t, originDefi] of all) {
       if (!t || isFakeToken(t) || finiteQty(t) == null) continue;
+      const defi = originDefi || !!(t.via || t.shareContract || t.vault
+        || t.reserve != null || t.nftId != null || t.reward);
       const id = economicId(w, t), prev = byId.get(id);
       if (!prev || sourceRank(t) > sourceRank(prev.t)
           || (sourceRank(t) === sourceRank(prev.t) && finiteQty(t) > finiteQty(prev.t)))
-        byId.set(id, { w, t });
+        byId.set(id, { w, t, defi });
     }
   }
   let list = [...byId.values()];
@@ -153,7 +164,7 @@ export function dedupePositions(wallets) {
 // prices: {"chainId:contrato": precioUSD}
 export function aggregate(wallets, prices = {}) {
   const map = new Map(); let missing = 0;
-  for (const { w, t } of dedupePositions(wallets)) {
+  for (const { w, t, defi } of dedupePositions(wallets)) {
       const contract = t.chainId === SOL ? String(t.contract) : String(t.contract).toLowerCase();
       const key = t.chainId + ':' + contract.toLowerCase();
       const native = contract.toLowerCase() === ZERO;
@@ -184,7 +195,7 @@ export function aggregate(wallets, prices = {}) {
       };
       a.qty += qty;
       const earnedRaw = t.earned && priced ? Number(t.earned) / 10 ** t.decimals * price : 0;
-      a.places.push({ wallet: w.label, chainId: t.chainId, contract, via: t.via || '', qty,
+      a.places.push({ wallet: w.label, chainId: t.chainId, contract, via: t.via || '', qty, defi: !!defi,
         value, reward: !!t.reward, since: t.since,
         earned: isFinite(earnedRaw) && earnedRaw > 0 ? earnedRaw : 0,
         cost: t.cost ?? null });
@@ -201,8 +212,10 @@ export function aggregate(wallets, prices = {}) {
   const cats = {};
   for (const a of assets) if (a.value) cats[a.cat] = (cats[a.cat] || 0) + a.value;
   const finiteSum = list => { const v = list.reduce((n, p) => n + p, 0); return isFinite(v) ? v : 0; };
+  const defiTotal = finiteSum(places.filter(p => p.defi).map(p => p.value));
+  const walletTotal = finiteSum(places.filter(p => !p.defi).map(p => p.value));
   return {
-    assets, total, missing,
+    assets, total, walletTotal, defiTotal, missing,
     earned: finiteSum(places.map(p => p.earned)),
     pending: finiteSum(places.filter(p => p.reward).map(p => p.value)),
     categories: Object.entries(cats).filter(([,v]) => isFinite(v)).sort((a, b) => b[1] - a[1]),

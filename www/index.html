@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Reserve">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png?v=31" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=33" sizes="180x180">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=34" sizes="180x180">
 <title>Reserve</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
@@ -504,7 +504,7 @@ button:hover{background:var(--hov)}
 .firstw small{margin-top:12px}
 @media(max-width:620px){.firstw{margin:4vh 0 14px;padding:22px 18px}}
 </style></head><body>
-<span class="ver">v29</span>
+<span class="ver">v34</span>
 <nav id="nav"></nav>
 <div class="page">
   <div class="r"><span class="brand"><span class="mark"><img src="icon.svg" alt=""></span><span>Reserve<small>Visualización Web3 · solo lectura</small></span></span><span class="pill" id="st" role="status">Pendiente</span>
@@ -518,10 +518,10 @@ button:hover{background:var(--hov)}
 </div>
 <script src="lightweight-charts.js?v=31"></script>
 <script type="module">
-import { keccak256, hexBytes, decodePositionInfo, lpAmounts, normalizeMarket, sortMarket, normalizeChart, normalizeOhlc, migrateTarget, ZERO, SOL, BTC_CHAIN, DEFAULT_MILESTONES, checkInput, aggregate, milestones, referenceCost, shouldSnapshot, trackYield, applyOrder, chartSeries, recordReading, widgetInfo, classifyMove, dedupeHistory, blockscoutPrice, CHART_RANGES, filterRange, rangeChange, lwData, lwCandles, HIST_SPEC, histGrid, qtyTimeline, qtyAt, buildHistSeries, VERIFIED, SAME, dedupePositions, isFakeToken, finiteQty, finitePrice } from './core.js?v=33';
-import { LOGOS } from './logos.js?v=33';
+import { keccak256, hexBytes, decodePositionInfo, lpAmounts, normalizeMarket, sortMarket, normalizeChart, normalizeOhlc, migrateTarget, ZERO, SOL, BTC_CHAIN, DEFAULT_MILESTONES, checkInput, aggregate, milestones, referenceCost, shouldSnapshot, trackYield, applyOrder, chartSeries, recordReading, widgetInfo, classifyMove, dedupeHistory, blockscoutPrice, CHART_RANGES, filterRange, rangeChange, lwData, lwCandles, HIST_SPEC, histGrid, qtyTimeline, qtyAt, buildHistSeries, VERIFIED, SAME, dedupePositions, isFakeToken, finiteQty, finitePrice } from './core.js?v=34';
+import { LOGOS } from './logos.js?v=34';
 const $ = id => document.getElementById(id), K = 'reserva-v1';
-let S = { theme:'light', wallets:[], prices:{}, snaps:[], readings:[], done:{}, ms:[...DEFAULT_MILESTONES], hide:false, goal:15000, order:[], favs:[], alerts:{}, compact:false, sort:'valor', hiddenBlocks:[], accent:'dorado', density:'comoda', currency:'USD', refreshSec:120, hideDefault:false, mktFavs:[], market:null, chRange:'max', histCache:{}, target:{BTC:20,oro:20,acciones:20,stable:20,meme:20} };
+let S = { theme:'light', wallets:[], prices:{}, snaps:[], readings:[], done:{}, ms:[...DEFAULT_MILESTONES], hide:false, goal:15000, order:[], favs:[], alerts:{}, compact:false, sort:'valor', hiddenBlocks:[], accent:'dorado', density:'comoda', currency:'USD', refreshSec:60, hideDefault:false, mktFavs:[], market:null, chRange:'max', histCache:{}, target:{BTC:20,oro:20,acciones:20,stable:20,meme:20} };
 try { Object.assign(S, JSON.parse(localStorage.getItem(K))); } catch {}
 if (!Array.isArray(S.ms) || !S.ms.length) S.ms = [...DEFAULT_MILESTONES];
 if (S.hideDefault) S.hide = true;
@@ -574,7 +574,7 @@ const expLink = (c,contract) => !EXP[c] ? '' : c === SOL ? EXP[c] + '/token/' + 
 const SUPPORTED = [BTC_CHAIN,1,10,25,56,100,130,137,143,146,324,480,1101,42220,5000,8453,81457,42161,43114,4663,534352,59144,80094,SOL];
 const CHAIN = { [BTC_CHAIN]:'#f7931a', 1:'#627eea', 10:'#ff0420', 25:'#002d74', 56:'#f0b90b', 137:'#8247e5', 143:'#836ef9', 146:'#fe9a4c', 480:'#111', 8453:'#0052ff', 42161:'#28a0f0', 43114:'#e84142', 4663:'#00c805', [SOL]:'#14f195' };
 const RPCS = { 1:['https://ethereum-rpc.publicnode.com','https://eth.llamarpc.com'], 10:['https://optimism-rpc.publicnode.com','https://mainnet.optimism.io'], 25:['https://evm.cronos.org','https://cronos-evm-rpc.publicnode.com'], 56:['https://bsc-rpc.publicnode.com','https://bsc-dataseed.binance.org'], 137:['https://polygon-bor-rpc.publicnode.com','https://polygon-rpc.com'], 143:['https://rpc.monad.xyz','https://rpc1.monad.xyz','https://monad-mainnet.rpc.hypersync.xyz'], 146:['https://rpc.soniclabs.com','https://sonic-rpc.publicnode.com'], 480:['https://worldchain-mainnet.g.alchemy.com/public','https://480.rpc.thirdweb.com'], 8453:['https://base-rpc.publicnode.com','https://mainnet.base.org'], 42161:['https://arbitrum-one-rpc.publicnode.com','https://arb1.arbitrum.io/rpc'], 43114:['https://avalanche-c-chain-rpc.publicnode.com','https://api.avax.network/ext/bc/C/rpc'], 4663:['https://rpc.mainnet.chain.robinhood.com'], 100:['https://rpc.gnosischain.com'], 324:['https://mainnet.era.zksync.io'], 5000:['https://rpc.mantle.xyz'], 81457:['https://rpc.blast.io'], 534352:['https://rpc.scroll.io'], 59144:['https://rpc.linea.build'], 80094:['https://rpc.berachain.com'], 42220:['https://forno.celo.org'], 130:['https://mainnet.unichain.org'], 1101:['https://zkevm-rpc.com'] };
-const IDS = { [SOL]:'solana', 137:'polygon-ecosystem-token', 143:'monad', 146:'sonic-3', 25:'crypto-com-chain', 480:'worldcoin-wld', [BTC_CHAIN]:'bitcoin', 56:'binancecoin', 43114:'avalanche-2', 42220:'celo', 5000:'mantle', 80094:'berachain-bera', 100:'xdai' };
+const IDS = { [SOL]:'solana', 1:'ethereum', 10:'ethereum', 130:'ethereum', 324:'ethereum', 480:'ethereum', 8453:'ethereum', 81457:'ethereum', 42161:'ethereum', 4663:'ethereum', 534352:'ethereum', 59144:'ethereum', 1101:'ethereum', 137:'polygon-ecosystem-token', 143:'monad', 146:'sonic-3', 25:'crypto-com-chain', [BTC_CHAIN]:'bitcoin', 56:'binancecoin', 43114:'avalanche-2', 42220:'celo', 5000:'mantle', 80094:'berachain-bera', 100:'xdai' };
 // Tokens conocidos verificados que los agregadores pierden (panel).
 const KNOWN = [
   [143,'YT-shMON','0xc22efd9bfe13bda11743c7cd90cf0b34ee471c13'],[143,'shMON','0x1b68626dca36c7fe922fd2d55e4f631d962de19c'],
@@ -950,17 +950,49 @@ async function morpho(address){
   }
   out.fails = fails; out.vaults = vaults; return out;
 }
-let busy = false, loaded = false;
+let busy = false, loaded = false, pendingRefresh = false;
 async function refresh(){
-  if (busy || !S.wallets.length) return;
-  busy = true; $('st').className = 'pill'; $('st').textContent = 'Actualizando';
+  if (!S.wallets.length) return;
+  // Instantáneo: un toque/volver a la pestaña durante una lectura no se
+  // pierde; se encola y se relee al terminar la actual.
+  if (busy) { pendingRefresh = true; return; }
+  busy = true; $('st').className = 'pill';
+  $('st').textContent = 'Actualizando' + (S.lastAt ? ' · ' + new Date(S.lastAt).toLocaleTimeString('es-ES') : '');
   const D = S.diag = {};
   const step = async (name, f) => { try { const r = await Promise.race([f(),
       new Promise((_,rej) => setTimeout(() => rej(Error('sin respuesta en 25 s')), 25000))]);
       D[name] = r?.fails?.length ? { ok:false, at:Date.now(), err:'parcial: ' + r.fails.join(', ') } : { ok:true, at:Date.now() }; }
     catch (e) { D[name] = { ok:false, at:Date.now(), err:String(e?.message || e).slice(0,70) }; }
     // Pintado parcial: la interfaz nunca espera a la fuente más lenta.
-    loaded = true; try { save(); render(); } catch {} };
+    loaded = true; S.lastAt = Date.now(); try { save(); render(); } catch {}
+    if (/Saldos EVM|Morpho|Descubrimiento|Tokens conocidos|Aave|Cronos|Vaults|Uniswap|Staking/.test(name)) priceSoon(); };
+  const priceContracts = async () => {
+    const SLUG = {1:'ethereum',10:'optimism',25:'cronos',56:'bsc',100:'xdai',130:'unichain',137:'polygon',143:'monad',146:'sonic',324:'era',480:'world-chain',1101:'polygon_zkevm',42220:'celo',5000:'mantle',8453:'base',81457:'blast',42161:'arbitrum',43114:'avax',4663:'robinhood',534352:'scroll',59144:'linea',80094:'berachain'};
+    const keys = [...new Set(S.wallets.flatMap(w =>
+      [...(w.tokens || []), ...(w.defi || []), ...Object.values(w.extra || {}).flat()]
+        .filter(t => SLUG[t.chainId] && t.contract !== ZERO)
+        .map(t => SLUG[t.chainId] + ':' + t.contract.toLowerCase())))];
+    for (let i = 0; i < keys.length; i += 60) {
+      const d = await get('https://coins.llama.fi/prices/current/' + keys.slice(i, i + 60).join());
+      for (const [k, v] of Object.entries(d.coins || {})) {
+        if (finitePrice(v?.price) == null) continue;
+        const [slug, addr] = k.split(':');
+        const chainId = Object.keys(SLUG).find(c => SLUG[c] === slug);
+        if (!chainId) continue;
+        const knownPx = VERIFIED[chainId + ':' + addr] || SAME[chainId + ':' + addr];
+        if (knownPx || (v.confidence ?? 0) >= 0.8) S.prices[chainId + ':' + addr] = finitePrice(v.price);
+      }
+    }
+  };
+  let priceTimer = null;
+  const priceSoon = () => { clearTimeout(priceTimer); priceTimer = setTimeout(() => { priceContracts().then(() => { S.lastAt = Date.now(); save(); render(); }).catch(() => {}); }, 150); };
+  const nativePrices = step('Precios de monedas nativas', async () => {
+    const d = await get('https://coins.llama.fi/prices/current/' + [...new Set(Object.values(IDS))].map(i => 'coingecko:' + i).join());
+    const miss = [];
+    for (const [c,i] of Object.entries(IDS)) { const p = d.coins?.['coingecko:' + i]?.price;
+      if (finitePrice(p) != null) S.prices[c + ':' + ZERO] = finitePrice(p); else miss.push(i); }
+    if (miss.length) throw Error('sin precio: ' + [...new Set(miss)].join(', '));
+  });
   await Promise.all(S.wallets.map(async w => {
     const L = w.label + ' ' + w.address.slice(0,6) + ' · ';
     if (w.address.startsWith('bc1')) return step(L + 'Bitcoin', async () => {
@@ -992,7 +1024,7 @@ async function refresh(){
       }
       w.tokens = list; w.at = Date.now();
     });
-    await step(L + 'Saldos EVM', async () => {
+    const balancesStep = step(L + 'Saldos EVM', async () => {
       const d = await get('https://li.quest/v1/wallets/' + w.address + '/balances');
       if (!d.balances) throw Error('formato');
       let next = Object.entries(d.balances).flatMap(([c,l]) => l.filter(t => t.amount && t.amount !== '0')
@@ -1012,6 +1044,7 @@ async function refresh(){
       w.at = Date.now();
     });
     await Promise.all([
+      balancesStep,
       step(L + 'Morpho', async () => { w.defi = await morpho(w.address); w.morphoVaults = w.defi.vaults || []; return w.defi; }),
       ...Object.entries(READ).map(([n,f]) => step(L + LABEL[n], async () => { (w.extra ||= {})[n] = await f(w); return w.extra[n]; })),
     ]);
@@ -1030,33 +1063,10 @@ async function refresh(){
       return !shares.has(k) && !discovered.has(k);
     });
   }
-  await step('Precios de monedas nativas', async () => {
-    const d = await get('https://coins.llama.fi/prices/current/' + Object.values(IDS).map(i => 'coingecko:' + i).join());
-    const miss = [];
-    for (const [c,i] of Object.entries(IDS)) { const p = d.coins?.['coingecko:' + i]?.price;
-      if (finitePrice(p) != null) S.prices[c + ':' + ZERO] = finitePrice(p); else miss.push(i); }
-    if (miss.length) throw Error('sin precio: ' + miss.join(', '));
-  });
+  await nativePrices;
   // Precios por contrato en lote (DefiLlama) para todo lo que se tiene,
   // incluidos tokens descubiertos y subyacentes DeFi; LI.FI ya aportó los suyos.
-  await step('Precios por contrato', async () => {
-    const SLUG = {1:'ethereum',10:'optimism',25:'cronos',56:'bsc',100:'xdai',130:'unichain',137:'polygon',143:'monad',146:'sonic',324:'era',480:'world-chain',1101:'polygon_zkevm',42220:'celo',5000:'mantle',8453:'base',81457:'blast',42161:'arbitrum',43114:'avax',4663:'robinhood',534352:'scroll',59144:'linea',80094:'berachain'};
-    const keys = [...new Set(S.wallets.flatMap(w =>
-      [...(w.tokens || []), ...(w.defi || []), ...Object.values(w.extra || {}).flat()]
-        .filter(t => SLUG[t.chainId] && t.contract !== ZERO)
-        .map(t => SLUG[t.chainId] + ':' + t.contract.toLowerCase())))];
-    for (let i = 0; i < keys.length; i += 60) {
-      const d = await get('https://coins.llama.fi/prices/current/' + keys.slice(i, i + 60).join());
-      for (const [k, v] of Object.entries(d.coins || {})) {
-        if (finitePrice(v?.price) == null) continue;
-        const [slug, addr] = k.split(':');
-        const chainId = Object.keys(SLUG).find(c => SLUG[c] === slug);
-        if (!chainId) continue;
-        const knownPx = VERIFIED[chainId + ':' + addr] || SAME[chainId + ':' + addr];
-        if (knownPx || (v.confidence ?? 0) >= 0.8) S.prices[chainId + ':' + addr] = finitePrice(v.price);
-      }
-    }
-  });
+  await step('Precios por contrato', priceContracts);
   for (const [sym,target] of Object.entries(S.alerts || {})) {
     const a = aggregate(S.wallets, S.prices).assets.find(x => x.symbol === sym && x.qty && x.value);
     if (a && a.value / a.qty >= target) {
@@ -1073,9 +1083,12 @@ async function refresh(){
   busy = false; save(); render();
   $('st').className = 'pill ' + (bad.length ? 'bad' : 'good');
   $('st').title = bad.map(([k,v]) => k + ': ' + v.err).join('\n');
-  $('st').textContent = bad.length ? 'Parcial (' + bad.length + ')'
-    : r.missing ? 'Live, ' + r.missing + ' sin precio' : 'Live';
+  S.lastAt = Date.now(); save();
+  $('st').textContent = (bad.length ? 'Parcial (' + bad.length + ')'
+    : r.missing ? 'Live, ' + r.missing + ' sin precio' : 'Live')
+    + ' · ' + new Date(S.lastAt).toLocaleTimeString('es-ES');
   loadChainHistory(S.chRange);
+  if (pendingRefresh) { pendingRefresh = false; refresh(); }
 }
 // ---------- Interfaz (cara de billetera) ----------
 const COL = { Criptomonedas:'#7b7cff', Memecoins:'#ff5fa2', 'Acciones tokenizadas':'#2fc4e8', Stablecoins:'#2ed5a0', Metales:'#f2b93b', 'Pendiente de revisión':'#8a8f98' };
@@ -1959,7 +1972,7 @@ function settingsView(diag, historial) {
   <section class="card">${group('M4 6h16M4 12h16M4 18h16','Principal','Qué se ve en Resumen y cada cuánto se actualiza')}
     ${blocks.map(id => row(BLOCK_NAMES[id], '', sw(`data-blockhide="${id}"`, !(S.hiddenBlocks||[]).includes(id), 'Mostrar ' + BLOCK_NAMES[id]), 'switchrow')).join('')}
     ${row('Orden de bloques','Mantén pulsado un bloque en Resumen y arrástralo', '<button type="button" data-act="resetorder">Restablecer</button>')}
-    ${row('Actualización automática','La gráfica se reconstruye desde la blockchain, con precios históricos', sel('refreshSec', [[60,'Cada minuto'],[120,'Cada 2 minutos'],[300,'Cada 5 minutos'],[900,'Cada 15 minutos']]))}</section>
+    ${row('Actualización automática','La gráfica se reconstruye desde la blockchain, con precios históricos', sel('refreshSec', [[30,'Cada 30 segundos'],[60,'Cada minuto'],[120,'Cada 2 minutos'],[300,'Cada 5 minutos'],[900,'Cada 15 minutos']]))}</section>
   <section class="card">${group('M5 21V4h13l-3 4 3 4H5','Objetivo y composición','Tu meta y cómo quieres repartir la reserva')}
     ${row('Objetivo', '', `<span class="num"><input id="goal" type="${S.hide ? 'password' : 'text'}" inputmode="numeric" value="${S.goal || 15000}" aria-label="Objetivo en dólares"><b>$</b></span>`)}
     ${row('Hitos','Cantidades separadas por comas', `<span class="num"><input id="ms" type="${S.hide ? 'password' : 'text'}" value="${esc(S.ms.join(', '))}" aria-label="Hitos" style="width:170px"></span>`)}
@@ -1998,7 +2011,7 @@ function render(force){
       : a.symbol.startsWith('YT-') ? 'Pendle' : '';
     if (n) (prot[n] ||= []).push({ ...p, symbol:a.symbol });
   }
-  const defi = Object.values(prot).flat().reduce((n,p) => n + p.value, 0);
+  const defi = r.defiTotal ?? 0;
   const costLabel = a => {
     const c = referenceCost(a.places.flatMap(p => p.cost ? [p.cost] : []));
     return c.known && !S.hide ? 'Coste ref. ' + money(c.totalCost) : 'Coste: desconocido';
@@ -2044,7 +2057,7 @@ function render(force){
     ${meter(all.total, m.next, '#2ed5a0')}<small>Faltan ${money(m.next - all.total)}</small>` : ''}</section>`;
   const wid = widgets(all);
   const hero = `<section class="hero"><small>Patrimonio neto</small><h1>${usd(T)}</h1>
-    <div class="split"><span>En wallet <b>${money(T - defi)}</b></span><span>En DeFi <b>${money(defi)}</b></span></div>${chart(T)}</section>`;
+    <div class="split"><span>En wallet <b>${money(r.walletTotal ?? (T - defi))}</b></span><span>En DeFi <b>${money(defi)}</b></span></div><small>${S.lastAt ? 'Última lectura ' + new Date(S.lastAt).toLocaleTimeString('es-ES') : 'Leyendo ahora…'}</small>${chart(T)}</section>`;
   const top = r.assets.find(a => a.value);
   const stats = '<div class="stats">'
     + `<div class="card"><small>Ganado en DeFi</small><b class="gain">${money(r.earned + r.pending)}</b></div>`
@@ -2277,7 +2290,7 @@ async function shareSummary() {
 let deferredInstall = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
 let timer = null;
-function restartTimer() { clearInterval(timer); timer = setInterval(refresh, (S.refreshSec || 120) * 1000); }
+function restartTimer() { clearInterval(timer); timer = setInterval(refresh, Math.max(30, S.refreshSec || 60) * 1000); }
 addEventListener('keydown', e => {
   if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   if (e.key >= '1' && e.key <= '9') { tab = +e.key - 1; render(); scrollTo(0,0); if (tab === TAB.historial && !HIST) loadHistory(); if (tab === TAB.precios) loadMarket(); }
@@ -2335,6 +2348,8 @@ $('out').addEventListener('keydown', e => {
 });
 $('out').addEventListener('contextmenu', e => { if (e.target.closest('.blk')) e.preventDefault(); });
 addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+addEventListener('focus', () => refresh());
+addEventListener('pageshow', () => refresh());
 try { render(); } catch (e) { $('out').innerHTML = '<section class="card"><h2>Algo falló al pintar</h2><p class="m">' + esc(e?.message || e) + '</p><button class="go" onclick="location.reload()">Recargar</button></section>'; }
 refresh(); restartTimer();
 // Vigilante: si en 20 s no ha pintado contenido, estado honesto con reintento.

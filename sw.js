@@ -1,6 +1,6 @@
 // Reserve PWA: cachea solo el shell; los datos on-chain siempre de red.
-const CACHE = 'reserva-shell-v33';
-const SHELL = ['./', 'index.html', 'core.js', 'logos.js', 'manifest.webmanifest', 'icon.svg', 'apple-touch-icon.png?v=33', 'icon-192.png?v=33', 'icon-512.png?v=33', 'lightweight-charts.js'];
+const CACHE = 'reserva-shell-v34';
+const SHELL = ['./', 'index.html', 'core.js', 'logos.js', 'manifest.webmanifest', 'icon.svg', 'apple-touch-icon.png?v=34', 'icon-192.png?v=34', 'icon-512.png?v=34', 'lightweight-charts.js'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
