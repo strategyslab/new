@@ -1,8 +1,8 @@
 {
-  "name": "reserva",
-  "version": "16.0.0",
+  "name": "reserve",
+  "version": "18.0.0",
   "private": true,
-  "description": "Reserva — visualización Web3 de solo lectura (web + iOS con Capacitor/Xcode). Solo direcciones públicas.",
+  "description": "Reserve — visualización Web3 de solo lectura (web + iOS con Capacitor/Xcode). Solo direcciones públicas.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

@@ -168,14 +168,38 @@ export function moveItem(list, from, to) {
 // duplicados de tiempo, desde el primero, terminando en el total actual.
 // Sin ceros artificiales ni puntos inventados; variación desde el inicio.
 export function chartSeries(snaps, current, now = Date.now()) {
-  const byT = new Map();
-  for (const x of snaps || []) if (x && x.t > 0 && x.v >= 0) byT.set(x.t, x.v);
-  const pts = [...byT.entries()].sort((a,b) => a[0]-b[0]).map(([t,v]) => ({ t, v }));
-  if (current > 0 && (!pts.length || Math.abs(pts.at(-1).v - current) > 1e-9))
-    pts.push({ t: Math.max(now, (pts.at(-1)?.t || 0) + 1), v: current, live: true });
+  // Serie por minutos desde la creación: un punto por minuto (el último de
+  // cada minuto), sin futuros, sin ceros artificiales, terminando en el
+  // total actual. Los huecos de lectura quedan como huecos, no se rellenan.
+  const byMin = new Map();
+  for (const x of snaps || []) {
+    if (!x || !(x.t > 0) || !(x.v >= 0) || x.t > now + 60000) continue;
+    const m = Math.floor(x.t / 60000) * 60000, prev = byMin.get(m);
+    if (!prev || x.t >= prev.t) byMin.set(m, { t: x.t, v: x.v });
+  }
+  const pts = [...byMin.values()].sort((a,b) => a.t - b.t);
+  if (current > 0 && !(pts.length && current < pts.at(-1).v * 0.5)) {
+    const m = Math.floor(now / 60000) * 60000, last = pts.at(-1);
+    if (last && Math.floor(last.t / 60000) * 60000 === m) last.v = current, last.t = now, last.live = true;
+    else if (!last || Math.abs(last.v - current) > 1e-9 || now - last.t >= 60000)
+      pts.push({ t: now, v: current, live: true });
+  }
   if (!pts.length) return { pts, change: 0, pct: 0, since: null };
   const d = pts.at(-1).v - pts[0].v;
   return { pts, change: d, pct: pts[0].v ? d / pts[0].v * 100 : 0, since: pts[0].t };
+}
+// Lectura por minuto para la gráfica: se guarda cada refresco con total
+// válido, salvo caídas bruscas por fuente caída (foto parcial que
+// infravalora), que se descartan para no dibujar un desplome falso.
+export function recordReading(readings, total, now, sig, complete) {
+  const list = (readings || []).filter(x => x && x.sig === sig);
+  if (!(total > 0)) return list;
+  const last = list.at(-1);
+  if (!complete && last && total < last.v * 0.5) return list;
+  const m = Math.floor(now / 60000) * 60000;
+  const out = list.filter(x => Math.floor(x.t / 60000) * 60000 !== m);
+  out.push({ t: now, v: total, sig, complete: !!complete });
+  return out.slice(-43200);
 }
 // Widget BTC/ETH: completo y lo que falta, en activo y en dólares.
 export function widgetInfo(qty, goal, price) {

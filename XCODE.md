@@ -1,10 +1,10 @@
-# Reserva en iOS con Xcode
+# Reserve en iOS con Xcode
 
-La app iOS es la misma Reserva web, empaquetada con **Capacitor**: el proyecto
+La app iOS es la misma Reserve web, empaquetada con **Capacitor**: el proyecto
 Xcode ya está generado en `ios/` y la web se copia dentro con un comando.
 No hay que reescribir nada en Swift.
 
-- Nombre de la app: **Reserva**
+- Nombre de la app: **Reserve**
 - Bundle ID propuesto: `com.strategyslab.reserva` (cámbialo si quieres otro;
   tiene que ser único en tu cuenta de Apple)
 - iOS mínimo: 16.0

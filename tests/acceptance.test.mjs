@@ -93,9 +93,9 @@ test('misma posición por dos fuentes se cuenta una vez; cantidades distintas no
 
 import { chartSeries, widgetInfo } from '../core.js';
 test('gráfica desde la creación: ordena, deduplica, termina en actual, sin ceros', () => {
-  const s = chartSeries([{t:3000,v:12},{t:1000,v:10},{t:1000,v:10},{t:2000,v:11}], 13, 4000);
+  const s = chartSeries([{t:180000,v:12},{t:60000,v:10},{t:60000,v:10},{t:120000,v:11}], 13, 240000);
   assert.deepEqual(s.pts.map(p => p.v), [10,11,12,13]);
-  assert.equal(s.since, 1000); assert.equal(s.change, 3); assert.equal(s.pct, 30);
+  assert.equal(s.since, 60000); assert.equal(s.change, 3); assert.equal(s.pct, 30);
   assert.deepEqual(chartSeries([], 5, 100).pts.map(p => p.v), [5]);
   assert.equal(chartSeries([{t:1,v:5}], 5, 100).pts.length, 1);
 });
@@ -146,4 +146,27 @@ test('Historial: clasifica y deduplica por red+hash+índice', () => {
     { chainId:25, hash:'0xAA', logIndex:1, t:2 }, { chainId:25, hash:'0xaa', logIndex:1, t:2 },
     { chainId:25, hash:'0xaa', logIndex:2, t:3 }, { chainId:8453, hash:'0xaa', logIndex:1, t:1 }]);
   assert.equal(d.length, 3); assert.equal(d[0].t, 3);
+});
+
+import { recordReading } from '../core.js';
+test('gráfica por minutos: agrupa por minuto, sin futuros, termina en actual', () => {
+  const base = 60000 * 1000;
+  const s = chartSeries([
+    {t:base+5000,v:10},{t:base+40000,v:11},{t:base+70000,v:12},{t:base+9999999,v:99},
+  ], 13, base+130000);
+  assert.deepEqual(s.pts.map(p => p.v), [11,12,13]);
+  assert.equal(s.change, 2);
+});
+test('lecturas por minuto: descarta desplome parcial, conserva completa', () => {
+  let r = recordReading([], 10, 60000, 's', true);
+  r = recordReading(r, 2, 120000, 's', false);
+  assert.equal(r.length, 1);
+  r = recordReading(r, 12, 120000, 's', false);
+  assert.deepEqual(r.map(x => x.v), [10,12]);
+  r = recordReading(r, 13, 125000, 's', true);
+  assert.deepEqual(r.map(x => x.v), [10,13]);
+});
+test('gráfica: total parcial desplomado no dibuja cliff', () => {
+  const s = chartSeries([{t:60000,v:10},{t:120000,v:11}], 2, 180000);
+  assert.deepEqual(s.pts.map(p => p.v), [10,11]);
 });

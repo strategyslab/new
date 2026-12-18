@@ -1,4 +1,4 @@
-// Reserva PWA: cachea solo el shell; los datos on-chain siempre de red.
+// Reserve PWA: cachea solo el shell; los datos on-chain siempre de red.
 const CACHE = 'reserva-shell-v16';
 const SHELL = ['./', 'index.html', 'core.js', 'logos.js', 'manifest.webmanifest', 'icon.svg'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
