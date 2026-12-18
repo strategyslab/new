@@ -72,6 +72,7 @@ summary:hover,details[open] summary{background:var(--hov)}
 .wg h3{margin:0;font-size:15px}.wg .big{font-size:26px;font-weight:800;letter-spacing:-.04em}
 .wg .acts{display:flex;gap:6px;margin-top:auto}.wg button{min-height:36px;padding:4px 12px;font-size:12px}
 .add{align-items:center;justify-content:center;text-align:center}
+.mod{text-align:left;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:4px;min-height:76px}.mod b{font-size:16px}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-size:12px;color:var(--mut);background:var(--card);border:1px solid var(--line);max-width:46vw}
 .pill::before{content:"";width:8px;height:8px;border-radius:50%;background:#f2b93b;flex:none}
 .pill.good::before{background:#2ed5a0;box-shadow:0 0 8px #2ed5a0}.pill.bad::before{background:#ff6b7a}
@@ -99,7 +100,7 @@ nav button{font-size:9.5px;padding:7px 0}
 .sub{padding-left:52px}
 }
 </style></head><body>
-<span class="ver">v10 · como billetera, datos del panel</span>
+<span class="ver">v11 · superapp por categorías</span>
 <nav id="nav"></nav>
 <div class="page">
   <div class="r"><span class="pill" id="st" role="status">Pendiente</span>
@@ -137,9 +138,10 @@ const rpc = async (u, method, params) => {
     body: JSON.stringify({ jsonrpc:'2.0', id:1, method, params }), signal: AbortSignal.timeout(20000) });
   const d = await r.json(); if (d.result == null) throw Error('rpc'); return d.result;
 };
-const NET = { [BTC_CHAIN]:'Bitcoin', 1:'Ethereum', 10:'Optimism', 25:'Cronos', 56:'BNB Chain', 100:'Gnosis', 130:'Unichain', 137:'Polygon', 143:'Monad', 146:'Sonic', 324:'zkSync Era', 480:'World Chain', 1101:'Polygon zkEVM', 5000:'Mantle', 8453:'Base', 81457:'Blast', 42161:'Arbitrum', 42220:'Celo', 43114:'Avalanche', 534352:'Scroll', 59144:'Linea', 80094:'Berachain', [SOL]:'Solana' };
-const CHAIN = { [BTC_CHAIN]:'#f7931a', 1:'#627eea', 10:'#ff0420', 25:'#002d74', 56:'#f0b90b', 137:'#8247e5', 143:'#836ef9', 146:'#fe9a4c', 480:'#111', 8453:'#0052ff', 42161:'#28a0f0', 43114:'#e84142', [SOL]:'#14f195' };
-const RPCS = { 1:'https://ethereum-rpc.publicnode.com', 10:'https://optimism-rpc.publicnode.com', 25:'https://evm.cronos.org', 56:'https://bsc-rpc.publicnode.com', 137:'https://polygon-bor-rpc.publicnode.com', 143:'https://rpc.monad.xyz', 146:'https://rpc.soniclabs.com', 480:'https://worldchain-mainnet.g.alchemy.com/public', 8453:'https://base-rpc.publicnode.com', 42161:'https://arbitrum-one-rpc.publicnode.com', 43114:'https://avalanche-c-chain-rpc.publicnode.com' };
+const NET = { [BTC_CHAIN]:'Bitcoin', 1:'Ethereum', 10:'Optimism', 25:'Cronos', 56:'BNB Chain', 100:'Gnosis', 130:'Unichain', 137:'Polygon', 143:'Monad', 146:'Sonic', 324:'zkSync Era', 480:'World Chain', 1101:'Polygon zkEVM', 5000:'Mantle', 8453:'Base', 81457:'Blast', 42161:'Arbitrum', 42220:'Celo', 43114:'Avalanche', 4663:'Robinhood', 534352:'Scroll', 59144:'Linea', 80094:'Berachain', [SOL]:'Solana' };
+const SUPPORTED = [BTC_CHAIN,1,10,25,56,137,143,146,480,8453,42161,43114,4663,SOL];
+const CHAIN = { [BTC_CHAIN]:'#f7931a', 1:'#627eea', 10:'#ff0420', 25:'#002d74', 56:'#f0b90b', 137:'#8247e5', 143:'#836ef9', 146:'#fe9a4c', 480:'#111', 8453:'#0052ff', 42161:'#28a0f0', 43114:'#e84142', 4663:'#00c805', [SOL]:'#14f195' };
+const RPCS = { 1:'https://ethereum-rpc.publicnode.com', 10:'https://optimism-rpc.publicnode.com', 25:'https://evm.cronos.org', 56:'https://bsc-rpc.publicnode.com', 137:'https://polygon-bor-rpc.publicnode.com', 143:'https://rpc.monad.xyz', 146:'https://rpc.soniclabs.com', 480:'https://worldchain-mainnet.g.alchemy.com/public', 8453:'https://base-rpc.publicnode.com', 42161:'https://arbitrum-one-rpc.publicnode.com', 43114:'https://avalanche-c-chain-rpc.publicnode.com', 4663:'https://rpc.mainnet.chain.robinhood.com' };
 const IDS = { [SOL]:'solana', 137:'polygon-ecosystem-token', 143:'monad', 146:'sonic-3', 25:'crypto-com-chain', 480:'worldcoin-wld', [BTC_CHAIN]:'bitcoin' };
 // Tokens conocidos verificados que los agregadores pierden (panel).
 const KNOWN = [
@@ -151,6 +153,7 @@ const KNOWN = [
   [8453,'AAPLc','0xb200000000000000000000c2e324d24d7eecd1fb'],
   [480,'WLD','0x2cfc85d8e48f8eab294be644d9e25c3030863003'],[480,'wARS','0x0dc4f92879b7670e5f4e4e6e3c801d229129d90d'],
   [480,'EURC','0x1c60ba0a0ed1019e8eb035e6daf4155a5ce2380b'],
+  [25,'USDC','0xaf88d065e77c8cc2239327c5edb3a432268e5831'],
 ];
 const pad = x => BigInt(x).toString(16).padStart(64,'0');
 const ec = (c,to,data) => rpc(RPCS[c], 'eth_call', [{ to, data }, 'latest']);
@@ -297,11 +300,15 @@ async function refresh(){
       if (!d.balances) throw Error('formato');
       let next = Object.entries(d.balances).flatMap(([c,l]) => l.filter(t => t.amount && t.amount !== '0')
         .map(t => ({ chainId:+c, contract:t.address, symbol:t.symbol, name:t.name, decimals:t.decimals, amount:t.amount, logo:t.logoURI })));
-      for (const [c,sym] of [[137,'POL'],[143,'MON'],[146,'S'],[25,'CRO'],[480,'ETH']]) {
-        const raw = BigInt(await rpc(RPCS[c], 'eth_getBalance', [w.address,'latest'])).toString();
-        next = next.filter(t => !(t.chainId === c && t.contract === ZERO));
-        if (raw !== '0') next.push(native(c,sym,18,raw));
+      const fails = [];
+      for (const [c,sym] of [[1,'ETH'],[10,'ETH'],[25,'CRO'],[56,'BNB'],[137,'POL'],[143,'MON'],[146,'S'],[480,'ETH'],[8453,'ETH'],[42161,'ETH'],[43114,'AVAX'],[4663,'ETH']]) {
+        try {
+          const raw = BigInt(await rpc(RPCS[c], 'eth_getBalance', [w.address,'latest'])).toString();
+          next = next.filter(t => !(t.chainId === c && t.contract === ZERO));
+          if (raw !== '0') next.push(native(c,sym,18,raw));
+        } catch { fails.push(NET[c] || c); }
       }
+      w.nativeFails = fails;
       w.tokens = next; w.at = Date.now();
     });
     await step(L + 'Morpho', async () => { w.defi = await morpho(w.address); });
@@ -514,9 +521,18 @@ function render(){
       <span class="grow"><b>${esc(p.symbol)}</b><small>${esc(p.via || 'Token de posición')}${p.reward ? ' · pendiente de cobro' : ''}</small></span>
       <span class="right">${money(p.value)}<small>${qt(p.qty)}${p.earned ? ' · <span class="gain">+' + money(p.earned) + ' ganado</span>' : ''}</small></span></div>`).join('')}</section>`;
   }).join('') || '<section class="card">No se han detectado posiciones DeFi.</section>';
+  const catsSorted = [...CATS].sort((a,b) => (catVal[b] || 0) - (catVal[a] || 0));
+  const modules = `<section class="card"><h2>Superapp</h2><div class="tiles">` +
+    [['Activos','Por categorías',1],['DeFi','Protocolos y ganado',2],['Distribución','Exposición y redes',3],
+     ['Hitos','Objetivo y metas',4],['Wallets','Diagnóstico y copias',5]]
+    .map(([n,d,i]) => `<button class="mod" data-n="${i}"><b>${n}</b><small>${d}</small></button>`).join('') + '</div></section>';
+  const netCard = `<section class="card"><h2>Redes soportadas</h2>` + SUPPORTED.map(c => {
+    const v = chains[c] || 0;
+    return `<div class="r line"><span class="nm">${chainLogo(c,20)}${NET[c]}</span><span>${v ? money(v) : '<small class="in">Sin saldo</small>'}</span></div>`;
+  }).join('') + '</section>';
   const assets = '<div class="seg chips">' + ['', ...CATS, 'Pendiente de revisión']
     .map(c => `<button data-f="${c}" class="${c === filter ? 'on' : ''}">${c || 'Todo'}</button>`).join('') + '</div>'
-    + [...CATS, 'Pendiente de revisión']
+    + [...catsSorted, 'Pendiente de revisión']
       .filter(c => filter ? c === filter : c !== 'Pendiente de revisión' || r.assets.some(a => a.cat === c))
       .map(c => cat(c)).join('');
   const miles = goal + wid + `<div class="tiles">${[...S.ms].sort((a,b) => a - b)
@@ -533,9 +549,9 @@ function render(){
     + [{ address:'', label:'Todas las wallets' }, ...S.wallets]
       .map(w => `<button data-w="${w.address}" class="${w.address === wal ? 'on' : ''}">${esc(w.label)}</button>`).join('') + '</div>' : '';
   $('out').innerHTML = pick + [
-    `<div class="dash"><div>${hero}${wid}${stats}${CATS.filter(c => r.assets.some(a => a.cat === c)).map(c => cat(c,5)).join('')}</div><aside>${alloc}${goal}${bars('Por red', byChain)}</aside></div>`,
+    `<div class="dash"><div>${hero}${goal}${wid}${stats}${catsSorted.filter(c => r.assets.some(a => a.cat === c)).map(c => cat(c)).join('')}${r.assets.some(a => a.cat === 'Pendiente de revisión') ? cat('Pendiente de revisión') : ''}</div><aside>${alloc}${bars('Por red', byChain)}${modules}${netCard}</aside></div>`,
     assets, gains + protocols,
-    `<div class="two">${alloc}${bars('Por red', [...byChain])}${bars('Por activo', r.assets.filter(a => a.value).map(a => [a.symbol, a.value, COL[a.cat]]))}</div>`,
+    `<div class="two">${alloc}${bars('Por red', [...byChain])}${bars('Por activo', r.assets.filter(a => a.value).map(a => [a.symbol, a.value, COL[a.cat]]))}${netCard}</div>`,
     miles, ws + diag,
   ][tab];
   if (S.wallets.length && !S.wallets.some(w => w.at) && tab < 5)
@@ -557,7 +573,8 @@ $('add').onclick = () => {
   save(); render(); refresh();
 };
 $('out').onclick = e => {
-  const { r, t, d, f, w, wa, wd, we } = e.target.dataset;
+  const { r, t, d, f, w, wa, wd, we, n } = e.target.closest('[data-n],[data-r],[data-t],[data-d],[data-f],[data-w],[data-wa],[data-wd],[data-we]')?.dataset || {};
+  if (n != null) { tab = +n; render(); scrollTo(0,0); return; }
   if (wa != null) S.widgets.push({ sym:wa, goal:1 });
   else if (wd != null) S.widgets.splice(wd,1);
   else if (we != null) {
