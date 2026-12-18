@@ -117,3 +117,10 @@ con sync completa. Detalle y limitaciones en `docs/ESTADO-Y-VALIDACION.md`.
   tapan todos los saldos e importes en todas las pestañas y en la gráfica
   (línea visible sin valores), persiste entre pestañas y recargas, y al
   mostrar vuelven.
+
+## Reserve v28 — primera wallet desde Resumen
+
+- El estado vacío de Resumen lleva el formulario completo para añadir la
+  primera wallet sin ir a Wallets: dirección pública o ENS, nombre
+  opcional, validación con rechazo de claves privadas/frases semilla y
+  lectura inmediata. Misma lógica compartida que el formulario de Wallets.

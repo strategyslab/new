@@ -287,8 +287,8 @@ test('v26 gráfica robusta: sanea duplicados/NaN/futuros, velas válidas, fallba
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   assert.ok(html.includes('chartFallback') && html.includes('ensureLw')
-    && html.includes('lightweight-charts.js?v=27') && html.includes('Reconstruido desde la blockchain'));
-  assert.ok(sw.includes('reserva-shell-v27') && sw.includes('if (r.ok)'));
+    && html.includes('lightweight-charts.js?v=28') && html.includes('Reconstruido desde la blockchain'));
+  assert.ok(sw.includes('reserva-shell-v28') && sw.includes('if (r.ok)'));
 });
 
 test('v26 sintaxis del módulo principal y sin tarjeta Redes soportadas', async () => {
@@ -359,4 +359,14 @@ test('v27 ojo de privacidad: manejador conectado y sin fugas de importes', () =>
   assert.ok(html.includes("type=\"${S.hide ? 'password' : 'text'}\""),
     'objetivo e hitos tapados en Ajustes');
   assert.ok(html.includes('data-hist="chain"'), 'gráfica blockchain identificable');
+});
+test('v28 primera wallet desde Resumen con la misma lógica que Wallets', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('data-act="addfirst"') && html.includes('id="eaddr"') && html.includes('id="elab"'),
+    'formulario completo en el estado vacío de Resumen');
+  assert.ok(html.includes("async function addWallet(addrEl, labEl, errEl, btnEl)"), 'lógica compartida');
+  assert.ok(html.includes("$('add').onclick = () => addWallet($('addr'), $('lab'), $('err'), $('add'));"),
+    'Wallets reutiliza la misma función');
+  assert.ok(html.includes("act === 'addfirst'"), 'botón de Resumen conectado');
+  assert.ok(!html.includes('Ve a Wallets y pega una dirección pública'), 'ya no manda a Wallets');
 });
