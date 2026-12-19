@@ -288,7 +288,7 @@ test('v26 gráfica robusta: sanea duplicados/NaN/futuros, velas válidas, fallba
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   assert.ok(html.includes('chartFallback') && html.includes('ensureLw')
     && html.includes('lightweight-charts.js?v=31') && html.includes('Reconstruido desde la blockchain'));
-  assert.ok(sw.includes('reserva-shell-v34') && sw.includes('if (r.ok)'));
+  assert.ok(sw.includes('reserva-shell-v35') && sw.includes('if (r.ok)'));
 });
 
 test('v26 sintaxis del módulo principal y sin tarjeta Redes soportadas', async () => {
@@ -390,7 +390,7 @@ test('v30 reconocimiento: token genérico con precio por contrato cuenta, sin pr
           '143:0x0000000000000000000000000000000000000000':0.01 });
   const xyz = r.assets.find(a => a.symbol === 'XYZ');
   assert.equal(xyz.value, 6, 'genérico con precio suma al patrimonio');
-  assert.equal(xyz.cat, 'Pendiente de revisión');
+  assert.equal(xyz.cat, 'Criptomonedas', 'v35: listado con precio ya no cae en revisión');
   assert.equal(r.assets.find(a => a.symbol === 'SIN').value, 0);
   assert.equal(r.assets.find(a => a.symbol === 'SIN').unpriced, true);
   assert.equal(r.assets.find(a => a.symbol === 'wNVDAx').cat, 'Acciones tokenizadas');
@@ -420,7 +420,7 @@ test('v30 arranque sin pantalla en blanco y descubrimiento amplio', () => {
 
 test('v31 icono pantalla de inicio PNG real con pata dorada (iOS no acepta SVG)', async () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('rel="apple-touch-icon" href="apple-touch-icon.png?v=34" sizes="180x180"'));
+  assert.ok(html.includes('rel="apple-touch-icon" href="apple-touch-icon.png?v=35" sizes="180x180"'));
   assert.ok(!html.includes('apple-touch-icon" href="icon.svg"'));
   const man = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
   assert.deepEqual(man.icons.slice(0,2).map(i => i.sizes), ['192x192','512x512']);
@@ -540,4 +540,24 @@ test('v34 Resumen contabiliza wallet + protocolos y actualiza al momento', () =>
   assert.ok(Math.abs(r.walletTotal + r.defiTotal - r.total) < 1e-9, 'wallet+DeFi=patrimonio');
   assert.ok(Math.abs(r.categories.reduce((n,[,v]) => n + v, 0) - r.total) < 1e-9, 'categorías=patrimonio');
   assert.ok(r.assets.flatMap(a => a.places).filter(p => p.defi).length === 2, 'dos posiciones DeFi');
+});
+
+test('v35 cualquier wallet: todas las redes, indexador, logos y falsos fuera', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('Object.keys(RPCS).map(Number)'), 'descubre en todas las redes');
+  assert.ok(!html.includes('slice(0, 2500)'), 'sin recorte de lista de tokens');
+  assert.ok(html.includes('token-balances') && html.includes('eth.blockscout.com'), 'indexador multired');
+  assert.ok(html.includes('trustwallet/assets'), 'logo por contrato con fallback');
+  assert.ok(html.includes('lite-api.jup.ag'), 'logos Solana por mint');
+  // Token genérico listado con precio cuenta en Cripto y conserva logo.
+  const r = aggregate([{ label:'Otra', address:'0xdef', tokens:[
+    { chainId:43114, contract:'0x1111111111111111111111111111111111111111', symbol:'XYZ', decimals:18, amount:'2000000000000000000', listed:true, logo:'https://x/logo.png' },
+    { chainId:43114, contract:'0x2222222222222222222222222222222222222222', symbol:'USDC', decimals:6, amount:'100000000', verificationStatus:'flagged' },
+    { chainId:43114, contract:'0x3333333333333333333333333333333333333333', symbol:'ETH', decimals:18, amount:'1000000000000000000' },
+  ], defi:[], extra:{} }],
+    { '43114:0x1111111111111111111111111111111111111111':3, '43114:0x2222222222222222222222222222222222222222':1, '43114:0x3333333333333333333333333333333333333333':3000 });
+  assert.equal(r.total, 6, 'solo el legítimo suma; flagged y clon ETH fuera');
+  assert.equal(r.assets.length, 1);
+  assert.equal(r.assets[0].cat, 'Criptomonedas');
+  assert.equal(r.assets[0].logo, 'https://x/logo.png');
 });

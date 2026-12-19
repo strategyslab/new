@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Reserve">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png?v=31" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=34" sizes="180x180">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=35" sizes="180x180">
 <title>Reserve</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
@@ -504,7 +504,7 @@ button:hover{background:var(--hov)}
 .firstw small{margin-top:12px}
 @media(max-width:620px){.firstw{margin:4vh 0 14px;padding:22px 18px}}
 </style></head><body>
-<span class="ver">v34</span>
+<span class="ver">v35</span>
 <nav id="nav"></nav>
 <div class="page">
   <div class="r"><span class="brand"><span class="mark"><img src="icon.svg" alt=""></span><span>Reserve<small>Visualización Web3 · solo lectura</small></span></span><span class="pill" id="st" role="status">Pendiente</span>
@@ -518,8 +518,8 @@ button:hover{background:var(--hov)}
 </div>
 <script src="lightweight-charts.js?v=31"></script>
 <script type="module">
-import { keccak256, hexBytes, decodePositionInfo, lpAmounts, normalizeMarket, sortMarket, normalizeChart, normalizeOhlc, migrateTarget, ZERO, SOL, BTC_CHAIN, DEFAULT_MILESTONES, checkInput, aggregate, milestones, referenceCost, shouldSnapshot, trackYield, applyOrder, chartSeries, recordReading, widgetInfo, classifyMove, dedupeHistory, blockscoutPrice, CHART_RANGES, filterRange, rangeChange, lwData, lwCandles, HIST_SPEC, histGrid, qtyTimeline, qtyAt, buildHistSeries, VERIFIED, SAME, dedupePositions, isFakeToken, finiteQty, finitePrice } from './core.js?v=34';
-import { LOGOS } from './logos.js?v=34';
+import { keccak256, hexBytes, decodePositionInfo, lpAmounts, normalizeMarket, sortMarket, normalizeChart, normalizeOhlc, migrateTarget, ZERO, SOL, BTC_CHAIN, DEFAULT_MILESTONES, checkInput, aggregate, milestones, referenceCost, shouldSnapshot, trackYield, applyOrder, chartSeries, recordReading, widgetInfo, classifyMove, dedupeHistory, blockscoutPrice, CHART_RANGES, filterRange, rangeChange, lwData, lwCandles, HIST_SPEC, histGrid, qtyTimeline, qtyAt, buildHistSeries, VERIFIED, SAME, dedupePositions, isFakeToken, finiteQty, finitePrice } from './core.js?v=35';
+import { LOGOS } from './logos.js?v=35';
 const $ = id => document.getElementById(id), K = 'reserva-v1';
 let S = { theme:'light', wallets:[], prices:{}, snaps:[], readings:[], done:{}, ms:[...DEFAULT_MILESTONES], hide:false, goal:15000, order:[], favs:[], alerts:{}, compact:false, sort:'valor', hiddenBlocks:[], accent:'dorado', density:'comoda', currency:'USD', refreshSec:60, hideDefault:false, mktFavs:[], market:null, chRange:'max', histCache:{}, target:{BTC:20,oro:20,acciones:20,stable:20,meme:20} };
 try { Object.assign(S, JSON.parse(localStorage.getItem(K))); } catch {}
@@ -567,14 +567,14 @@ const rpc = async (u, method, params) => {
   }
   throw last || Error('rpc');
 };
-const NET = { [BTC_CHAIN]:'Bitcoin', 1:'Ethereum', 10:'Optimism', 25:'Cronos', 56:'BNB Chain', 100:'Gnosis', 130:'Unichain', 137:'Polygon', 143:'Monad', 146:'Sonic', 324:'zkSync Era', 480:'World Chain', 1101:'Polygon zkEVM', 5000:'Mantle', 8453:'Base', 81457:'Blast', 42161:'Arbitrum', 42220:'Celo', 43114:'Avalanche', 4663:'Robinhood', 534352:'Scroll', 59144:'Linea', 80094:'Berachain', [SOL]:'Solana' };
+const NET = { [BTC_CHAIN]:'Bitcoin', 1:'Ethereum', 10:'Optimism', 25:'Cronos', 56:'BNB Chain', 100:'Gnosis', 130:'Unichain', 137:'Polygon', 143:'Monad', 146:'Sonic', 324:'zkSync Era', 480:'World Chain', 1101:'Polygon zkEVM', 5000:'Mantle', 8453:'Base', 81457:'Blast', 42161:'Arbitrum', 42220:'Celo', 43114:'Avalanche', 4663:'Robinhood', 534352:'Scroll', 59144:'Linea', 80094:'Berachain', 1868:'Soneium', 2020:'Ronin', 33139:'ApeChain', 7777777:'Zora', 34443:'Mode', 57073:'Ink', 1135:'Lisk', [SOL]:'Solana' };
 const EXP = { 1:'https://etherscan.io', 10:'https://optimistic.etherscan.io', 25:'https://cronoscan.com', 56:'https://bscscan.com', 137:'https://polygonscan.com', 143:'https://monadscan.com', 146:'https://sonicscan.org', 480:'https://worldscan.org', 8453:'https://basescan.org', 42161:'https://arbiscan.io', 43114:'https://snowtrace.io', 4663:'https://robinhoodchain.blockscout.com', [SOL]:'https://solscan.io', [BTC_CHAIN]:'https://mempool.space' };
 const expLink = (c,contract) => !EXP[c] ? '' : c === SOL ? EXP[c] + '/token/' + contract
   : c === BTC_CHAIN ? EXP[c] : EXP[c] + (contract === ZERO ? '' : '/token/' + contract);
 const SUPPORTED = [BTC_CHAIN,1,10,25,56,100,130,137,143,146,324,480,1101,42220,5000,8453,81457,42161,43114,4663,534352,59144,80094,SOL];
 const CHAIN = { [BTC_CHAIN]:'#f7931a', 1:'#627eea', 10:'#ff0420', 25:'#002d74', 56:'#f0b90b', 137:'#8247e5', 143:'#836ef9', 146:'#fe9a4c', 480:'#111', 8453:'#0052ff', 42161:'#28a0f0', 43114:'#e84142', 4663:'#00c805', [SOL]:'#14f195' };
-const RPCS = { 1:['https://ethereum-rpc.publicnode.com','https://eth.llamarpc.com'], 10:['https://optimism-rpc.publicnode.com','https://mainnet.optimism.io'], 25:['https://evm.cronos.org','https://cronos-evm-rpc.publicnode.com'], 56:['https://bsc-rpc.publicnode.com','https://bsc-dataseed.binance.org'], 137:['https://polygon-bor-rpc.publicnode.com','https://polygon-rpc.com'], 143:['https://rpc.monad.xyz','https://rpc1.monad.xyz','https://monad-mainnet.rpc.hypersync.xyz'], 146:['https://rpc.soniclabs.com','https://sonic-rpc.publicnode.com'], 480:['https://worldchain-mainnet.g.alchemy.com/public','https://480.rpc.thirdweb.com'], 8453:['https://base-rpc.publicnode.com','https://mainnet.base.org'], 42161:['https://arbitrum-one-rpc.publicnode.com','https://arb1.arbitrum.io/rpc'], 43114:['https://avalanche-c-chain-rpc.publicnode.com','https://api.avax.network/ext/bc/C/rpc'], 4663:['https://rpc.mainnet.chain.robinhood.com'], 100:['https://rpc.gnosischain.com'], 324:['https://mainnet.era.zksync.io'], 5000:['https://rpc.mantle.xyz'], 81457:['https://rpc.blast.io'], 534352:['https://rpc.scroll.io'], 59144:['https://rpc.linea.build'], 80094:['https://rpc.berachain.com'], 42220:['https://forno.celo.org'], 130:['https://mainnet.unichain.org'], 1101:['https://zkevm-rpc.com'] };
-const IDS = { [SOL]:'solana', 1:'ethereum', 10:'ethereum', 130:'ethereum', 324:'ethereum', 480:'ethereum', 8453:'ethereum', 81457:'ethereum', 42161:'ethereum', 4663:'ethereum', 534352:'ethereum', 59144:'ethereum', 1101:'ethereum', 137:'polygon-ecosystem-token', 143:'monad', 146:'sonic-3', 25:'crypto-com-chain', [BTC_CHAIN]:'bitcoin', 56:'binancecoin', 43114:'avalanche-2', 42220:'celo', 5000:'mantle', 80094:'berachain-bera', 100:'xdai' };
+const RPCS = { 1:['https://ethereum-rpc.publicnode.com','https://eth.llamarpc.com'], 10:['https://optimism-rpc.publicnode.com','https://mainnet.optimism.io'], 25:['https://evm.cronos.org','https://cronos-evm-rpc.publicnode.com'], 56:['https://bsc-rpc.publicnode.com','https://bsc-dataseed.binance.org'], 137:['https://polygon-bor-rpc.publicnode.com','https://polygon-rpc.com'], 143:['https://rpc.monad.xyz','https://rpc1.monad.xyz','https://monad-mainnet.rpc.hypersync.xyz'], 146:['https://rpc.soniclabs.com','https://sonic-rpc.publicnode.com'], 480:['https://worldchain-mainnet.g.alchemy.com/public','https://480.rpc.thirdweb.com'], 8453:['https://base-rpc.publicnode.com','https://mainnet.base.org'], 42161:['https://arbitrum-one-rpc.publicnode.com','https://arb1.arbitrum.io/rpc'], 43114:['https://avalanche-c-chain-rpc.publicnode.com','https://api.avax.network/ext/bc/C/rpc'], 4663:['https://rpc.mainnet.chain.robinhood.com'], 100:['https://rpc.gnosischain.com'], 324:['https://mainnet.era.zksync.io'], 5000:['https://rpc.mantle.xyz'], 81457:['https://rpc.blast.io'], 534352:['https://rpc.scroll.io'], 59144:['https://rpc.linea.build'], 80094:['https://rpc.berachain.com'], 42220:['https://forno.celo.org'], 130:['https://mainnet.unichain.org'], 1101:['https://zkevm-rpc.com'], 1868:['https://rpc.soneium.org'], 2020:['https://api.roninchain.com/rpc'], 33139:['https://rpc.apechain.com/http'], 7777777:['https://rpc.zora.energy'], 34443:['https://mainnet.mode.network'], 57073:['https://rpc-gel.inkonchain.com'], 1135:['https://rpc.api.lisk.com'] };
+const IDS = { [SOL]:'solana', 1:'ethereum', 10:'ethereum', 130:'ethereum', 324:'ethereum', 480:'ethereum', 8453:'ethereum', 81457:'ethereum', 42161:'ethereum', 4663:'ethereum', 534352:'ethereum', 59144:'ethereum', 1101:'ethereum', 137:'polygon-ecosystem-token', 143:'monad', 146:'sonic-3', 25:'crypto-com-chain', [BTC_CHAIN]:'bitcoin', 56:'binancecoin', 43114:'avalanche-2', 42220:'celo', 5000:'mantle', 80094:'berachain-bera', 100:'xdai', 1868:'ethereum', 7777777:'ethereum', 34443:'ethereum', 57073:'ethereum', 1135:'ethereum', 2020:'ronin', 33139:'apecoin' };
 // Tokens conocidos verificados que los agregadores pierden (panel).
 const KNOWN = [
   [143,'YT-shMON','0xc22efd9bfe13bda11743c7cd90cf0b34ee471c13'],[143,'shMON','0x1b68626dca36c7fe922fd2d55e4f631d962de19c'],
@@ -594,7 +594,7 @@ const ec = (c,to,data) => rpc(RPCS[c], 'eth_call', [{ to, data }, 'latest']);
 const word = (h,i) => BigInt('0x' + h.slice(2 + i*64, 66 + i*64));
 const native = (chainId,symbol,decimals,a) => ({ chainId, contract:ZERO, symbol, name:symbol, decimals, amount:String(a) });
 async function price(c,a){
-  const slug = {1:'ethereum',10:'optimism',56:'bsc',137:'polygon',143:'monad',146:'sonic',8453:'base',480:'world-chain',25:'cronos',42161:'arbitrum',43114:'avax',100:'xdai',324:'era',5000:'mantle',81457:'blast',534352:'scroll',59144:'linea',80094:'berachain',42220:'celo',130:'unichain',1101:'polygon_zkevm',4663:'robinhood'}[c];
+  const slug = {1:'ethereum',10:'optimism',56:'bsc',137:'polygon',143:'monad',146:'sonic',8453:'base',480:'world-chain',25:'cronos',42161:'arbitrum',43114:'avax',100:'xdai',324:'era',5000:'mantle',81457:'blast',534352:'scroll',59144:'linea',80094:'berachain',42220:'celo',130:'unichain',1101:'polygon_zkevm',4663:'robinhood',1868:'soneium',2020:'ronin',33139:'apechain',7777777:'zora',34443:'mode',57073:'ink',1135:'lisk'}[c];
   try {
     let p;
     if (slug) { const key = slug + ':' + a; p = (await get('https://coins.llama.fi/prices/current/' + key)).coins?.[key]?.price; }
@@ -659,25 +659,49 @@ const READ = {
   // Cronos: LI.FI no devuelve balances de esta red; descubrimiento completo
   // de tokens vía Blockscout (CORS abierto), verificado luego por contrato.
   async cronos(w){
-    const d = await get('https://blockscout.cronos.com/api/v2/addresses/' + w.address + '/token-balances');
-    if (!Array.isArray(d)) throw Error('formato');
-    const out = [];
-    for (const x of d) {
-      const t = x.token || {}, a = (t.address_hash || '').toLowerCase();
-      if (!a || !x.value || x.value === '0' || t.type !== 'ERC-20') continue;
-      const bsPrice = blockscoutPrice(t);
-      if (isFakeToken({ chainId:25, contract:a, symbol:t.symbol, reputation:t.reputation })) continue;
-      if (bsPrice && t.reputation === 'ok') S.prices['25:' + a] = bsPrice;
-      if (t.icon_url) (S.logos ||= {})['25:' + a] = t.icon_url;
-      if ((w.tokens || []).some(y => y.chainId === 25 && y.contract.toLowerCase() === a)) continue;
-      if (!bsPrice) await price(25, a);
-      const via = a === '0x9fae23a2700feecd5b93e43fdbc03c76aa7c08a6' ? 'Earn · Veno (staking CRO)'
-        : a === '0x2d03bece6747adc00e1a131bba1469c15fd11e03' ? 'VVS Finance'
-        : /vrb|vfb/i.test(t.symbol || '') ? 'Veno · Boost' : '';
-      out.push({ chainId:25, contract:a, symbol:t.symbol || '?', name:t.name || '',
-        decimals:Number(t.decimals || 18), amount:String(x.value), logo:t.icon_url || '', via, reputation:t.reputation || '', listed:!!bsPrice && t.reputation === 'ok' });
-    }
-    return out;
+    // Indexadores Blockscout por red: descubren CUALQUIER token tenido
+    // (también los que no están en listas), con logo y reputación; el
+    // saldo se verifica luego on-chain con balanceOf, no se fía del índice.
+    const HOSTS = { 1:'eth.blockscout.com', 10:'optimism.blockscout.com', 25:'blockscout.cronos.com',
+      100:'gnosis.blockscout.com', 130:'unichain.blockscout.com', 137:'polygon.blockscout.com',
+      324:'zksync.blockscout.com', 42220:'celo.blockscout.com', 4663:'robinhoodchain.blockscout.com',
+      8453:'base.blockscout.com', 42161:'arbitrum.blockscout.com', 534352:'scroll.blockscout.com' };
+    const out = [], fails = [];
+    await Promise.all(Object.entries(HOSTS).map(async ([cStr, host]) => {
+      const c = +cStr;
+      try {
+        const d = await get('https://' + host + '/api/v2/addresses/' + w.address + '/token-balances');
+        if (!Array.isArray(d)) throw Error('formato');
+        const cand = [];
+        for (const x of d) {
+          const t = x.token || {}, a = (t.address_hash || '').toLowerCase();
+          if (!a || !x.value || x.value === '0' || t.type !== 'ERC-20') continue;
+          if (isFakeToken({ chainId:c, contract:a, symbol:t.symbol, reputation:t.reputation })) continue;
+          cand.push({ t, a, value:x.value });
+        }
+        if (!cand.length) return;
+        // Verificación on-chain del saldo (la blockchain manda).
+        let bals = null;
+        try { bals = await multicall(c, cand.map(({a}) => [a, '0x70a08231' + pad(w.address)])); } catch {}
+        cand.forEach(({ t, a, value }, i) => {
+          const amount = bals?.[i] ? BigInt(bals[i]).toString() : String(value);
+          if (amount === '0') return;
+          const bsPrice = blockscoutPrice(t);
+          const listed = t.reputation === 'ok' && !!bsPrice;
+          if (listed) S.prices[c + ':' + a] = bsPrice;
+          if (t.icon_url) (S.logos ||= {})[c + ':' + a] = t.icon_url;
+          const via = c === 25 && a === '0x9fae23a2700feecd5b93e43fdbc03c76aa7c08a6' ? 'Earn · Veno (staking CRO)'
+            : c === 25 && a === '0x2d03bece6747adc00e1a131bba1469c15fd11e03' ? 'VVS Finance'
+            : c === 25 && /vrb|vfb/i.test(t.symbol || '') ? 'Veno · Boost' : '';
+          out.push({ chainId:c, contract:a, symbol:t.symbol || '?', name:t.name || '',
+            decimals:Number(t.decimals || 18), amount, logo:t.icon_url || '', via,
+            reputation:t.reputation || '', listed });
+        });
+      } catch { fails.push(NET[c] || c); }
+    }));
+    const unwrapped = await Promise.all(out.map(t => unwrapVault(t.chainId, t)));
+    unwrapped.fails = fails;
+    return unwrapped;
   },
   async sonic(w){
     const sfc = '0xfc00face00000000000000000000000000000000';
@@ -810,32 +834,37 @@ Object.assign(READ, {
   // Descubrimiento amplio: lista de tokens LI.FI por red + balanceOf on-chain
   // vía Multicall3. Cubre redes que LI.FI balances no devuelve (Monad, Sonic…).
   async discover(w) {
-    const priority = [143,146,480,8453,25,4663,137,1];
-    const active = [...new Set([...priority,
-      ...(w.tokens || []).map(t => t.chainId).filter(c => RPCS[c])])];
+    // TODAS las redes con RPC: lista completa LI.FI por red (sin recorte)
+    // + balanceOf on-chain vía Multicall3. Así una wallet nueva se lee
+    // igual que la de Christian, sin depender de que el agregador la traiga.
+    const active = Object.keys(RPCS).map(Number);
     const out = [], fails = [];
-    await Promise.all(active.map(async c => {
-      try {
-        const d = await get('https://li.quest/v1/tokens?chains=' + c);
-        const list = (d.tokens?.[c] || []).filter(t => t.address && t.address !== ZERO).slice(0, 2500);
-        if (!list.length) return;
-        const bals = await multicall(c, list.map(t => [t.address, '0x70a08231' + pad(w.address)]));
-        for (let i = 0; i < list.length; i++) {
-          if (!bals[i] || !BigInt(bals[i])) continue;
-          const t = list[i];
-          const cand = { chainId:c, contract:t.address, symbol:t.symbol, verificationStatus:t.verificationStatus };
-          if (isFakeToken(cand)) continue; // flagged/clon: ni aparece ni suma
-          const trusted = t.verificationStatus === 'verified' || VERIFIED[c + ':' + t.address.toLowerCase()] || SAME[c + ':' + t.address.toLowerCase()];
-          if (trusted && finitePrice(+t.priceUSD) != null) S.prices[c + ':' + t.address.toLowerCase()] = finitePrice(+t.priceUSD);
-          if (t.logoURI) (S.logos ||= {})[c + ':' + t.address.toLowerCase()] = t.logoURI;
-          out.push({ chainId:c, contract:t.address, symbol:t.symbol, name:t.name || '',
-            decimals:t.decimals, amount:BigInt(bals[i]).toString(), logo:t.logoURI || '',
-            verificationStatus:t.verificationStatus || '', listed:!!trusted });
-        }
-      } catch { fails.push(NET[c] || c); }
+    let idx = 0;
+    await Promise.all(Array.from({ length:4 }, async () => {
+      while (idx < active.length) {
+        const c = active[idx++];
+        try {
+          const d = await get('https://li.quest/v1/tokens?chains=' + c);
+          const list = (d.tokens?.[c] || []).filter(t => t.address && t.address !== ZERO);
+          if (!list.length) continue;
+          const bals = await multicall(c, list.map(t => [t.address, '0x70a08231' + pad(w.address)]));
+          for (let i = 0; i < list.length; i++) {
+            if (!bals[i] || !BigInt(bals[i])) continue;
+            const t = list[i];
+            const cand = { chainId:c, contract:t.address, symbol:t.symbol, verificationStatus:t.verificationStatus };
+            if (isFakeToken(cand)) continue; // flagged/clon: ni aparece ni suma
+            const px = finitePrice(+t.priceUSD);
+            const trusted = t.verificationStatus === 'verified' || !!px
+              || VERIFIED[c + ':' + t.address.toLowerCase()] || SAME[c + ':' + t.address.toLowerCase()];
+            if (trusted && px != null) S.prices[c + ':' + t.address.toLowerCase()] = px;
+            if (t.logoURI) (S.logos ||= {})[c + ':' + t.address.toLowerCase()] = t.logoURI;
+            out.push({ chainId:c, contract:t.address, symbol:t.symbol, name:t.name || '',
+              decimals:t.decimals, amount:BigInt(bals[i]).toString(), logo:t.logoURI || '',
+              verificationStatus:t.verificationStatus || '', listed:!!trusted });
+          }
+        } catch { fails.push(NET[c] || c); }
+      }
     }));
-    // Desenvolver toda share tenida verificable on-chain (v32), sin
-    // depender del nombre del vault ni del protocolo.
     const unwrapped = await Promise.all(out.map(t => unwrapVault(t.chainId, t)));
     unwrapped.fails = fails;
     return unwrapped;
@@ -917,7 +946,7 @@ Object.assign(READ, {
     return out;
   },
 });
-const LABEL = { monad:'Staking Monad', known:'Tokens conocidos', aave:'Aave v4', sonic:'Staking Sonic', cronos:'Cronos (Blockscout)', discover:'Descubrimiento de tokens', vaults:'Vaults DeFi', uniswap:'Uniswap v4 LP' };
+const LABEL = { monad:'Staking Monad', known:'Tokens conocidos', aave:'Aave v4', sonic:'Staking Sonic', cronos:'Tokens por indexador (Blockscout)', discover:'Descubrimiento de tokens', vaults:'Vaults DeFi', uniswap:'Uniswap v4 LP' };
 async function morpho(address){
   const out = [], fails = [], vaults = [], SL = {1:'ethereum',8453:'base',42161:'arbitrum',10:'optimism',137:'polygon',143:'monad'};
   const seen = new Set();
@@ -959,15 +988,15 @@ async function refresh(){
   busy = true; $('st').className = 'pill';
   $('st').textContent = 'Actualizando' + (S.lastAt ? ' · ' + new Date(S.lastAt).toLocaleTimeString('es-ES') : '');
   const D = S.diag = {};
-  const step = async (name, f) => { try { const r = await Promise.race([f(),
-      new Promise((_,rej) => setTimeout(() => rej(Error('sin respuesta en 25 s')), 25000))]);
+  const step = async (name, f, ms = 25000) => { try { const r = await Promise.race([f(),
+      new Promise((_,rej) => setTimeout(() => rej(Error('sin respuesta en ' + Math.round(ms/1000) + ' s')), ms))]);
       D[name] = r?.fails?.length ? { ok:false, at:Date.now(), err:'parcial: ' + r.fails.join(', ') } : { ok:true, at:Date.now() }; }
     catch (e) { D[name] = { ok:false, at:Date.now(), err:String(e?.message || e).slice(0,70) }; }
     // Pintado parcial: la interfaz nunca espera a la fuente más lenta.
     loaded = true; S.lastAt = Date.now(); try { save(); render(); } catch {}
     if (/Saldos EVM|Morpho|Descubrimiento|Tokens conocidos|Aave|Cronos|Vaults|Uniswap|Staking/.test(name)) priceSoon(); };
   const priceContracts = async () => {
-    const SLUG = {1:'ethereum',10:'optimism',25:'cronos',56:'bsc',100:'xdai',130:'unichain',137:'polygon',143:'monad',146:'sonic',324:'era',480:'world-chain',1101:'polygon_zkevm',42220:'celo',5000:'mantle',8453:'base',81457:'blast',42161:'arbitrum',43114:'avax',4663:'robinhood',534352:'scroll',59144:'linea',80094:'berachain'};
+    const SLUG = {1:'ethereum',10:'optimism',25:'cronos',56:'bsc',100:'xdai',130:'unichain',137:'polygon',143:'monad',146:'sonic',324:'era',480:'world-chain',1101:'polygon_zkevm',42220:'celo',5000:'mantle',8453:'base',81457:'blast',42161:'arbitrum',43114:'avax',4663:'robinhood',534352:'scroll',59144:'linea',80094:'berachain',1868:'soneium',2020:'ronin',33139:'apechain',7777777:'zora',34443:'mode',57073:'ink',1135:'lisk'};
     const keys = [...new Set(S.wallets.flatMap(w =>
       [...(w.tokens || []), ...(w.defi || []), ...Object.values(w.extra || {}).flat()]
         .filter(t => SLUG[t.chainId] && t.contract !== ZERO)
@@ -980,7 +1009,9 @@ async function refresh(){
         const chainId = Object.keys(SLUG).find(c => SLUG[c] === slug);
         if (!chainId) continue;
         const knownPx = VERIFIED[chainId + ':' + addr] || SAME[chainId + ':' + addr];
-        if (knownPx || (v.confidence ?? 0) >= 0.8) S.prices[chainId + ':' + addr] = finitePrice(v.price);
+        if (knownPx || (v.confidence ?? 0) >= 0.8) { S.prices[chainId + ':' + addr] = finitePrice(v.price);
+          for (const w of S.wallets) for (const t of [...(w.tokens||[]),...(w.defi||[]),...Object.values(w.extra||{}).flat()])
+            if (t.chainId === +chainId && t.contract.toLowerCase() === addr) t.listed = true; }
       }
     }
   };
@@ -1016,11 +1047,13 @@ async function refresh(){
       }
       for (const [mint, q] of byMint) {
         const key = 'solana:' + mint, p = (await get('https://coins.llama.fi/prices/current/' + key)).coins?.[key];
-        const cand = { chainId:SOL, contract:mint, symbol:p?.symbol || mint.slice(0,4) };
+        let jup = null;
+        try { jup = (await get('https://lite-api.jup.ag/tokens/v2/search?query=' + mint))?.[0]; } catch {}
+        const cand = { chainId:SOL, contract:mint, symbol:jup?.symbol || p?.symbol || mint.slice(0,4) };
         if (isFakeToken(cand)) continue;
         const trusted = (p?.confidence ?? 0) >= 0.8 && finitePrice(p?.price) != null;
         if (trusted) S.prices[SOL + ':' + mint.toLowerCase()] = finitePrice(p.price);
-        list.push({ chainId:SOL, contract:mint, symbol:cand.symbol, name:'', decimals:q.decimals, amount:q.amount, listed:trusted });
+        list.push({ chainId:SOL, contract:mint, symbol:cand.symbol, name:jup?.name || '', decimals:q.decimals, amount:q.amount, logo:jup?.icon || '', listed:trusted || !!jup?.icon });
       }
       w.tokens = list; w.at = Date.now();
     });
@@ -1032,7 +1065,7 @@ async function refresh(){
       const fails = [];
       // Nativos en paralelo: en serie, un RPC lento dejaba la app en
       // esqueleto durante minutos.
-      await Promise.all([[1,'ETH'],[10,'ETH'],[25,'CRO'],[56,'BNB'],[100,'xDAI'],[130,'ETH'],[137,'POL'],[143,'MON'],[146,'S'],[324,'ETH'],[480,'ETH'],[1101,'ETH'],[42220,'CELO'],[5000,'MNT'],[8453,'ETH'],[81457,'ETH'],[42161,'ETH'],[43114,'AVAX'],[4663,'ETH'],[534352,'ETH'],[59144,'ETH'],[80094,'BERA']].map(async ([c,sym]) => {
+      await Promise.all([[1,'ETH'],[10,'ETH'],[25,'CRO'],[56,'BNB'],[100,'xDAI'],[130,'ETH'],[137,'POL'],[143,'MON'],[146,'S'],[324,'ETH'],[480,'ETH'],[1101,'ETH'],[42220,'CELO'],[5000,'MNT'],[8453,'ETH'],[81457,'ETH'],[42161,'ETH'],[43114,'AVAX'],[4663,'ETH'],[534352,'ETH'],[59144,'ETH'],[80094,'BERA'],[1868,'ETH'],[2020,'RON'],[33139,'APE'],[7777777,'ETH'],[34443,'ETH'],[57073,'ETH'],[1135,'ETH']].map(async ([c,sym]) => {
         try {
           const raw = BigInt(await rpc(RPCS[c], 'eth_getBalance', [w.address,'latest'])).toString();
           next = next.filter(t => !(t.chainId === c && t.contract === ZERO));
@@ -1046,7 +1079,7 @@ async function refresh(){
     await Promise.all([
       balancesStep,
       step(L + 'Morpho', async () => { w.defi = await morpho(w.address); w.morphoVaults = w.defi.vaults || []; return w.defi; }),
-      ...Object.entries(READ).map(([n,f]) => step(L + LABEL[n], async () => { (w.extra ||= {})[n] = await f(w); return w.extra[n]; })),
+      ...Object.entries(READ).map(([n,f]) => step(L + LABEL[n], async () => { (w.extra ||= {})[n] = await f(w); return w.extra[n]; }, n === 'discover' || n === 'cronos' ? 120000 : 25000)),
     ]);
   }));
   for (const w of S.wallets) {
@@ -1135,6 +1168,9 @@ const chainLogo = (c,z = 20) => LOGOS[CHAIN_LOGO[c]]
   : `<span class="cl" style="width:${z}px;height:${z}px">${sv(CHAIN[c] || '#555', tx((NET[c] || '?')[0],'#fff',15))}</span>`;
 const initials = sym => ({ WLD:'WL', EURC:'€', wARS:'AR', 'YT-shMON':'YT', shMON:'sh', cbXRP:'XR', XAUt0:'Au' })[sym]
   || sym.replace(/^(cb|w)(?=[A-Z])/, '').slice(0,2).toUpperCase();
+const checksum = addr => { const a = String(addr).toLowerCase().replace('0x','');
+  const hash = keccak256(new TextEncoder().encode(a));
+  return '0x' + [...a].map((ch,i) => parseInt(hash[i],16) >= 8 ? ch.toUpperCase() : ch).join(''); };
 function ico(a){
   const c = a.places?.[0]?.chainId;
   let key = '';
@@ -1144,8 +1180,11 @@ function ico(a){
   const local = key && LOGOS[key];
   const remoteLogo = { '25:0x9fae23a2700feecd5b93e43fdbc03c76aa7c08a6':'https://assets.coingecko.com/coins/images/28546/small/LCRO_light_%281%29.png',
     '25:0x2d03bece6747adc00e1a131bba1469c15fd11e03':'https://assets.coingecko.com/coins/images/20210/small/8glAYOTM_400x400.jpg' };
-  const remote = !local && a.cat !== 'Pendiente de revisión'
-    ? (a.logo || (a.places || []).map(p => remoteLogo[p.chainId + ':' + (p.contract || '').toLowerCase()] || S.logos?.[p.chainId + ':' + (p.contract || '').toLowerCase()]).find(Boolean) || '') : '';
+  const TW = { 1:'ethereum', 10:'optimism', 25:'cronos', 56:'smartchain', 100:'xdai', 137:'polygon', 324:'zksync', 42220:'celo', 43114:'avalanche', 8453:'base', 42161:'arbitrum', 5000:'mantle', 81457:'blast', 534352:'scroll', 59144:'linea' };
+  const tw = (a.places || []).map(p => TW[p.chainId] && p.contract && p.contract !== ZERO
+    ? 'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/' + TW[p.chainId] + '/assets/' + checksum(p.contract) + '/logo.png' : '').find(Boolean) || '';
+  const remote = !local
+    ? (a.logo || (a.places || []).map(p => remoteLogo[p.chainId + ':' + (p.contract || '').toLowerCase()] || S.logos?.[p.chainId + ':' + (p.contract || '').toLowerCase()]).find(Boolean) || tw) : '';
   const img = local ? `<img src="${local}" alt="">`
     : /^https:/.test(remote) ? `<img src="${esc(remote)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : '';
   return `<span class="ico" style="background:${BRAND[a.symbol] || '#3a3f55'}">${esc(initials(a.symbol))}${img}</span>`;

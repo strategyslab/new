@@ -189,10 +189,11 @@ export function aggregate(wallets, prices = {}) {
       const value = priced ? rawValue : 0;
       const a = map.get(id) || {
         id, symbol: same || t.symbol, name: t.name || '', logo: t.logo || '',
-        cat: native || same ? 'Criptomonedas' : verified ? verified.cat : 'Pendiente de revisión',
+        cat: native || same ? 'Criptomonedas' : verified ? verified.cat : trusted ? 'Criptomonedas' : 'Pendiente de revisión',
         issuer: verified?.issuer || '', qty: 0, value: 0, unpriced: false, places: [],
         cost: t.cost ?? null,
       };
+      if (!a.logo && t.logo) a.logo = t.logo;
       a.qty += qty;
       const earnedRaw = t.earned && priced ? Number(t.earned) / 10 ** t.decimals * price : 0;
       a.places.push({ wallet: w.label, chainId: t.chainId, contract, via: t.via || '', qty, defi: !!defi,
